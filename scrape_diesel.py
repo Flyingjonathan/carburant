@@ -15,8 +15,8 @@ from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-RESERVOIR_L = 50  # reservoir de la voiture (a ajuster)
-VEHICULE = "Voiture diesel"
+RESERVOIR_L = 55  # VW Golf Variant diesel (Golf 4/5/6 : 55 L)
+VEHICULE = "VW Golf Variant"
 CARBURANT = "Diesel (B7)"
 PAGES = [
     "https://carbu.com/belgique//index.php/liste-stations-service/GO/Dalhem/4607/BE_lg_1058",
