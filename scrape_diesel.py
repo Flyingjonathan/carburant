@@ -43,7 +43,6 @@ POMPES = [
     ("1592", "Herstal", "Station Piron", "Rue de Hermée 196, 4040 Herstal"),
     ("20201", "Herstal", "IDS Herstal", "Rue de Hermée 170, 4040 Herstal"),
     ("20876", "Herstal", "Shell Herstal", "Rue de Hermée 201, 4040 Herstal"),
-    ("17166", "Herstal", "Q8 Herstal (Hermée)", "Rue de Hermée 207, 4040 Herstal"),
     ("2396", "Vottem", "Texaco Vottem", "Rue Bonnier du Chêne 97, 4041 Vottem"),
     ("4144", "Vottem", "Taverniers (Esso) Vottem", "Sous la Ville 2, 4041 Vottem"),
     ("2833", "Rocourt", "TotalEnergies Rocourt", "Chaussée de Tongres 2, 4000 Liège"),
@@ -57,7 +56,7 @@ COURT = {
     "2755": "TotalEnergies", "20332": "L'Express", "324": "Q8", "863": "Lukoil", "2754": "TotalEnergies",
     "1635": "Q8 Easy", "2054": "TotalEnergies", "3296": "Wynen", "3826": "Gilops", "2055": "Shell Express",
     "4005": "Shell Express", "871": "Lukoil", "143": "DATS 24", "2789": "TotalEnergies", "347": "TotalEnergies",
-    "348": "Q8", "1592": "Station Piron", "20201": "IDS", "20876": "Shell", "17166": "Q8", "2396": "Texaco",
+    "348": "Q8", "1592": "Station Piron", "20201": "IDS", "20876": "Shell", "2396": "Texaco",
     "4144": "Esso Taverniers", "2833": "TotalEnergies", "1684": "Q8 Easy", "124": "Q8", "2105": "Shell Express",
     "380": "Q8",
 }

@@ -11,7 +11,7 @@ Adresse du fichier pour bOS : https://raw.githubusercontent.com/Flyingjonathan/c
 
 ## Diesel entre Dalhem et Rocourt
 
-Même principe pour le Diesel (B7), dans 27 pompes entre Dalhem et Rocourt (Barchon, Visé, Haccourt, Oupeye, Wandre, Herstal, Vottem, Rocourt).
+Même principe pour le Diesel (B7), dans 26 pompes entre Dalhem et Rocourt (Barchon, Visé, Haccourt, Oupeye, Wandre, Herstal, Vottem, Rocourt).
 
 - `prix_diesel.json` : le relevé du jour (mêmes champs que `prix.json`). Lu par bOS (ComfortClick).
 - `historique_diesel.json`, `data_diesel.json` et `diesel.html` : le résumé par jour, le détail par pompe et la page qui l'affiche.
