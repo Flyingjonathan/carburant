@@ -1,0 +1,43 @@
+name: Relevé T-Roc
+
+on:
+  schedule:
+    # 06:00 heure belge (après les relevés Super 95 et Diesel) : 05:00 UTC en hiver, 04:00 UTC en été
+    - cron: "0 4 * * *"
+    - cron: "0 5 * * *"
+  workflow_dispatch:
+  push:
+    paths:
+      - scrape_troc.py
+      - .github/workflows/releve_troc.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: releve-troc
+  cancel-in-progress: false
+
+jobs:
+  releve:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Lire les prix sur carbu.com
+        run: python scrape_troc.py
+      - name: Enregistrer le relevé
+        run: |
+          git config user.name "releve-carburant"
+          git config user.email "releve-carburant@users.noreply.github.com"
+          git add prix_troc.json historique_troc.json data_troc.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Relevé T-Roc du $(TZ=Europe/Brussels date +%d/%m/%Y)"
+          # le relevé Super 95 peut avoir poussé juste avant : on se remet à jour puis on réessaie
+          for i in 1 2 3; do
+            git pull --rebase origin main && git push && exit 0
+            sleep 10
+          done
+          exit 1
