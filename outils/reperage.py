@@ -21,12 +21,15 @@ for c in sys.argv[1].split(","):
     for m in re.finditer(r'data-id="(\d+)"', page):
         i = m.group(1)
         bloc = page[max(0, m.start() - 300): m.start() + 3000]
-        attrs = dict(re.findall(r'data-([a-z]+)="([^"]*)"', page[m.start(): m.start() + 4000].split(">")[0]))
+        attrs = {}
+        for k, v in re.findall(r'data-([a-z]+)="([^"]*)"', page[m.start(): m.start() + 1500]):
+            attrs.setdefault(k, v)
         if not attrs.get("price"):
             continue
         if i not in vus:
             texte = re.sub(r"\s+", " ", H.unescape(re.sub(r"<[^>]+>", " ", page[m.start(): m.start() + 2500])))
             vus[i] = {"id": i, "name": attrs.get("name"), "fuel": attrs.get("fuelname"), "price": attrs.get("price"),
                       "lat": attrs.get("lat"), "lng": attrs.get("lng"), "address": attrs.get("address"), "link": attrs.get("link")}
+print("BRUT", page[page.find('data-id='):page.find('data-id=')+1500].replace("\n"," ")) if False else None
 for v in vus.values():
     print("STATION", json.dumps(v, ensure_ascii=False))
