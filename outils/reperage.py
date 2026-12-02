@@ -22,7 +22,7 @@ for c in sys.argv[1].split(","):
         i = m.group(1)
         bloc = page[max(0, m.start() - 300): m.start() + 3000]
         attrs = {}
-        for k, v in re.findall(r'data-([a-z]+)="([^"]*)"', page[m.start(): m.start() + 1500]):
+        for k, v in re.findall(r'data-([a-z]+)="([^"]*)"', page[m.start(): m.start() + 3500]):
             attrs.setdefault(k, v)
         if not attrs.get("price"):
             continue
