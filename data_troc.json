@@ -1,0 +1,200 @@
+{
+ "vehicle": {
+  "name": "VW T-Roc",
+  "tank_l": 50
+ },
+ "fuel": "Super 95 (E10)",
+ "source": "carbu.com",
+ "stations": [
+  {
+   "id": "863",
+   "zone": "Visé",
+   "name": "Lukoil Visé",
+   "addr": "Rue de Jupille 15, 4600 Visé"
+  },
+  {
+   "id": "2754",
+   "zone": "Visé",
+   "name": "TotalEnergies Visé",
+   "addr": "Rue de Maastricht 86, 4600 Visé"
+  },
+  {
+   "id": "324",
+   "zone": "Visé",
+   "name": "Q8 Visé",
+   "addr": "Rue de Berneau 83, 4600 Visé"
+  },
+  {
+   "id": "1881",
+   "zone": "Fouron",
+   "name": "Q8 Fouron-le-Comte",
+   "addr": "Rue du Sacristain 2, 3798 Fouron-le-Comte"
+  },
+  {
+   "id": "2755",
+   "zone": "Barchon",
+   "name": "TotalEnergies Barchon",
+   "addr": "Rue Lieutenant Jungling 1, 4671 Barchon"
+  },
+  {
+   "id": "20332",
+   "zone": "Barchon",
+   "name": "L'Express Carburants Barchon",
+   "addr": "Rue de la Paix 1, 4671 Barchon"
+  },
+  {
+   "id": "3293",
+   "zone": "Melen",
+   "name": "Gilops Melen",
+   "addr": "Rue de la Clef 46, 4633 Melen"
+  },
+  {
+   "id": "21315",
+   "zone": "Melen",
+   "name": "TotalEnergies Melen",
+   "addr": "Rue de la Clef 49, 4633 Melen"
+  },
+  {
+   "id": "2048",
+   "zone": "E40",
+   "name": "Shell Heuseux Nord (E40 vers Liège)",
+   "addr": "Autoroute E40 dir. Liège, 4632 Cérexhe-Heuseux"
+  },
+  {
+   "id": "3705",
+   "zone": "E40",
+   "name": "Shell Heuseux Sud (E40 vers Aix)",
+   "addr": "Autoroute E40 dir. Aix, 4632 Cérexhe-Heuseux"
+  },
+  {
+   "id": "2728",
+   "zone": "Soumagne",
+   "name": "Q8 Soumagne",
+   "addr": "Avenue de la Résistance 553, 4630 Soumagne"
+  },
+  {
+   "id": "2386",
+   "zone": "Soumagne",
+   "name": "Esso Soumagne",
+   "addr": "Avenue de la Résistance 433, 4630 Soumagne"
+  },
+  {
+   "id": "4194",
+   "zone": "Battice",
+   "name": "DATS 24 Battice",
+   "addr": "Outre-Cour 37, 4651 Battice"
+  },
+  {
+   "id": "2380",
+   "zone": "Battice",
+   "name": "TotalEnergies Charlemagne",
+   "addr": "Outre-Cour 128, 4651 Battice"
+  },
+  {
+   "id": "325",
+   "zone": "Battice",
+   "name": "TotalEnergies Battice",
+   "addr": "Rue de Herve 122, 4651 Battice"
+  },
+  {
+   "id": "3913",
+   "zone": "Thimister",
+   "name": "Q8 / AS24 Thimister",
+   "addr": "Chemin de Xhénorie 1, 4890 Thimister"
+  },
+  {
+   "id": "3898",
+   "zone": "Aubel",
+   "name": "TotalEnergies Aubel",
+   "addr": "Rue de Battice 132, 4880 Aubel"
+  },
+  {
+   "id": "1586",
+   "zone": "Welkenraedt",
+   "name": "TotalEnergies Welkenraedt",
+   "addr": "Rue Mitoyenne 903, 4840 Welkenraedt"
+  },
+  {
+   "id": "1992",
+   "zone": "Baelen",
+   "name": "Shell Express Baelen",
+   "addr": "Rue Mitoyenne 37, 4837 Baelen"
+  },
+  {
+   "id": "2336",
+   "zone": "Baelen",
+   "name": "TotalEnergies Baelen",
+   "addr": "Route de Dolhain 39, 4837 Baelen"
+  },
+  {
+   "id": "2337",
+   "zone": "Baelen",
+   "name": "Texaco Membach",
+   "addr": "Rue de la Station 2, 4837 Baelen"
+  },
+  {
+   "id": "18999",
+   "zone": "Membach",
+   "name": "G&V Membach",
+   "addr": "Rue Mitoyenne 325, 4837 Membach"
+  },
+  {
+   "id": "1159",
+   "zone": "Lontzen",
+   "name": "Esso Express Lontzen",
+   "addr": "Rue Mitoyenne 296, 4710 Lontzen"
+  },
+  {
+   "id": "20217",
+   "zone": "Lontzen",
+   "name": "Q8 Easy Lontzen",
+   "addr": "Rue Mitoyenne 916, 4710 Lontzen"
+  },
+  {
+   "id": "19973",
+   "zone": "Lontzen",
+   "name": "IDS Lontzen",
+   "addr": "Rue Mitoyenne 914, 4710 Lontzen"
+  },
+  {
+   "id": "3820",
+   "zone": "Gemmenich",
+   "name": "Q8 Gemmenich",
+   "addr": "Rue de Terstraeten 106, 4851 Gemmenich"
+  }
+ ],
+ "history": [
+  {
+   "date": "2026-12-02",
+   "time": "17:59",
+   "prices": {
+    "863": 1.692,
+    "2754": 1.782,
+    "324": 1.782,
+    "1881": 1.782,
+    "2755": 1.782,
+    "20332": 1.782,
+    "3293": 1.687,
+    "21315": 1.782,
+    "2048": 1.782,
+    "3705": 1.782,
+    "2728": 1.782,
+    "2386": 1.782,
+    "4194": 1.679,
+    "2380": 1.782,
+    "325": 1.782,
+    "3913": 1.782,
+    "3898": 1.782,
+    "1586": 1.782,
+    "1992": 1.657,
+    "2336": 1.782,
+    "2337": 1.782,
+    "18999": 1.782,
+    "1159": 1.657,
+    "20217": 1.657,
+    "19973": 1.782,
+    "3820": 1.732
+   }
+  }
+ ]
+}
