@@ -1,0 +1,21 @@
+name: Repérage stations
+
+on:
+  workflow_dispatch:
+    inputs:
+      communes:
+        description: "Communes séparées par des virgules"
+        required: true
+      carburant:
+        description: "Code carbu.com (E10, GO, SP98...)"
+        default: "E10"
+
+jobs:
+  reperage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python outils/reperage.py "${{ inputs.communes }}" "${{ inputs.carburant }}"
