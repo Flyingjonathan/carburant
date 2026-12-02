@@ -121,12 +121,6 @@
    "addr": "Rue de Hermée 201, 4040 Herstal"
   },
   {
-   "id": "17166",
-   "zone": "Herstal",
-   "name": "Q8 Herstal (Hermée)",
-   "addr": "Rue de Hermée 207, 4040 Herstal"
-  },
-  {
    "id": "2396",
    "zone": "Vottem",
    "name": "Texaco Vottem",
@@ -330,7 +324,7 @@
   },
   {
    "date": "2026-12-02",
-   "time": "17:22",
+   "time": "17:46",
    "prices": {
     "2755": 2.201,
     "20332": 2.201,
