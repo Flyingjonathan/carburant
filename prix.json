@@ -1,6 +1,6 @@
 {
- "maj": "03/12/2026 04:13",
- "date": "2026-12-03",
+ "maj": "04/12/2026 05:51",
+ "date": "2026-12-04",
  "carburant": "Super 95 (E10)",
  "source": "carbu.com",
  "reservoir_l": 50,
@@ -15,8 +15,8 @@
  "max_nb": 12,
  "moyenne": 1.697,
  "ecart_litre": 0.173,
- "tendance_min": 0.007,
- "tendance_texte": "en hausse",
+ "tendance_min": 0.0,
+ "tendance_texte": "stable",
  "plein_100_litres": 50.0,
  "plein_100_bas": 80.45,
  "plein_100_haut": 89.1,
@@ -39,7 +39,7 @@
  "txt_ecart": "0,173 €/L",
  "txt_min_nom": "DATS 24 Loncin",
  "txt_max_nom": "Q8 Easy Waremme (+ 11 autres)",
- "txt_tendance": "▲ +0,007 €/L depuis hier",
+ "txt_tendance": "= stable depuis hier",
  "txt_plein_100": "80,45 € à 89,10 € · gain 8,65 €",
  "txt_plein_75": "60,34 € à 66,83 € · gain 6,49 €",
  "txt_plein_50": "40,23 € à 44,55 € · gain 4,33 €",
@@ -126,7 +126,7 @@
    "adresse": "Chaussée Romaine 218-220, 4300 Waremme",
    "prix": 1.632,
    "plein": 81.6,
-   "variation": 0.03
+   "variation": 0.0
   },
   {
    "id": "869",
@@ -324,7 +324,7 @@
    "adresse": "Rue P.-J. Antoine 22, 4040 Herstal",
    "prix": 1.655,
    "plein": 82.75,
-   "variation": -0.004
+   "variation": 0.0
   },
   {
    "id": "17166",
@@ -364,7 +364,7 @@
   }
  ],
  "veille": {
-  "2051": 1.602,
+  "2051": 1.632,
   "869": 1.632,
   "1632": 1.782,
   "307": 1.782,
@@ -386,11 +386,11 @@
   "871": 1.626,
   "143": 1.626,
   "1592": 1.652,
-  "2789": 1.659,
+  "2789": 1.655,
   "17166": 1.782,
   "20876": 1.782,
   "347": 1.782,
   "348": 1.782
  },
- "veille_date": "2026-12-02"
+ "veille_date": "2026-12-03"
 }
