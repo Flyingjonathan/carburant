@@ -1,6 +1,6 @@
 {
- "maj": "05/12/2026 14:51",
- "date": "2026-12-05",
+ "maj": "06/12/2026 13:42",
+ "date": "2026-12-06",
  "carburant": "Diesel (B7)",
  "source": "carbu.com",
  "reservoir_l": 55,
@@ -15,8 +15,8 @@
  "max_nb": 13,
  "moyenne": 2.149,
  "ecart_litre": 0.18,
- "tendance_min": 0.012,
- "tendance_texte": "en hausse",
+ "tendance_min": 0.0,
+ "tendance_texte": "stable",
  "plein_100_litres": 55.0,
  "plein_100_bas": 112.37,
  "plein_100_haut": 122.26,
@@ -39,7 +39,7 @@
  "txt_ecart": "0,180 €/L",
  "txt_min_nom": "Gilops Wandre",
  "txt_max_nom": "TotalEnergies Barchon (+ 12 autres)",
- "txt_tendance": "▲ +0,012 €/L depuis hier",
+ "txt_tendance": "= stable depuis hier",
  "txt_plein_100": "112,37 € à 122,26 € · gain 9,90 €",
  "txt_plein_75": "84,27 € à 91,70 € · gain 7,42 €",
  "txt_plein_50": "56,18 € à 61,13 € · gain 4,95 €",
@@ -170,7 +170,7 @@
    "adresse": "Avenue Reine Fabiola 27, 4684 Haccourt",
    "prix": 2.128,
    "plein": 117.04,
-   "variation": 0.022
+   "variation": 0.0
   },
   {
    "id": "2054",
@@ -323,7 +323,7 @@
    "adresse": "Chaussée de Tongres 90, 4000 Rocourt",
    "prix": 2.053,
    "plein": 112.91,
-   "variation": 0.022
+   "variation": 0.0
   },
   {
    "id": "124",
@@ -350,7 +350,7 @@
    "adresse": "Chaussée de Tongres 625, 4000 Rocourt",
    "prix": 2.053,
    "plein": 112.91,
-   "variation": 0.022
+   "variation": 0.0
   }
  ],
  "veille": {
@@ -359,23 +359,27 @@
   "324": 2.128,
   "863": 2.128,
   "2754": 2.223,
-  "1635": 2.106,
+  "1635": 2.128,
   "2054": 2.223,
   "3296": 2.223,
   "3826": 2.043,
+  "2055": 2.046,
+  "4005": 2.046,
   "871": 2.046,
   "143": 2.046,
   "2789": 2.099,
   "347": 2.223,
   "348": 2.223,
+  "1592": 2.096,
   "20201": 2.223,
   "20876": 2.223,
   "2396": 2.223,
   "4144": 2.223,
   "2833": 2.223,
-  "1684": 2.031,
+  "1684": 2.053,
   "124": 2.223,
-  "380": 2.031
+  "2105": 2.053,
+  "380": 2.053
  },
- "veille_date": "2026-12-04"
+ "veille_date": "2026-12-05"
 }
