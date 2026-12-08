@@ -1,22 +1,22 @@
 {
- "maj": "07/12/2026 17:44",
- "date": "2026-12-07",
+ "maj": "08/12/2026 16:19",
+ "date": "2026-12-08",
  "carburant": "Super 95 (E10)",
  "source": "carbu.com",
  "reservoir_l": 50,
  "nb_pompes": 26,
  "min_prix": 1.69,
- "min_nom": "Q8 Easy Lontzen",
- "min_adresse": "Rue Mitoyenne 916, Lontzen",
- "min_nb": 1,
+ "min_nom": "Esso Express Lontzen",
+ "min_adresse": "Rue Mitoyenne 296, Lontzen",
+ "min_nb": 2,
  "max_prix": 1.825,
  "max_nom": "TotalEnergies Visé",
  "max_adresse": "Rue de Maastricht 86, Visé",
  "max_nb": 19,
- "moyenne": 1.797,
+ "moyenne": 1.796,
  "ecart_litre": 0.135,
- "tendance_min": 0.033,
- "tendance_texte": "en hausse",
+ "tendance_min": 0.0,
+ "tendance_texte": "stable",
  "plein_100_litres": 50.0,
  "plein_100_bas": 84.5,
  "plein_100_haut": 91.25,
@@ -35,18 +35,18 @@
  "plein_25_gain": 1.69,
  "txt_min": "1,690 €/L",
  "txt_max": "1,825 €/L",
- "txt_moyenne": "1,797 €/L",
+ "txt_moyenne": "1,796 €/L",
  "txt_ecart": "0,135 €/L",
- "txt_min_nom": "Q8 Easy Lontzen",
+ "txt_min_nom": "Esso Express Lontzen (+ 1 autre)",
  "txt_max_nom": "TotalEnergies Visé (+ 18 autres)",
- "txt_tendance": "▲ +0,033 €/L depuis hier",
+ "txt_tendance": "= stable depuis hier",
  "txt_plein_100": "84,50 € à 91,25 € · gain 6,75 €",
  "txt_plein_75": "63,38 € à 68,44 € · gain 5,06 €",
  "txt_plein_50": "42,25 € à 45,62 € · gain 3,38 €",
  "txt_plein_25": "21,12 € à 22,81 € · gain 1,69 €",
- "l01": "▼ 1,690 € · Q8 Easy · Rue Mitoyenne 916, Lontzen",
- "l02": "1,700 € · Shell Express · Rue Mitoyenne 37, Baelen",
- "l03": "1,700 € · Esso Express · Rue Mitoyenne 296, Lontzen",
+ "l01": "▼ 1,690 € · Esso Express · Rue Mitoyenne 296, Lontzen",
+ "l02": "▼ 1,690 € · Q8 Easy · Rue Mitoyenne 916, Lontzen",
+ "l03": "1,700 € · Shell Express · Rue Mitoyenne 37, Baelen",
  "l04": "1,709 € · DATS 24 · Outre-Cour 37, Battice",
  "l05": "1,730 € · Gilops · Rue de la Clef 46, Melen",
  "l06": "1,735 € · Lukoil · Rue de Jupille 15, Visé",
@@ -72,28 +72,28 @@
  "l26": "▲ 1,825 € · IDS · Rue Mitoyenne 914, Lontzen",
  "top": [
   {
+   "id": "1159",
+   "zone": "Lontzen",
+   "nom": "Esso Express Lontzen",
+   "adresse": "Rue Mitoyenne 296, 4710 Lontzen",
+   "prix": 1.69,
+   "plein": 84.5,
+   "variation": -0.01
+  },
+  {
    "id": "20217",
    "zone": "Lontzen",
    "nom": "Q8 Easy Lontzen",
    "adresse": "Rue Mitoyenne 916, 4710 Lontzen",
    "prix": 1.69,
    "plein": 84.5,
-   "variation": 0.033
+   "variation": 0.0
   },
   {
    "id": "1992",
    "zone": "Baelen",
    "nom": "Shell Express Baelen",
    "adresse": "Rue Mitoyenne 37, 4837 Baelen",
-   "prix": 1.7,
-   "plein": 85.0,
-   "variation": 0.0
-  },
-  {
-   "id": "1159",
-   "zone": "Lontzen",
-   "nom": "Esso Express Lontzen",
-   "adresse": "Rue Mitoyenne 296, 4710 Lontzen",
    "prix": 1.7,
    "plein": 85.0,
    "variation": 0.0
@@ -321,9 +321,9 @@
    "zone": "Lontzen",
    "nom": "Esso Express Lontzen",
    "adresse": "Rue Mitoyenne 296, 4710 Lontzen",
-   "prix": 1.7,
-   "plein": 85.0,
-   "variation": 0.0
+   "prix": 1.69,
+   "plein": 84.5,
+   "variation": -0.01
   },
   {
    "id": "20217",
@@ -332,7 +332,7 @@
    "adresse": "Rue Mitoyenne 916, 4710 Lontzen",
    "prix": 1.69,
    "plein": 84.5,
-   "variation": 0.033
+   "variation": 0.0
   },
   {
    "id": "19973",
@@ -377,9 +377,9 @@
   "2337": 1.825,
   "18999": 1.825,
   "1159": 1.7,
-  "20217": 1.657,
+  "20217": 1.69,
   "19973": 1.825,
   "3820": 1.775
  },
- "veille_date": "2026-12-06"
+ "veille_date": "2026-12-07"
 }
