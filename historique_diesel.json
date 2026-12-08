@@ -75,5 +75,12 @@
   "max": 2.223,
   "moyenne": 2.149,
   "gain_plein": 9.9
+ },
+ {
+  "date": "2026-12-08",
+  "min": 1.959,
+  "max": 2.139,
+  "moyenne": 2.071,
+  "gain_plein": 9.9
  }
 ]
