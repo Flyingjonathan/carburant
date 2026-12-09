@@ -1,6 +1,6 @@
 {
- "maj": "08/12/2026 17:00",
- "date": "2026-12-08",
+ "maj": "09/12/2026 18:27",
+ "date": "2026-12-09",
  "carburant": "Diesel (B7)",
  "source": "carbu.com",
  "reservoir_l": 55,
@@ -13,10 +13,10 @@
  "max_nom": "TotalEnergies Barchon",
  "max_adresse": "Rue Lieutenant Jungling 1, Barchon",
  "max_nb": 13,
- "moyenne": 2.068,
+ "moyenne": 2.064,
  "ecart_litre": 0.18,
- "tendance_min": -0.084,
- "tendance_texte": "en baisse",
+ "tendance_min": 0.0,
+ "tendance_texte": "stable",
  "plein_100_litres": 55.0,
  "plein_100_bas": 107.75,
  "plein_100_haut": 117.64,
@@ -35,11 +35,11 @@
  "plein_25_gain": 2.47,
  "txt_min": "1,959 €/L",
  "txt_max": "2,139 €/L",
- "txt_moyenne": "2,068 €/L",
+ "txt_moyenne": "2,064 €/L",
  "txt_ecart": "0,180 €/L",
  "txt_min_nom": "Gilops Wandre",
  "txt_max_nom": "TotalEnergies Barchon (+ 12 autres)",
- "txt_tendance": "▼ −0,084 €/L depuis hier",
+ "txt_tendance": "= stable depuis hier",
  "txt_plein_100": "107,75 € à 117,64 € · gain 9,90 €",
  "txt_plein_75": "80,81 € à 88,23 € · gain 7,42 €",
  "txt_plein_50": "53,87 € à 58,82 € · gain 4,95 €",
@@ -49,14 +49,14 @@
  "l03": "1,962 € · Shell Express · Rue Basse Campagne, Herstal",
  "l04": "1,962 € · Lukoil · Bd Zénobe Gramme 51, Herstal",
  "l05": "1,962 € · DATS 24 · Bd Zénobe Gramme 17, Herstal",
- "l06": "1,969 € · Shell Express · Chée de Tongres 338, Rocourt",
- "l07": "1,969 € · Q8 · Chée de Tongres 625, Rocourt",
- "l08": "2,009 € · TotalEnergies · Rue P.-J. Antoine 22, Herstal",
- "l09": "2,012 € · Station Piron · Rue de Hermée 196, Herstal",
- "l10": "2,044 € · Q8 · Rue de Berneau 83, Visé",
- "l11": "2,044 € · Lukoil · Rue de Jupille 15, Visé",
- "l12": "2,044 € · Q8 Easy · Avenue Reine Fabiola 27, Haccourt",
- "l13": "2,053 € · Q8 Easy · Chée de Tongres 90, Rocourt",
+ "l06": "1,969 € · Q8 Easy · Chée de Tongres 90, Rocourt",
+ "l07": "1,969 € · Shell Express · Chée de Tongres 338, Rocourt",
+ "l08": "1,969 € · Q8 · Chée de Tongres 625, Rocourt",
+ "l09": "2,009 € · TotalEnergies · Rue P.-J. Antoine 22, Herstal",
+ "l10": "2,012 € · Station Piron · Rue de Hermée 196, Herstal",
+ "l11": "2,044 € · Q8 · Rue de Berneau 83, Visé",
+ "l12": "2,044 € · Lukoil · Rue de Jupille 15, Visé",
+ "l13": "2,044 € · Q8 Easy · Avenue Reine Fabiola 27, Haccourt",
  "l14": "▲ 2,139 € · TotalEnergies · Rue Lieutenant Jungling 1, Barchon",
  "l15": "▲ 2,139 € · L'Express · Rue de la Paix 1, Barchon",
  "l16": "▲ 2,139 € · TotalEnergies · Rue de Maastricht 86, Visé",
@@ -78,7 +78,7 @@
    "adresse": "Rue du Dossay 2, 4020 Wandre",
    "prix": 1.959,
    "plein": 107.75,
-   "variation": -0.084
+   "variation": 0.0
   },
   {
    "id": "2055",
@@ -87,7 +87,7 @@
    "adresse": "Rue P.-J. Antoine 6, 4040 Herstal",
    "prix": 1.962,
    "plein": 107.91,
-   "variation": -0.084
+   "variation": 0.0
   },
   {
    "id": "4005",
@@ -96,7 +96,7 @@
    "adresse": "Rue Basse Campagne, 4040 Herstal",
    "prix": 1.962,
    "plein": 107.91,
-   "variation": -0.084
+   "variation": 0.0
   },
   {
    "id": "871",
@@ -105,7 +105,7 @@
    "adresse": "Boulevard Zénobe Gramme 51, 4040 Herstal",
    "prix": 1.962,
    "plein": 107.91,
-   "variation": -0.084
+   "variation": 0.0
   },
   {
    "id": "143",
@@ -114,7 +114,7 @@
    "adresse": "Boulevard Zénobe Gramme 17, 4040 Herstal",
    "prix": 1.962,
    "plein": 107.91,
-   "variation": -0.084
+   "variation": 0.0
   }
  ],
  "pompes": [
@@ -125,7 +125,7 @@
    "adresse": "Rue Lieutenant Jungling 1, 4671 Barchon",
    "prix": 2.139,
    "plein": 117.64,
-   "variation": -0.084
+   "variation": 0.0
   },
   {
    "id": "20332",
@@ -134,7 +134,7 @@
    "adresse": "Rue de la Paix 1, 4671 Barchon",
    "prix": 2.139,
    "plein": 117.64,
-   "variation": -0.084
+   "variation": 0.0
   },
   {
    "id": "324",
@@ -143,7 +143,7 @@
    "adresse": "Rue de Berneau 83, 4600 Visé",
    "prix": 2.044,
    "plein": 112.42,
-   "variation": -0.084
+   "variation": 0.0
   },
   {
    "id": "863",
@@ -152,7 +152,7 @@
    "adresse": "Rue de Jupille 15, 4600 Visé",
    "prix": 2.044,
    "plein": 112.42,
-   "variation": -0.084
+   "variation": 0.0
   },
   {
    "id": "2754",
@@ -161,7 +161,7 @@
    "adresse": "Rue de Maastricht 86, 4600 Visé",
    "prix": 2.139,
    "plein": 117.64,
-   "variation": -0.084
+   "variation": 0.0
   },
   {
    "id": "1635",
@@ -170,7 +170,7 @@
    "adresse": "Avenue Reine Fabiola 27, 4684 Haccourt",
    "prix": 2.044,
    "plein": 112.42,
-   "variation": -0.084
+   "variation": 0.0
   },
   {
    "id": "2054",
@@ -179,7 +179,7 @@
    "adresse": "Avenue Libert Froidmont 18, 4684 Haccourt",
    "prix": 2.139,
    "plein": 117.64,
-   "variation": -0.084
+   "variation": 0.0
   },
   {
    "id": "3296",
@@ -188,7 +188,7 @@
    "adresse": "Rue Elvaux 11, 4680 Oupeye",
    "prix": 2.139,
    "plein": 117.64,
-   "variation": -0.084
+   "variation": 0.0
   },
   {
    "id": "3826",
@@ -197,7 +197,7 @@
    "adresse": "Rue du Dossay 2, 4020 Wandre",
    "prix": 1.959,
    "plein": 107.75,
-   "variation": -0.084
+   "variation": 0.0
   },
   {
    "id": "2055",
@@ -206,7 +206,7 @@
    "adresse": "Rue P.-J. Antoine 6, 4040 Herstal",
    "prix": 1.962,
    "plein": 107.91,
-   "variation": -0.084
+   "variation": 0.0
   },
   {
    "id": "4005",
@@ -215,7 +215,7 @@
    "adresse": "Rue Basse Campagne, 4040 Herstal",
    "prix": 1.962,
    "plein": 107.91,
-   "variation": -0.084
+   "variation": 0.0
   },
   {
    "id": "871",
@@ -224,7 +224,7 @@
    "adresse": "Boulevard Zénobe Gramme 51, 4040 Herstal",
    "prix": 1.962,
    "plein": 107.91,
-   "variation": -0.084
+   "variation": 0.0
   },
   {
    "id": "143",
@@ -233,7 +233,7 @@
    "adresse": "Boulevard Zénobe Gramme 17, 4040 Herstal",
    "prix": 1.962,
    "plein": 107.91,
-   "variation": -0.084
+   "variation": 0.0
   },
   {
    "id": "2789",
@@ -242,7 +242,7 @@
    "adresse": "Rue P.-J. Antoine 22, 4040 Herstal",
    "prix": 2.009,
    "plein": 110.49,
-   "variation": -0.09
+   "variation": 0.0
   },
   {
    "id": "347",
@@ -251,7 +251,7 @@
    "adresse": "Rue de l'Amitié 91, 4040 Herstal",
    "prix": 2.139,
    "plein": 117.64,
-   "variation": -0.084
+   "variation": 0.0
   },
   {
    "id": "348",
@@ -260,7 +260,7 @@
    "adresse": "Rue du Crucifix 40, 4040 Herstal",
    "prix": 2.139,
    "plein": 117.64,
-   "variation": -0.084
+   "variation": 0.0
   },
   {
    "id": "1592",
@@ -269,7 +269,7 @@
    "adresse": "Rue de Hermée 196, 4040 Herstal",
    "prix": 2.012,
    "plein": 110.66,
-   "variation": -0.084
+   "variation": 0.0
   },
   {
    "id": "20201",
@@ -278,7 +278,7 @@
    "adresse": "Rue de Hermée 170, 4040 Herstal",
    "prix": 2.139,
    "plein": 117.64,
-   "variation": -0.084
+   "variation": 0.0
   },
   {
    "id": "20876",
@@ -287,7 +287,7 @@
    "adresse": "Rue de Hermée 201, 4040 Herstal",
    "prix": 2.139,
    "plein": 117.64,
-   "variation": -0.084
+   "variation": 0.0
   },
   {
    "id": "2396",
@@ -296,7 +296,7 @@
    "adresse": "Rue Bonnier du Chêne 97, 4041 Vottem",
    "prix": 2.139,
    "plein": 117.64,
-   "variation": -0.084
+   "variation": 0.0
   },
   {
    "id": "4144",
@@ -305,7 +305,7 @@
    "adresse": "Sous la Ville 2, 4041 Vottem",
    "prix": 2.139,
    "plein": 117.64,
-   "variation": -0.084
+   "variation": 0.0
   },
   {
    "id": "2833",
@@ -314,16 +314,16 @@
    "adresse": "Chaussée de Tongres 2, 4000 Liège",
    "prix": 2.139,
    "plein": 117.64,
-   "variation": -0.084
+   "variation": 0.0
   },
   {
    "id": "1684",
    "zone": "Rocourt",
    "nom": "Q8 Easy Rocourt",
    "adresse": "Chaussée de Tongres 90, 4000 Rocourt",
-   "prix": 2.053,
-   "plein": 112.91,
-   "variation": 0.0
+   "prix": 1.969,
+   "plein": 108.3,
+   "variation": -0.084
   },
   {
    "id": "124",
@@ -332,7 +332,7 @@
    "adresse": "Chaussée de Tongres 269, 4000 Rocourt",
    "prix": 2.139,
    "plein": 117.64,
-   "variation": -0.084
+   "variation": 0.0
   },
   {
    "id": "2105",
@@ -341,7 +341,7 @@
    "adresse": "Chaussée de Tongres 338, 4000 Rocourt",
    "prix": 1.969,
    "plein": 108.3,
-   "variation": -0.084
+   "variation": 0.0
   },
   {
    "id": "380",
@@ -350,36 +350,36 @@
    "adresse": "Chaussée de Tongres 625, 4000 Rocourt",
    "prix": 1.969,
    "plein": 108.3,
-   "variation": -0.084
+   "variation": 0.0
   }
  ],
  "veille": {
-  "2755": 2.223,
-  "20332": 2.223,
-  "324": 2.128,
-  "863": 2.128,
-  "2754": 2.223,
-  "1635": 2.128,
-  "2054": 2.223,
-  "3296": 2.223,
-  "3826": 2.043,
-  "2055": 2.046,
-  "4005": 2.046,
-  "871": 2.046,
-  "143": 2.046,
-  "2789": 2.099,
-  "347": 2.223,
-  "348": 2.223,
-  "1592": 2.096,
-  "20201": 2.223,
-  "20876": 2.223,
-  "2396": 2.223,
-  "4144": 2.223,
-  "2833": 2.223,
+  "2755": 2.139,
+  "20332": 2.139,
+  "324": 2.044,
+  "863": 2.044,
+  "2754": 2.139,
+  "1635": 2.044,
+  "2054": 2.139,
+  "3296": 2.139,
+  "3826": 1.959,
+  "2055": 1.962,
+  "4005": 1.962,
+  "871": 1.962,
+  "143": 1.962,
+  "2789": 2.009,
+  "347": 2.139,
+  "348": 2.139,
+  "1592": 2.012,
+  "20201": 2.139,
+  "20876": 2.139,
+  "2396": 2.139,
+  "4144": 2.139,
+  "2833": 2.139,
   "1684": 2.053,
-  "124": 2.223,
-  "2105": 2.053,
-  "380": 2.053
+  "124": 2.139,
+  "2105": 1.969,
+  "380": 1.969
  },
- "veille_date": "2026-12-07"
+ "veille_date": "2026-12-08"
 }
