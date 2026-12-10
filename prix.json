@@ -1,121 +1,121 @@
 {
- "maj": "09/12/2026 18:25",
- "date": "2026-12-09",
+ "maj": "10/12/2026 19:58",
+ "date": "2026-12-10",
  "carburant": "Super 95 (E10)",
  "source": "carbu.com",
  "reservoir_l": 50,
  "nb_pompes": 27,
- "min_prix": 1.612,
- "min_nom": "Shell Express Rocourt",
- "min_adresse": "Chée de Tongres 338, Rocourt",
- "min_nb": 2,
- "max_prix": 1.825,
+ "min_prix": 1.629,
+ "min_nom": "DATS 24 Loncin",
+ "min_adresse": "Rue E. Colson 316, Loncin",
+ "min_nb": 9,
+ "max_prix": 1.799,
  "max_nom": "Q8 Easy Waremme",
  "max_adresse": "Place de Gérardmer 55, Waremme",
- "max_nb": 12,
- "moyenne": 1.735,
- "ecart_litre": 0.213,
- "tendance_min": 0.0,
- "tendance_texte": "stable",
+ "max_nb": 11,
+ "moyenne": 1.707,
+ "ecart_litre": 0.17,
+ "tendance_min": 0.017,
+ "tendance_texte": "en hausse",
  "plein_100_litres": 50.0,
- "plein_100_bas": 80.6,
- "plein_100_haut": 91.25,
- "plein_100_gain": 10.65,
+ "plein_100_bas": 81.45,
+ "plein_100_haut": 89.95,
+ "plein_100_gain": 8.5,
  "plein_75_litres": 37.5,
- "plein_75_bas": 60.45,
- "plein_75_haut": 68.44,
- "plein_75_gain": 7.99,
+ "plein_75_bas": 61.09,
+ "plein_75_haut": 67.46,
+ "plein_75_gain": 6.37,
  "plein_50_litres": 25.0,
- "plein_50_bas": 40.3,
- "plein_50_haut": 45.62,
- "plein_50_gain": 5.32,
+ "plein_50_bas": 40.73,
+ "plein_50_haut": 44.98,
+ "plein_50_gain": 4.25,
  "plein_25_litres": 12.5,
- "plein_25_bas": 20.15,
- "plein_25_haut": 22.81,
- "plein_25_gain": 2.66,
- "txt_min": "1,612 €/L",
- "txt_max": "1,825 €/L",
- "txt_moyenne": "1,735 €/L",
- "txt_ecart": "0,213 €/L",
- "txt_min_nom": "Shell Express Rocourt (+ 1 autre)",
- "txt_max_nom": "Q8 Easy Waremme (+ 11 autres)",
- "txt_tendance": "= stable depuis hier",
- "txt_plein_100": "80,60 € à 91,25 € · gain 10,65 €",
- "txt_plein_75": "60,45 € à 68,44 € · gain 7,99 €",
- "txt_plein_50": "40,30 € à 45,62 € · gain 5,32 €",
- "txt_plein_25": "20,15 € à 22,81 € · gain 2,66 €",
- "l01": "▼ 1,612 € · Shell Express · Chée de Tongres 338, Rocourt",
- "l02": "▼ 1,612 € · Shell Express · Rue Basse Campagne, Herstal",
- "l03": "1,632 € · Shell Express · Chée Romaine 218-220, Waremme",
- "l04": "1,655 € · DATS 24 · Rue E. Colson 316, Loncin",
- "l05": "1,655 € · Q8 Easy · Rue Jean Jaurès 33, Ans",
- "l06": "1,655 € · DATS 24 · Rue des Français 88, Ans",
- "l07": "1,655 € · Q8 Easy · Chée de Tongres 90, Rocourt",
- "l08": "1,655 € · Q8 · Chée de Tongres 625, Rocourt",
- "l09": "1,655 € · Shell Express · Rue P.-J. Antoine 6, Herstal",
- "l10": "1,665 € · Lukoil · Rue Saint-Eloi 2, Waremme",
- "l11": "1,669 € · Lukoil · Bd Zénobe Gramme 51, Herstal",
- "l12": "1,669 € · DATS 24 · Bd Zénobe Gramme 17, Herstal",
- "l13": "1,695 € · Station Piron · Rue de Hermée 196, Herstal",
- "l14": "1,699 € · TotalEnergies · Rue P.-J. Antoine 22, Herstal",
- "l15": "1,760 € · Esso · Chée Verte 10, Remicourt",
- "l16": "▲ 1,825 € · Q8 Easy · Place de Gérardmer 55, Waremme",
- "l17": "▲ 1,825 € · Q8 · Rue de Huy 157, Waremme",
- "l18": "▲ 1,825 € · TotalEnergies E40 · Aire E40 vers Liège, Waremme",
- "l19": "▲ 1,825 € · Q8 · Route de Bruxelles 170, Awans",
- "l20": "▲ 1,825 € · TotalEnergies · Chée de Bruxelles 58, Hognoul",
- "l21": "▲ 1,825 € · Shell Express · Chée du Roi Albert 7, Ans",
- "l22": "▲ 1,825 € · Texaco · Rue Bonnier du Chêne 97, Vottem",
- "l23": "▲ 1,825 € · Esso Taverniers · Sous la Ville 2, Vottem",
- "l24": "▲ 1,825 € · Q8 · Rue de Hermée 207, Herstal",
- "l25": "▲ 1,825 € · Shell · Rue de Hermée 201, Herstal",
- "l26": "▲ 1,825 € · TotalEnergies · Rue de l'Amitié 91, Herstal",
- "l27": "▲ 1,825 € · Q8 · Rue du Crucifix 40, Herstal",
+ "plein_25_bas": 20.36,
+ "plein_25_haut": 22.49,
+ "plein_25_gain": 2.12,
+ "txt_min": "1,629 €/L",
+ "txt_max": "1,799 €/L",
+ "txt_moyenne": "1,707 €/L",
+ "txt_ecart": "0,170 €/L",
+ "txt_min_nom": "DATS 24 Loncin (+ 8 autres)",
+ "txt_max_nom": "Q8 Easy Waremme (+ 10 autres)",
+ "txt_tendance": "▲ +0,017 €/L depuis hier",
+ "txt_plein_100": "81,45 € à 89,95 € · gain 8,50 €",
+ "txt_plein_75": "61,09 € à 67,46 € · gain 6,37 €",
+ "txt_plein_50": "40,73 € à 44,98 € · gain 4,25 €",
+ "txt_plein_25": "20,36 € à 22,49 € · gain 2,12 €",
+ "l01": "▼ 1,629 € · DATS 24 · Rue E. Colson 316, Loncin",
+ "l02": "▼ 1,629 € · Q8 Easy · Rue Jean Jaurès 33, Ans",
+ "l03": "▼ 1,629 € · DATS 24 · Rue des Français 88, Ans",
+ "l04": "▼ 1,629 € · Shell Express · Chée du Roi Albert 7, Ans",
+ "l05": "▼ 1,629 € · Q8 Easy · Chée de Tongres 90, Rocourt",
+ "l06": "▼ 1,629 € · Shell Express · Chée de Tongres 338, Rocourt",
+ "l07": "▼ 1,629 € · Q8 · Chée de Tongres 625, Rocourt",
+ "l08": "▼ 1,629 € · Shell Express · Rue P.-J. Antoine 6, Herstal",
+ "l09": "▼ 1,629 € · Shell Express · Rue Basse Campagne, Herstal",
+ "l10": "1,639 € · Shell Express · Chée Romaine 218-220, Waremme",
+ "l11": "1,639 € · Lukoil · Rue Saint-Eloi 2, Waremme",
+ "l12": "1,643 € · Lukoil · Bd Zénobe Gramme 51, Herstal",
+ "l13": "1,643 € · DATS 24 · Bd Zénobe Gramme 17, Herstal",
+ "l14": "1,669 € · Station Piron · Rue de Hermée 196, Herstal",
+ "l15": "1,669 € · TotalEnergies · Rue P.-J. Antoine 22, Herstal",
+ "l16": "1,734 € · Esso · Chée Verte 10, Remicourt",
+ "l17": "▲ 1,799 € · Q8 Easy · Place de Gérardmer 55, Waremme",
+ "l18": "▲ 1,799 € · Q8 · Rue de Huy 157, Waremme",
+ "l19": "▲ 1,799 € · TotalEnergies E40 · Aire E40 vers Liège, Waremme",
+ "l20": "▲ 1,799 € · Q8 · Route de Bruxelles 170, Awans",
+ "l21": "▲ 1,799 € · TotalEnergies · Chée de Bruxelles 58, Hognoul",
+ "l22": "▲ 1,799 € · Texaco · Rue Bonnier du Chêne 97, Vottem",
+ "l23": "▲ 1,799 € · Esso Taverniers · Sous la Ville 2, Vottem",
+ "l24": "▲ 1,799 € · Q8 · Rue de Hermée 207, Herstal",
+ "l25": "▲ 1,799 € · Shell · Rue de Hermée 201, Herstal",
+ "l26": "▲ 1,799 € · TotalEnergies · Rue de l'Amitié 91, Herstal",
+ "l27": "▲ 1,799 € · Q8 · Rue du Crucifix 40, Herstal",
  "top": [
-  {
-   "id": "2105",
-   "zone": "Rocourt",
-   "nom": "Shell Express Rocourt",
-   "adresse": "Chaussée de Tongres 338, 4000 Rocourt",
-   "prix": 1.612,
-   "plein": 80.6,
-   "variation": 0.0
-  },
-  {
-   "id": "4005",
-   "zone": "Herstal",
-   "nom": "Shell Express Herstal (Basse Campagne)",
-   "adresse": "Rue Basse Campagne, 4040 Herstal",
-   "prix": 1.612,
-   "plein": 80.6,
-   "variation": 0.0
-  },
-  {
-   "id": "2051",
-   "zone": "Waremme",
-   "nom": "Shell Express Waremme",
-   "adresse": "Chaussée Romaine 218-220, 4300 Waremme",
-   "prix": 1.632,
-   "plein": 81.6,
-   "variation": 0.0
-  },
   {
    "id": "3745",
    "zone": "Loncin / Ans",
    "nom": "DATS 24 Loncin",
    "adresse": "Rue Edouard Colson 316, 4431 Loncin",
-   "prix": 1.655,
-   "plein": 82.75,
-   "variation": 0.003
+   "prix": 1.629,
+   "plein": 81.45,
+   "variation": -0.026
   },
   {
    "id": "1633",
    "zone": "Loncin / Ans",
    "nom": "Q8 Easy Ans",
    "adresse": "Rue Jean Jaurès 33, 4430 Ans",
-   "prix": 1.655,
-   "plein": 82.75,
-   "variation": 0.0
+   "prix": 1.629,
+   "plein": 81.45,
+   "variation": -0.026
+  },
+  {
+   "id": "163",
+   "zone": "Loncin / Ans",
+   "nom": "DATS 24 Ans",
+   "adresse": "Rue des Français 88, 4430 Ans",
+   "prix": 1.629,
+   "plein": 81.45,
+   "variation": -0.026
+  },
+  {
+   "id": "2053",
+   "zone": "Loncin / Ans",
+   "nom": "Shell Express Ans",
+   "adresse": "Chaussée du Roi Albert 7, 4430 Ans",
+   "prix": 1.629,
+   "plein": 81.45,
+   "variation": -0.196
+  },
+  {
+   "id": "1684",
+   "zone": "Rocourt",
+   "nom": "Q8 Easy Rocourt",
+   "adresse": "Chaussée de Tongres 90, 4000 Rocourt",
+   "prix": 1.629,
+   "plein": 81.45,
+   "variation": -0.026
   }
  ],
  "pompes": [
@@ -124,243 +124,243 @@
    "zone": "Waremme",
    "nom": "Shell Express Waremme",
    "adresse": "Chaussée Romaine 218-220, 4300 Waremme",
-   "prix": 1.632,
-   "plein": 81.6,
-   "variation": 0.0
+   "prix": 1.639,
+   "plein": 81.95,
+   "variation": 0.007
   },
   {
    "id": "869",
    "zone": "Waremme",
    "nom": "Lukoil Waremme",
    "adresse": "Rue Saint-Eloi 2, 4300 Waremme",
-   "prix": 1.665,
-   "plein": 83.25,
-   "variation": 0.0
+   "prix": 1.639,
+   "plein": 81.95,
+   "variation": -0.026
   },
   {
    "id": "1632",
    "zone": "Waremme",
    "nom": "Q8 Easy Waremme",
    "adresse": "Place de Gérardmer 55, 4300 Waremme",
-   "prix": 1.825,
-   "plein": 91.25,
-   "variation": 0.0
+   "prix": 1.799,
+   "plein": 89.95,
+   "variation": -0.026
   },
   {
    "id": "307",
    "zone": "Waremme",
    "nom": "Q8 Waremme",
    "adresse": "Rue de Huy 157, 4300 Waremme",
-   "prix": 1.825,
-   "plein": 91.25,
-   "variation": 0.0
+   "prix": 1.799,
+   "plein": 89.95,
+   "variation": -0.026
   },
   {
    "id": "2781",
    "zone": "E40",
    "nom": "TotalEnergies Waremme (aire E40, direction Liège)",
    "adresse": "Autoroute E40 Bruxelles-Liège, 4300 Waremme",
-   "prix": 1.825,
-   "plein": 91.25,
-   "variation": 0.0
+   "prix": 1.799,
+   "plein": 89.95,
+   "variation": -0.026
   },
   {
    "id": "3225",
    "zone": "Remicourt",
    "nom": "Esso Remicourt",
    "adresse": "Chaussée Verte 10, 4350 Remicourt",
-   "prix": 1.76,
-   "plein": 88.0,
-   "variation": 0.0
+   "prix": 1.734,
+   "plein": 86.7,
+   "variation": -0.026
   },
   {
    "id": "3905",
    "zone": "Awans",
    "nom": "Q8 Awans",
    "adresse": "Route de Bruxelles 170, 4340 Awans",
-   "prix": 1.825,
-   "plein": 91.25,
-   "variation": 0.0
+   "prix": 1.799,
+   "plein": 89.95,
+   "variation": -0.026
   },
   {
    "id": "2786",
    "zone": "Awans",
    "nom": "TotalEnergies Hognoul",
    "adresse": "Chaussée de Bruxelles 58, 4342 Hognoul",
-   "prix": 1.825,
-   "plein": 91.25,
-   "variation": 0.0
+   "prix": 1.799,
+   "plein": 89.95,
+   "variation": -0.026
   },
   {
    "id": "3745",
    "zone": "Loncin / Ans",
    "nom": "DATS 24 Loncin",
    "adresse": "Rue Edouard Colson 316, 4431 Loncin",
-   "prix": 1.655,
-   "plein": 82.75,
-   "variation": 0.003
+   "prix": 1.629,
+   "plein": 81.45,
+   "variation": -0.026
   },
   {
    "id": "1633",
    "zone": "Loncin / Ans",
    "nom": "Q8 Easy Ans",
    "adresse": "Rue Jean Jaurès 33, 4430 Ans",
-   "prix": 1.655,
-   "plein": 82.75,
-   "variation": 0.0
+   "prix": 1.629,
+   "plein": 81.45,
+   "variation": -0.026
   },
   {
    "id": "163",
    "zone": "Loncin / Ans",
    "nom": "DATS 24 Ans",
    "adresse": "Rue des Français 88, 4430 Ans",
-   "prix": 1.655,
-   "plein": 82.75,
-   "variation": 0.0
+   "prix": 1.629,
+   "plein": 81.45,
+   "variation": -0.026
   },
   {
    "id": "2053",
    "zone": "Loncin / Ans",
    "nom": "Shell Express Ans",
    "adresse": "Chaussée du Roi Albert 7, 4430 Ans",
-   "prix": 1.825,
-   "plein": 91.25,
-   "variation": 0.17
+   "prix": 1.629,
+   "plein": 81.45,
+   "variation": -0.196
   },
   {
    "id": "1684",
    "zone": "Rocourt",
    "nom": "Q8 Easy Rocourt",
    "adresse": "Chaussée de Tongres 90, 4000 Rocourt",
-   "prix": 1.655,
-   "plein": 82.75,
-   "variation": 0.0
+   "prix": 1.629,
+   "plein": 81.45,
+   "variation": -0.026
   },
   {
    "id": "2105",
    "zone": "Rocourt",
    "nom": "Shell Express Rocourt",
    "adresse": "Chaussée de Tongres 338, 4000 Rocourt",
-   "prix": 1.612,
-   "plein": 80.6,
-   "variation": 0.0
+   "prix": 1.629,
+   "plein": 81.45,
+   "variation": 0.017
   },
   {
    "id": "380",
    "zone": "Rocourt",
    "nom": "Q8 Rocourt",
    "adresse": "Chaussée de Tongres 625, 4000 Rocourt",
-   "prix": 1.655,
-   "plein": 82.75,
-   "variation": 0.0
+   "prix": 1.629,
+   "plein": 81.45,
+   "variation": -0.026
   },
   {
    "id": "2396",
    "zone": "Vottem",
    "nom": "Texaco Vottem",
    "adresse": "Rue Bonnier du Chêne 97, 4041 Vottem",
-   "prix": 1.825,
-   "plein": 91.25,
-   "variation": 0.0
+   "prix": 1.799,
+   "plein": 89.95,
+   "variation": -0.026
   },
   {
    "id": "4144",
    "zone": "Vottem",
    "nom": "Taverniers (Esso) Vottem",
    "adresse": "Sous la Ville 2, 4041 Vottem",
-   "prix": 1.825,
-   "plein": 91.25,
-   "variation": 0.0
+   "prix": 1.799,
+   "plein": 89.95,
+   "variation": -0.026
   },
   {
    "id": "2055",
    "zone": "Herstal",
    "nom": "Shell Express Herstal",
    "adresse": "Rue P.-J. Antoine 6, 4040 Herstal",
-   "prix": 1.655,
-   "plein": 82.75,
-   "variation": 0.0
+   "prix": 1.629,
+   "plein": 81.45,
+   "variation": -0.026
   },
   {
    "id": "4005",
    "zone": "Herstal",
    "nom": "Shell Express Herstal (Basse Campagne)",
    "adresse": "Rue Basse Campagne, 4040 Herstal",
-   "prix": 1.612,
-   "plein": 80.6,
-   "variation": 0.0
+   "prix": 1.629,
+   "plein": 81.45,
+   "variation": 0.017
   },
   {
    "id": "871",
    "zone": "Herstal",
    "nom": "Lukoil Herstal",
    "adresse": "Boulevard Zénobe Gramme 51, 4040 Herstal",
-   "prix": 1.669,
-   "plein": 83.45,
-   "variation": 0.0
+   "prix": 1.643,
+   "plein": 82.15,
+   "variation": -0.026
   },
   {
    "id": "143",
    "zone": "Herstal",
    "nom": "DATS 24 Herstal",
    "adresse": "Boulevard Zénobe Gramme 17, 4040 Herstal",
-   "prix": 1.669,
-   "plein": 83.45,
-   "variation": 0.0
+   "prix": 1.643,
+   "plein": 82.15,
+   "variation": -0.026
   },
   {
    "id": "1592",
    "zone": "Herstal",
    "nom": "Station Piron",
    "adresse": "Rue de Hermée 196, 4040 Herstal",
-   "prix": 1.695,
-   "plein": 84.75,
-   "variation": 0.0
+   "prix": 1.669,
+   "plein": 83.45,
+   "variation": -0.026
   },
   {
    "id": "2789",
    "zone": "Herstal",
    "nom": "TotalEnergies Herstal",
    "adresse": "Rue P.-J. Antoine 22, 4040 Herstal",
-   "prix": 1.699,
-   "plein": 84.95,
-   "variation": 0.0
+   "prix": 1.669,
+   "plein": 83.45,
+   "variation": -0.03
   },
   {
    "id": "17166",
    "zone": "Herstal",
    "nom": "Q8 Herstal (Hermée)",
    "adresse": "Rue de Hermée 207, 4040 Herstal",
-   "prix": 1.825,
-   "plein": 91.25,
-   "variation": 0.0
+   "prix": 1.799,
+   "plein": 89.95,
+   "variation": -0.026
   },
   {
    "id": "20876",
    "zone": "Herstal",
    "nom": "Shell Herstal",
    "adresse": "Rue de Hermée 201, 4040 Herstal",
-   "prix": 1.825,
-   "plein": 91.25,
-   "variation": 0.0
+   "prix": 1.799,
+   "plein": 89.95,
+   "variation": -0.026
   },
   {
    "id": "347",
    "zone": "Herstal",
    "nom": "TotalEnergies Herstal Amitié",
    "adresse": "Rue de l'Amitié 91, 4040 Herstal",
-   "prix": 1.825,
-   "plein": 91.25,
-   "variation": 0.0
+   "prix": 1.799,
+   "plein": 89.95,
+   "variation": -0.026
   },
   {
    "id": "348",
    "zone": "Herstal",
    "nom": "Q8 Herstal (Crucifix)",
    "adresse": "Rue du Crucifix 40, 4040 Herstal",
-   "prix": 1.825,
-   "plein": 91.25,
-   "variation": 0.0
+   "prix": 1.799,
+   "plein": 89.95,
+   "variation": -0.026
   }
  ],
  "veille": {
@@ -372,10 +372,10 @@
   "3225": 1.76,
   "3905": 1.825,
   "2786": 1.825,
-  "3745": 1.652,
+  "3745": 1.655,
   "1633": 1.655,
   "163": 1.655,
-  "2053": 1.655,
+  "2053": 1.825,
   "1684": 1.655,
   "2105": 1.612,
   "380": 1.655,
@@ -392,5 +392,5 @@
   "347": 1.825,
   "348": 1.825
  },
- "veille_date": "2026-12-08"
+ "veille_date": "2026-12-09"
 }
