@@ -1,120 +1,120 @@
 {
- "maj": "09/12/2026 19:45",
- "date": "2026-12-09",
+ "maj": "10/12/2026 20:26",
+ "date": "2026-12-10",
  "carburant": "Super 95 (E10)",
  "source": "carbu.com",
  "reservoir_l": 50,
  "nb_pompes": 26,
- "min_prix": 1.69,
- "min_nom": "Esso Express Lontzen",
- "min_adresse": "Rue Mitoyenne 296, Lontzen",
- "min_nb": 2,
- "max_prix": 1.825,
+ "min_prix": 1.664,
+ "min_nom": "Shell Express Baelen",
+ "min_adresse": "Rue Mitoyenne 37, Baelen",
+ "min_nb": 3,
+ "max_prix": 1.799,
  "max_nom": "TotalEnergies Visé",
  "max_adresse": "Rue de Maastricht 86, Visé",
  "max_nb": 19,
- "moyenne": 1.796,
+ "moyenne": 1.77,
  "ecart_litre": 0.135,
- "tendance_min": 0.0,
- "tendance_texte": "stable",
+ "tendance_min": -0.026,
+ "tendance_texte": "en baisse",
  "plein_100_litres": 50.0,
- "plein_100_bas": 84.5,
- "plein_100_haut": 91.25,
+ "plein_100_bas": 83.2,
+ "plein_100_haut": 89.95,
  "plein_100_gain": 6.75,
  "plein_75_litres": 37.5,
- "plein_75_bas": 63.38,
- "plein_75_haut": 68.44,
+ "plein_75_bas": 62.4,
+ "plein_75_haut": 67.46,
  "plein_75_gain": 5.06,
  "plein_50_litres": 25.0,
- "plein_50_bas": 42.25,
- "plein_50_haut": 45.62,
+ "plein_50_bas": 41.6,
+ "plein_50_haut": 44.98,
  "plein_50_gain": 3.38,
  "plein_25_litres": 12.5,
- "plein_25_bas": 21.12,
- "plein_25_haut": 22.81,
+ "plein_25_bas": 20.8,
+ "plein_25_haut": 22.49,
  "plein_25_gain": 1.69,
- "txt_min": "1,690 €/L",
- "txt_max": "1,825 €/L",
- "txt_moyenne": "1,796 €/L",
+ "txt_min": "1,664 €/L",
+ "txt_max": "1,799 €/L",
+ "txt_moyenne": "1,770 €/L",
  "txt_ecart": "0,135 €/L",
- "txt_min_nom": "Esso Express Lontzen (+ 1 autre)",
+ "txt_min_nom": "Shell Express Baelen (+ 2 autres)",
  "txt_max_nom": "TotalEnergies Visé (+ 18 autres)",
- "txt_tendance": "= stable depuis hier",
- "txt_plein_100": "84,50 € à 91,25 € · gain 6,75 €",
- "txt_plein_75": "63,38 € à 68,44 € · gain 5,06 €",
- "txt_plein_50": "42,25 € à 45,62 € · gain 3,38 €",
- "txt_plein_25": "21,12 € à 22,81 € · gain 1,69 €",
- "l01": "▼ 1,690 € · Esso Express · Rue Mitoyenne 296, Lontzen",
- "l02": "▼ 1,690 € · Q8 Easy · Rue Mitoyenne 916, Lontzen",
- "l03": "1,700 € · Shell Express · Rue Mitoyenne 37, Baelen",
- "l04": "1,709 € · DATS 24 · Outre-Cour 37, Battice",
- "l05": "1,730 € · Gilops · Rue de la Clef 46, Melen",
- "l06": "1,735 € · Lukoil · Rue de Jupille 15, Visé",
- "l07": "1,775 € · Q8 · Rue de Terstraeten 106, Gemmenich",
- "l08": "▲ 1,825 € · TotalEnergies · Rue de Maastricht 86, Visé",
- "l09": "▲ 1,825 € · Q8 · Rue de Berneau 83, Visé",
- "l10": "▲ 1,825 € · Q8 · Rue du Sacristain 2, Fouron-le-Comte",
- "l11": "▲ 1,825 € · TotalEnergies · Rue Lieutenant Jungling 1, Barchon",
- "l12": "▲ 1,825 € · L'Express · Rue de la Paix 1, Barchon",
- "l13": "▲ 1,825 € · TotalEnergies · Rue de la Clef 49, Melen",
- "l14": "▲ 1,825 € · Shell (E40) · Autoroute E40 dir. Liège, Cérexhe-Heuseux",
- "l15": "▲ 1,825 € · Shell (E40) · Autoroute E40 dir. Aix, Cérexhe-Heuseux",
- "l16": "▲ 1,825 € · Q8 · Avenue de la Résistance 553, Soumagne",
- "l17": "▲ 1,825 € · Esso · Avenue de la Résistance 433, Soumagne",
- "l18": "▲ 1,825 € · TotalEnergies · Outre-Cour 128, Battice",
- "l19": "▲ 1,825 € · TotalEnergies · Rue de Herve 122, Battice",
- "l20": "▲ 1,825 € · Q8 / AS24 · Chemin de Xhénorie 1, Thimister",
- "l21": "▲ 1,825 € · TotalEnergies · Rue de Battice 132, Aubel",
- "l22": "▲ 1,825 € · TotalEnergies · Rue Mitoyenne 903, Welkenraedt",
- "l23": "▲ 1,825 € · TotalEnergies · Route de Dolhain 39, Baelen",
- "l24": "▲ 1,825 € · Texaco · Rue de la Station 2, Baelen",
- "l25": "▲ 1,825 € · G&V · Rue Mitoyenne 325, Membach",
- "l26": "▲ 1,825 € · IDS · Rue Mitoyenne 914, Lontzen",
+ "txt_tendance": "▼ −0,026 €/L depuis hier",
+ "txt_plein_100": "83,20 € à 89,95 € · gain 6,75 €",
+ "txt_plein_75": "62,40 € à 67,46 € · gain 5,06 €",
+ "txt_plein_50": "41,60 € à 44,98 € · gain 3,38 €",
+ "txt_plein_25": "20,80 € à 22,49 € · gain 1,69 €",
+ "l01": "▼ 1,664 € · Shell Express · Rue Mitoyenne 37, Baelen",
+ "l02": "▼ 1,664 € · Esso Express · Rue Mitoyenne 296, Lontzen",
+ "l03": "▼ 1,664 € · Q8 Easy · Rue Mitoyenne 916, Lontzen",
+ "l04": "1,683 € · DATS 24 · Outre-Cour 37, Battice",
+ "l05": "1,704 € · Gilops · Rue de la Clef 46, Melen",
+ "l06": "1,709 € · Lukoil · Rue de Jupille 15, Visé",
+ "l07": "1,749 € · Q8 · Rue de Terstraeten 106, Gemmenich",
+ "l08": "▲ 1,799 € · TotalEnergies · Rue de Maastricht 86, Visé",
+ "l09": "▲ 1,799 € · Q8 · Rue de Berneau 83, Visé",
+ "l10": "▲ 1,799 € · Q8 · Rue du Sacristain 2, Fouron-le-Comte",
+ "l11": "▲ 1,799 € · TotalEnergies · Rue Lieutenant Jungling 1, Barchon",
+ "l12": "▲ 1,799 € · L'Express · Rue de la Paix 1, Barchon",
+ "l13": "▲ 1,799 € · TotalEnergies · Rue de la Clef 49, Melen",
+ "l14": "▲ 1,799 € · Shell (E40) · Autoroute E40 dir. Liège, Cérexhe-Heuseux",
+ "l15": "▲ 1,799 € · Shell (E40) · Autoroute E40 dir. Aix, Cérexhe-Heuseux",
+ "l16": "▲ 1,799 € · Q8 · Avenue de la Résistance 553, Soumagne",
+ "l17": "▲ 1,799 € · Esso · Avenue de la Résistance 433, Soumagne",
+ "l18": "▲ 1,799 € · TotalEnergies · Outre-Cour 128, Battice",
+ "l19": "▲ 1,799 € · TotalEnergies · Rue de Herve 122, Battice",
+ "l20": "▲ 1,799 € · Q8 / AS24 · Chemin de Xhénorie 1, Thimister",
+ "l21": "▲ 1,799 € · TotalEnergies · Rue de Battice 132, Aubel",
+ "l22": "▲ 1,799 € · TotalEnergies · Rue Mitoyenne 903, Welkenraedt",
+ "l23": "▲ 1,799 € · TotalEnergies · Route de Dolhain 39, Baelen",
+ "l24": "▲ 1,799 € · Texaco · Rue de la Station 2, Baelen",
+ "l25": "▲ 1,799 € · G&V · Rue Mitoyenne 325, Membach",
+ "l26": "▲ 1,799 € · IDS · Rue Mitoyenne 914, Lontzen",
  "top": [
+  {
+   "id": "1992",
+   "zone": "Baelen",
+   "nom": "Shell Express Baelen",
+   "adresse": "Rue Mitoyenne 37, 4837 Baelen",
+   "prix": 1.664,
+   "plein": 83.2,
+   "variation": -0.036
+  },
   {
    "id": "1159",
    "zone": "Lontzen",
    "nom": "Esso Express Lontzen",
    "adresse": "Rue Mitoyenne 296, 4710 Lontzen",
-   "prix": 1.69,
-   "plein": 84.5,
-   "variation": 0.0
+   "prix": 1.664,
+   "plein": 83.2,
+   "variation": -0.026
   },
   {
    "id": "20217",
    "zone": "Lontzen",
    "nom": "Q8 Easy Lontzen",
    "adresse": "Rue Mitoyenne 916, 4710 Lontzen",
-   "prix": 1.69,
-   "plein": 84.5,
-   "variation": 0.0
-  },
-  {
-   "id": "1992",
-   "zone": "Baelen",
-   "nom": "Shell Express Baelen",
-   "adresse": "Rue Mitoyenne 37, 4837 Baelen",
-   "prix": 1.7,
-   "plein": 85.0,
-   "variation": 0.0
+   "prix": 1.664,
+   "plein": 83.2,
+   "variation": -0.026
   },
   {
    "id": "4194",
    "zone": "Battice",
    "nom": "DATS 24 Battice",
    "adresse": "Outre-Cour 37, 4651 Battice",
-   "prix": 1.709,
-   "plein": 85.45,
-   "variation": 0.0
+   "prix": 1.683,
+   "plein": 84.15,
+   "variation": -0.026
   },
   {
    "id": "3293",
    "zone": "Melen",
    "nom": "Gilops Melen",
    "adresse": "Rue de la Clef 46, 4633 Melen",
-   "prix": 1.73,
-   "plein": 86.5,
-   "variation": 0.0
+   "prix": 1.704,
+   "plein": 85.2,
+   "variation": -0.026
   }
  ],
  "pompes": [
@@ -123,234 +123,234 @@
    "zone": "Visé",
    "nom": "Lukoil Visé",
    "adresse": "Rue de Jupille 15, 4600 Visé",
-   "prix": 1.735,
-   "plein": 86.75,
-   "variation": 0.0
+   "prix": 1.709,
+   "plein": 85.45,
+   "variation": -0.026
   },
   {
    "id": "2754",
    "zone": "Visé",
    "nom": "TotalEnergies Visé",
    "adresse": "Rue de Maastricht 86, 4600 Visé",
-   "prix": 1.825,
-   "plein": 91.25,
-   "variation": 0.0
+   "prix": 1.799,
+   "plein": 89.95,
+   "variation": -0.026
   },
   {
    "id": "324",
    "zone": "Visé",
    "nom": "Q8 Visé",
    "adresse": "Rue de Berneau 83, 4600 Visé",
-   "prix": 1.825,
-   "plein": 91.25,
-   "variation": 0.0
+   "prix": 1.799,
+   "plein": 89.95,
+   "variation": -0.026
   },
   {
    "id": "1881",
    "zone": "Fouron",
    "nom": "Q8 Fouron-le-Comte",
    "adresse": "Rue du Sacristain 2, 3798 Fouron-le-Comte",
-   "prix": 1.825,
-   "plein": 91.25,
-   "variation": 0.0
+   "prix": 1.799,
+   "plein": 89.95,
+   "variation": -0.026
   },
   {
    "id": "2755",
    "zone": "Barchon",
    "nom": "TotalEnergies Barchon",
    "adresse": "Rue Lieutenant Jungling 1, 4671 Barchon",
-   "prix": 1.825,
-   "plein": 91.25,
-   "variation": 0.0
+   "prix": 1.799,
+   "plein": 89.95,
+   "variation": -0.026
   },
   {
    "id": "20332",
    "zone": "Barchon",
    "nom": "L'Express Carburants Barchon",
    "adresse": "Rue de la Paix 1, 4671 Barchon",
-   "prix": 1.825,
-   "plein": 91.25,
-   "variation": 0.0
+   "prix": 1.799,
+   "plein": 89.95,
+   "variation": -0.026
   },
   {
    "id": "3293",
    "zone": "Melen",
    "nom": "Gilops Melen",
    "adresse": "Rue de la Clef 46, 4633 Melen",
-   "prix": 1.73,
-   "plein": 86.5,
-   "variation": 0.0
+   "prix": 1.704,
+   "plein": 85.2,
+   "variation": -0.026
   },
   {
    "id": "21315",
    "zone": "Melen",
    "nom": "TotalEnergies Melen",
    "adresse": "Rue de la Clef 49, 4633 Melen",
-   "prix": 1.825,
-   "plein": 91.25,
-   "variation": 0.0
+   "prix": 1.799,
+   "plein": 89.95,
+   "variation": -0.026
   },
   {
    "id": "2048",
    "zone": "E40",
    "nom": "Shell Heuseux Nord (E40 vers Liège)",
    "adresse": "Autoroute E40 dir. Liège, 4632 Cérexhe-Heuseux",
-   "prix": 1.825,
-   "plein": 91.25,
-   "variation": 0.0
+   "prix": 1.799,
+   "plein": 89.95,
+   "variation": -0.026
   },
   {
    "id": "3705",
    "zone": "E40",
    "nom": "Shell Heuseux Sud (E40 vers Aix)",
    "adresse": "Autoroute E40 dir. Aix, 4632 Cérexhe-Heuseux",
-   "prix": 1.825,
-   "plein": 91.25,
-   "variation": 0.0
+   "prix": 1.799,
+   "plein": 89.95,
+   "variation": -0.026
   },
   {
    "id": "2728",
    "zone": "Soumagne",
    "nom": "Q8 Soumagne",
    "adresse": "Avenue de la Résistance 553, 4630 Soumagne",
-   "prix": 1.825,
-   "plein": 91.25,
-   "variation": 0.0
+   "prix": 1.799,
+   "plein": 89.95,
+   "variation": -0.026
   },
   {
    "id": "2386",
    "zone": "Soumagne",
    "nom": "Esso Soumagne",
    "adresse": "Avenue de la Résistance 433, 4630 Soumagne",
-   "prix": 1.825,
-   "plein": 91.25,
-   "variation": 0.0
+   "prix": 1.799,
+   "plein": 89.95,
+   "variation": -0.026
   },
   {
    "id": "4194",
    "zone": "Battice",
    "nom": "DATS 24 Battice",
    "adresse": "Outre-Cour 37, 4651 Battice",
-   "prix": 1.709,
-   "plein": 85.45,
-   "variation": 0.0
+   "prix": 1.683,
+   "plein": 84.15,
+   "variation": -0.026
   },
   {
    "id": "2380",
    "zone": "Battice",
    "nom": "TotalEnergies Charlemagne",
    "adresse": "Outre-Cour 128, 4651 Battice",
-   "prix": 1.825,
-   "plein": 91.25,
-   "variation": 0.0
+   "prix": 1.799,
+   "plein": 89.95,
+   "variation": -0.026
   },
   {
    "id": "325",
    "zone": "Battice",
    "nom": "TotalEnergies Battice",
    "adresse": "Rue de Herve 122, 4651 Battice",
-   "prix": 1.825,
-   "plein": 91.25,
-   "variation": 0.0
+   "prix": 1.799,
+   "plein": 89.95,
+   "variation": -0.026
   },
   {
    "id": "3913",
    "zone": "Thimister",
    "nom": "Q8 / AS24 Thimister",
    "adresse": "Chemin de Xhénorie 1, 4890 Thimister",
-   "prix": 1.825,
-   "plein": 91.25,
-   "variation": 0.0
+   "prix": 1.799,
+   "plein": 89.95,
+   "variation": -0.026
   },
   {
    "id": "3898",
    "zone": "Aubel",
    "nom": "TotalEnergies Aubel",
    "adresse": "Rue de Battice 132, 4880 Aubel",
-   "prix": 1.825,
-   "plein": 91.25,
-   "variation": 0.0
+   "prix": 1.799,
+   "plein": 89.95,
+   "variation": -0.026
   },
   {
    "id": "1586",
    "zone": "Welkenraedt",
    "nom": "TotalEnergies Welkenraedt",
    "adresse": "Rue Mitoyenne 903, 4840 Welkenraedt",
-   "prix": 1.825,
-   "plein": 91.25,
-   "variation": 0.0
+   "prix": 1.799,
+   "plein": 89.95,
+   "variation": -0.026
   },
   {
    "id": "1992",
    "zone": "Baelen",
    "nom": "Shell Express Baelen",
    "adresse": "Rue Mitoyenne 37, 4837 Baelen",
-   "prix": 1.7,
-   "plein": 85.0,
-   "variation": 0.0
+   "prix": 1.664,
+   "plein": 83.2,
+   "variation": -0.036
   },
   {
    "id": "2336",
    "zone": "Baelen",
    "nom": "TotalEnergies Baelen",
    "adresse": "Route de Dolhain 39, 4837 Baelen",
-   "prix": 1.825,
-   "plein": 91.25,
-   "variation": 0.0
+   "prix": 1.799,
+   "plein": 89.95,
+   "variation": -0.026
   },
   {
    "id": "2337",
    "zone": "Baelen",
    "nom": "Texaco Membach",
    "adresse": "Rue de la Station 2, 4837 Baelen",
-   "prix": 1.825,
-   "plein": 91.25,
-   "variation": 0.0
+   "prix": 1.799,
+   "plein": 89.95,
+   "variation": -0.026
   },
   {
    "id": "18999",
    "zone": "Membach",
    "nom": "G&V Membach",
    "adresse": "Rue Mitoyenne 325, 4837 Membach",
-   "prix": 1.825,
-   "plein": 91.25,
-   "variation": 0.0
+   "prix": 1.799,
+   "plein": 89.95,
+   "variation": -0.026
   },
   {
    "id": "1159",
    "zone": "Lontzen",
    "nom": "Esso Express Lontzen",
    "adresse": "Rue Mitoyenne 296, 4710 Lontzen",
-   "prix": 1.69,
-   "plein": 84.5,
-   "variation": 0.0
+   "prix": 1.664,
+   "plein": 83.2,
+   "variation": -0.026
   },
   {
    "id": "20217",
    "zone": "Lontzen",
    "nom": "Q8 Easy Lontzen",
    "adresse": "Rue Mitoyenne 916, 4710 Lontzen",
-   "prix": 1.69,
-   "plein": 84.5,
-   "variation": 0.0
+   "prix": 1.664,
+   "plein": 83.2,
+   "variation": -0.026
   },
   {
    "id": "19973",
    "zone": "Lontzen",
    "nom": "IDS Lontzen",
    "adresse": "Rue Mitoyenne 914, 4710 Lontzen",
-   "prix": 1.825,
-   "plein": 91.25,
-   "variation": 0.0
+   "prix": 1.799,
+   "plein": 89.95,
+   "variation": -0.026
   },
   {
    "id": "3820",
    "zone": "Gemmenich",
    "nom": "Q8 Gemmenich",
    "adresse": "Rue de Terstraeten 106, 4851 Gemmenich",
-   "prix": 1.775,
-   "plein": 88.75,
-   "variation": 0.0
+   "prix": 1.749,
+   "plein": 87.45,
+   "variation": -0.026
   }
  ],
  "veille": {
@@ -381,5 +381,5 @@
   "19973": 1.825,
   "3820": 1.775
  },
- "veille_date": "2026-12-08"
+ "veille_date": "2026-12-09"
 }
