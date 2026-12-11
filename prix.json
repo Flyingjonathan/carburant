@@ -1,6 +1,6 @@
 {
- "maj": "10/12/2026 21:20",
- "date": "2026-12-10",
+ "maj": "11/12/2026 21:12",
+ "date": "2026-12-11",
  "carburant": "Super 95 (E10)",
  "source": "carbu.com",
  "reservoir_l": 50,
@@ -8,15 +8,15 @@
  "min_prix": 1.629,
  "min_nom": "DATS 24 Loncin",
  "min_adresse": "Rue E. Colson 316, Loncin",
- "min_nb": 9,
+ "min_nb": 8,
  "max_prix": 1.799,
  "max_nom": "Q8 Easy Waremme",
  "max_adresse": "Place de Gérardmer 55, Waremme",
- "max_nb": 11,
- "moyenne": 1.707,
+ "max_nb": 12,
+ "moyenne": 1.713,
  "ecart_litre": 0.17,
- "tendance_min": 0.017,
- "tendance_texte": "en hausse",
+ "tendance_min": 0.0,
+ "tendance_texte": "stable",
  "plein_100_litres": 50.0,
  "plein_100_bas": 81.45,
  "plein_100_haut": 89.95,
@@ -35,11 +35,11 @@
  "plein_25_gain": 2.12,
  "txt_min": "1,629 €/L",
  "txt_max": "1,799 €/L",
- "txt_moyenne": "1,707 €/L",
+ "txt_moyenne": "1,713 €/L",
  "txt_ecart": "0,170 €/L",
- "txt_min_nom": "DATS 24 Loncin (+ 8 autres)",
- "txt_max_nom": "Q8 Easy Waremme (+ 10 autres)",
- "txt_tendance": "▲ +0,017 €/L depuis hier",
+ "txt_min_nom": "DATS 24 Loncin (+ 7 autres)",
+ "txt_max_nom": "Q8 Easy Waremme (+ 11 autres)",
+ "txt_tendance": "= stable depuis hier",
  "txt_plein_100": "81,45 € à 89,95 € · gain 8,50 €",
  "txt_plein_75": "61,09 € à 67,46 € · gain 6,37 €",
  "txt_plein_50": "40,73 € à 44,98 € · gain 4,25 €",
@@ -47,24 +47,24 @@
  "l01": "▼ 1,629 € · DATS 24 · Rue E. Colson 316, Loncin",
  "l02": "▼ 1,629 € · Q8 Easy · Rue Jean Jaurès 33, Ans",
  "l03": "▼ 1,629 € · DATS 24 · Rue des Français 88, Ans",
- "l04": "▼ 1,629 € · Shell Express · Chée du Roi Albert 7, Ans",
- "l05": "▼ 1,629 € · Q8 Easy · Chée de Tongres 90, Rocourt",
- "l06": "▼ 1,629 € · Shell Express · Chée de Tongres 338, Rocourt",
- "l07": "▼ 1,629 € · Q8 · Chée de Tongres 625, Rocourt",
- "l08": "▼ 1,629 € · Shell Express · Rue P.-J. Antoine 6, Herstal",
- "l09": "▼ 1,629 € · Shell Express · Rue Basse Campagne, Herstal",
- "l10": "1,639 € · Shell Express · Chée Romaine 218-220, Waremme",
- "l11": "1,639 € · Lukoil · Rue Saint-Eloi 2, Waremme",
- "l12": "1,643 € · Lukoil · Bd Zénobe Gramme 51, Herstal",
- "l13": "1,643 € · DATS 24 · Bd Zénobe Gramme 17, Herstal",
- "l14": "1,669 € · Station Piron · Rue de Hermée 196, Herstal",
- "l15": "1,669 € · TotalEnergies · Rue P.-J. Antoine 22, Herstal",
- "l16": "1,734 € · Esso · Chée Verte 10, Remicourt",
- "l17": "▲ 1,799 € · Q8 Easy · Place de Gérardmer 55, Waremme",
- "l18": "▲ 1,799 € · Q8 · Rue de Huy 157, Waremme",
- "l19": "▲ 1,799 € · TotalEnergies E40 · Aire E40 vers Liège, Waremme",
- "l20": "▲ 1,799 € · Q8 · Route de Bruxelles 170, Awans",
- "l21": "▲ 1,799 € · TotalEnergies · Chée de Bruxelles 58, Hognoul",
+ "l04": "▼ 1,629 € · Q8 Easy · Chée de Tongres 90, Rocourt",
+ "l05": "▼ 1,629 € · Shell Express · Chée de Tongres 338, Rocourt",
+ "l06": "▼ 1,629 € · Q8 · Chée de Tongres 625, Rocourt",
+ "l07": "▼ 1,629 € · Shell Express · Rue P.-J. Antoine 6, Herstal",
+ "l08": "▼ 1,629 € · Shell Express · Rue Basse Campagne, Herstal",
+ "l09": "1,639 € · Shell Express · Chée Romaine 218-220, Waremme",
+ "l10": "1,639 € · Lukoil · Rue Saint-Eloi 2, Waremme",
+ "l11": "1,643 € · Lukoil · Bd Zénobe Gramme 51, Herstal",
+ "l12": "1,643 € · DATS 24 · Bd Zénobe Gramme 17, Herstal",
+ "l13": "1,669 € · Station Piron · Rue de Hermée 196, Herstal",
+ "l14": "1,669 € · TotalEnergies · Rue P.-J. Antoine 22, Herstal",
+ "l15": "1,734 € · Esso · Chée Verte 10, Remicourt",
+ "l16": "▲ 1,799 € · Q8 Easy · Place de Gérardmer 55, Waremme",
+ "l17": "▲ 1,799 € · Q8 · Rue de Huy 157, Waremme",
+ "l18": "▲ 1,799 € · TotalEnergies E40 · Aire E40 vers Liège, Waremme",
+ "l19": "▲ 1,799 € · Q8 · Route de Bruxelles 170, Awans",
+ "l20": "▲ 1,799 € · TotalEnergies · Chée de Bruxelles 58, Hognoul",
+ "l21": "▲ 1,799 € · Shell Express · Chée du Roi Albert 7, Ans",
  "l22": "▲ 1,799 € · Texaco · Rue Bonnier du Chêne 97, Vottem",
  "l23": "▲ 1,799 € · Esso Taverniers · Sous la Ville 2, Vottem",
  "l24": "▲ 1,799 € · Q8 · Rue de Hermée 207, Herstal",
@@ -79,7 +79,7 @@
    "adresse": "Rue Edouard Colson 316, 4431 Loncin",
    "prix": 1.629,
    "plein": 81.45,
-   "variation": -0.026
+   "variation": 0.0
   },
   {
    "id": "1633",
@@ -88,7 +88,7 @@
    "adresse": "Rue Jean Jaurès 33, 4430 Ans",
    "prix": 1.629,
    "plein": 81.45,
-   "variation": -0.026
+   "variation": 0.0
   },
   {
    "id": "163",
@@ -97,16 +97,7 @@
    "adresse": "Rue des Français 88, 4430 Ans",
    "prix": 1.629,
    "plein": 81.45,
-   "variation": -0.026
-  },
-  {
-   "id": "2053",
-   "zone": "Loncin / Ans",
-   "nom": "Shell Express Ans",
-   "adresse": "Chaussée du Roi Albert 7, 4430 Ans",
-   "prix": 1.629,
-   "plein": 81.45,
-   "variation": -0.196
+   "variation": 0.0
   },
   {
    "id": "1684",
@@ -115,7 +106,16 @@
    "adresse": "Chaussée de Tongres 90, 4000 Rocourt",
    "prix": 1.629,
    "plein": 81.45,
-   "variation": -0.026
+   "variation": 0.0
+  },
+  {
+   "id": "2105",
+   "zone": "Rocourt",
+   "nom": "Shell Express Rocourt",
+   "adresse": "Chaussée de Tongres 338, 4000 Rocourt",
+   "prix": 1.629,
+   "plein": 81.45,
+   "variation": 0.0
   }
  ],
  "pompes": [
@@ -126,7 +126,7 @@
    "adresse": "Chaussée Romaine 218-220, 4300 Waremme",
    "prix": 1.639,
    "plein": 81.95,
-   "variation": 0.007
+   "variation": 0.0
   },
   {
    "id": "869",
@@ -135,7 +135,7 @@
    "adresse": "Rue Saint-Eloi 2, 4300 Waremme",
    "prix": 1.639,
    "plein": 81.95,
-   "variation": -0.026
+   "variation": 0.0
   },
   {
    "id": "1632",
@@ -144,7 +144,7 @@
    "adresse": "Place de Gérardmer 55, 4300 Waremme",
    "prix": 1.799,
    "plein": 89.95,
-   "variation": -0.026
+   "variation": 0.0
   },
   {
    "id": "307",
@@ -153,7 +153,7 @@
    "adresse": "Rue de Huy 157, 4300 Waremme",
    "prix": 1.799,
    "plein": 89.95,
-   "variation": -0.026
+   "variation": 0.0
   },
   {
    "id": "2781",
@@ -162,7 +162,7 @@
    "adresse": "Autoroute E40 Bruxelles-Liège, 4300 Waremme",
    "prix": 1.799,
    "plein": 89.95,
-   "variation": -0.026
+   "variation": 0.0
   },
   {
    "id": "3225",
@@ -171,7 +171,7 @@
    "adresse": "Chaussée Verte 10, 4350 Remicourt",
    "prix": 1.734,
    "plein": 86.7,
-   "variation": -0.026
+   "variation": 0.0
   },
   {
    "id": "3905",
@@ -180,7 +180,7 @@
    "adresse": "Route de Bruxelles 170, 4340 Awans",
    "prix": 1.799,
    "plein": 89.95,
-   "variation": -0.026
+   "variation": 0.0
   },
   {
    "id": "2786",
@@ -189,7 +189,7 @@
    "adresse": "Chaussée de Bruxelles 58, 4342 Hognoul",
    "prix": 1.799,
    "plein": 89.95,
-   "variation": -0.026
+   "variation": 0.0
   },
   {
    "id": "3745",
@@ -198,7 +198,7 @@
    "adresse": "Rue Edouard Colson 316, 4431 Loncin",
    "prix": 1.629,
    "plein": 81.45,
-   "variation": -0.026
+   "variation": 0.0
   },
   {
    "id": "1633",
@@ -207,7 +207,7 @@
    "adresse": "Rue Jean Jaurès 33, 4430 Ans",
    "prix": 1.629,
    "plein": 81.45,
-   "variation": -0.026
+   "variation": 0.0
   },
   {
    "id": "163",
@@ -216,16 +216,16 @@
    "adresse": "Rue des Français 88, 4430 Ans",
    "prix": 1.629,
    "plein": 81.45,
-   "variation": -0.026
+   "variation": 0.0
   },
   {
    "id": "2053",
    "zone": "Loncin / Ans",
    "nom": "Shell Express Ans",
    "adresse": "Chaussée du Roi Albert 7, 4430 Ans",
-   "prix": 1.629,
-   "plein": 81.45,
-   "variation": -0.196
+   "prix": 1.799,
+   "plein": 89.95,
+   "variation": 0.17
   },
   {
    "id": "1684",
@@ -234,7 +234,7 @@
    "adresse": "Chaussée de Tongres 90, 4000 Rocourt",
    "prix": 1.629,
    "plein": 81.45,
-   "variation": -0.026
+   "variation": 0.0
   },
   {
    "id": "2105",
@@ -243,7 +243,7 @@
    "adresse": "Chaussée de Tongres 338, 4000 Rocourt",
    "prix": 1.629,
    "plein": 81.45,
-   "variation": 0.017
+   "variation": 0.0
   },
   {
    "id": "380",
@@ -252,7 +252,7 @@
    "adresse": "Chaussée de Tongres 625, 4000 Rocourt",
    "prix": 1.629,
    "plein": 81.45,
-   "variation": -0.026
+   "variation": 0.0
   },
   {
    "id": "2396",
@@ -261,7 +261,7 @@
    "adresse": "Rue Bonnier du Chêne 97, 4041 Vottem",
    "prix": 1.799,
    "plein": 89.95,
-   "variation": -0.026
+   "variation": 0.0
   },
   {
    "id": "4144",
@@ -270,7 +270,7 @@
    "adresse": "Sous la Ville 2, 4041 Vottem",
    "prix": 1.799,
    "plein": 89.95,
-   "variation": -0.026
+   "variation": 0.0
   },
   {
    "id": "2055",
@@ -279,7 +279,7 @@
    "adresse": "Rue P.-J. Antoine 6, 4040 Herstal",
    "prix": 1.629,
    "plein": 81.45,
-   "variation": -0.026
+   "variation": 0.0
   },
   {
    "id": "4005",
@@ -288,7 +288,7 @@
    "adresse": "Rue Basse Campagne, 4040 Herstal",
    "prix": 1.629,
    "plein": 81.45,
-   "variation": 0.017
+   "variation": 0.0
   },
   {
    "id": "871",
@@ -297,7 +297,7 @@
    "adresse": "Boulevard Zénobe Gramme 51, 4040 Herstal",
    "prix": 1.643,
    "plein": 82.15,
-   "variation": -0.026
+   "variation": 0.0
   },
   {
    "id": "143",
@@ -306,7 +306,7 @@
    "adresse": "Boulevard Zénobe Gramme 17, 4040 Herstal",
    "prix": 1.643,
    "plein": 82.15,
-   "variation": -0.026
+   "variation": 0.0
   },
   {
    "id": "1592",
@@ -315,7 +315,7 @@
    "adresse": "Rue de Hermée 196, 4040 Herstal",
    "prix": 1.669,
    "plein": 83.45,
-   "variation": -0.026
+   "variation": 0.0
   },
   {
    "id": "2789",
@@ -324,7 +324,7 @@
    "adresse": "Rue P.-J. Antoine 22, 4040 Herstal",
    "prix": 1.669,
    "plein": 83.45,
-   "variation": -0.03
+   "variation": 0.0
   },
   {
    "id": "17166",
@@ -333,7 +333,7 @@
    "adresse": "Rue de Hermée 207, 4040 Herstal",
    "prix": 1.799,
    "plein": 89.95,
-   "variation": -0.026
+   "variation": 0.0
   },
   {
    "id": "20876",
@@ -342,7 +342,7 @@
    "adresse": "Rue de Hermée 201, 4040 Herstal",
    "prix": 1.799,
    "plein": 89.95,
-   "variation": -0.026
+   "variation": 0.0
   },
   {
    "id": "347",
@@ -351,7 +351,7 @@
    "adresse": "Rue de l'Amitié 91, 4040 Herstal",
    "prix": 1.799,
    "plein": 89.95,
-   "variation": -0.026
+   "variation": 0.0
   },
   {
    "id": "348",
@@ -360,37 +360,37 @@
    "adresse": "Rue du Crucifix 40, 4040 Herstal",
    "prix": 1.799,
    "plein": 89.95,
-   "variation": -0.026
+   "variation": 0.0
   }
  ],
  "veille": {
-  "2051": 1.632,
-  "869": 1.665,
-  "1632": 1.825,
-  "307": 1.825,
-  "2781": 1.825,
-  "3225": 1.76,
-  "3905": 1.825,
-  "2786": 1.825,
-  "3745": 1.655,
-  "1633": 1.655,
-  "163": 1.655,
-  "2053": 1.825,
-  "1684": 1.655,
-  "2105": 1.612,
-  "380": 1.655,
-  "2396": 1.825,
-  "4144": 1.825,
-  "2055": 1.655,
-  "4005": 1.612,
-  "871": 1.669,
-  "143": 1.669,
-  "1592": 1.695,
-  "2789": 1.699,
-  "17166": 1.825,
-  "20876": 1.825,
-  "347": 1.825,
-  "348": 1.825
+  "2051": 1.639,
+  "869": 1.639,
+  "1632": 1.799,
+  "307": 1.799,
+  "2781": 1.799,
+  "3225": 1.734,
+  "3905": 1.799,
+  "2786": 1.799,
+  "3745": 1.629,
+  "1633": 1.629,
+  "163": 1.629,
+  "2053": 1.629,
+  "1684": 1.629,
+  "2105": 1.629,
+  "380": 1.629,
+  "2396": 1.799,
+  "4144": 1.799,
+  "2055": 1.629,
+  "4005": 1.629,
+  "871": 1.643,
+  "143": 1.643,
+  "1592": 1.669,
+  "2789": 1.669,
+  "17166": 1.799,
+  "20876": 1.799,
+  "347": 1.799,
+  "348": 1.799
  },
- "veille_date": "2026-12-09"
+ "veille_date": "2026-12-10"
 }
