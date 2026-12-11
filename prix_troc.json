@@ -1,6 +1,6 @@
 {
- "maj": "10/12/2026 21:40",
- "date": "2026-12-10",
+ "maj": "11/12/2026 21:38",
+ "date": "2026-12-11",
  "carburant": "Super 95 (E10)",
  "source": "carbu.com",
  "reservoir_l": 50,
@@ -15,8 +15,8 @@
  "max_nb": 19,
  "moyenne": 1.77,
  "ecart_litre": 0.135,
- "tendance_min": -0.026,
- "tendance_texte": "en baisse",
+ "tendance_min": 0.0,
+ "tendance_texte": "stable",
  "plein_100_litres": 50.0,
  "plein_100_bas": 83.2,
  "plein_100_haut": 89.95,
@@ -39,7 +39,7 @@
  "txt_ecart": "0,135 €/L",
  "txt_min_nom": "Shell Express Baelen (+ 2 autres)",
  "txt_max_nom": "TotalEnergies Visé (+ 18 autres)",
- "txt_tendance": "▼ −0,026 €/L depuis hier",
+ "txt_tendance": "= stable depuis hier",
  "txt_plein_100": "83,20 € à 89,95 € · gain 6,75 €",
  "txt_plein_75": "62,40 € à 67,46 € · gain 5,06 €",
  "txt_plein_50": "41,60 € à 44,98 € · gain 3,38 €",
@@ -78,7 +78,7 @@
    "adresse": "Rue Mitoyenne 37, 4837 Baelen",
    "prix": 1.664,
    "plein": 83.2,
-   "variation": -0.036
+   "variation": 0.0
   },
   {
    "id": "1159",
@@ -87,7 +87,7 @@
    "adresse": "Rue Mitoyenne 296, 4710 Lontzen",
    "prix": 1.664,
    "plein": 83.2,
-   "variation": -0.026
+   "variation": 0.0
   },
   {
    "id": "20217",
@@ -96,7 +96,7 @@
    "adresse": "Rue Mitoyenne 916, 4710 Lontzen",
    "prix": 1.664,
    "plein": 83.2,
-   "variation": -0.026
+   "variation": 0.0
   },
   {
    "id": "4194",
@@ -105,7 +105,7 @@
    "adresse": "Outre-Cour 37, 4651 Battice",
    "prix": 1.683,
    "plein": 84.15,
-   "variation": -0.026
+   "variation": 0.0
   },
   {
    "id": "3293",
@@ -114,7 +114,7 @@
    "adresse": "Rue de la Clef 46, 4633 Melen",
    "prix": 1.704,
    "plein": 85.2,
-   "variation": -0.026
+   "variation": 0.0
   }
  ],
  "pompes": [
@@ -125,7 +125,7 @@
    "adresse": "Rue de Jupille 15, 4600 Visé",
    "prix": 1.709,
    "plein": 85.45,
-   "variation": -0.026
+   "variation": 0.0
   },
   {
    "id": "2754",
@@ -134,7 +134,7 @@
    "adresse": "Rue de Maastricht 86, 4600 Visé",
    "prix": 1.799,
    "plein": 89.95,
-   "variation": -0.026
+   "variation": 0.0
   },
   {
    "id": "324",
@@ -143,7 +143,7 @@
    "adresse": "Rue de Berneau 83, 4600 Visé",
    "prix": 1.799,
    "plein": 89.95,
-   "variation": -0.026
+   "variation": 0.0
   },
   {
    "id": "1881",
@@ -152,7 +152,7 @@
    "adresse": "Rue du Sacristain 2, 3798 Fouron-le-Comte",
    "prix": 1.799,
    "plein": 89.95,
-   "variation": -0.026
+   "variation": 0.0
   },
   {
    "id": "2755",
@@ -161,7 +161,7 @@
    "adresse": "Rue Lieutenant Jungling 1, 4671 Barchon",
    "prix": 1.799,
    "plein": 89.95,
-   "variation": -0.026
+   "variation": 0.0
   },
   {
    "id": "20332",
@@ -170,7 +170,7 @@
    "adresse": "Rue de la Paix 1, 4671 Barchon",
    "prix": 1.799,
    "plein": 89.95,
-   "variation": -0.026
+   "variation": 0.0
   },
   {
    "id": "3293",
@@ -179,7 +179,7 @@
    "adresse": "Rue de la Clef 46, 4633 Melen",
    "prix": 1.704,
    "plein": 85.2,
-   "variation": -0.026
+   "variation": 0.0
   },
   {
    "id": "21315",
@@ -188,7 +188,7 @@
    "adresse": "Rue de la Clef 49, 4633 Melen",
    "prix": 1.799,
    "plein": 89.95,
-   "variation": -0.026
+   "variation": 0.0
   },
   {
    "id": "2048",
@@ -197,7 +197,7 @@
    "adresse": "Autoroute E40 dir. Liège, 4632 Cérexhe-Heuseux",
    "prix": 1.799,
    "plein": 89.95,
-   "variation": -0.026
+   "variation": 0.0
   },
   {
    "id": "3705",
@@ -206,7 +206,7 @@
    "adresse": "Autoroute E40 dir. Aix, 4632 Cérexhe-Heuseux",
    "prix": 1.799,
    "plein": 89.95,
-   "variation": -0.026
+   "variation": 0.0
   },
   {
    "id": "2728",
@@ -215,7 +215,7 @@
    "adresse": "Avenue de la Résistance 553, 4630 Soumagne",
    "prix": 1.799,
    "plein": 89.95,
-   "variation": -0.026
+   "variation": 0.0
   },
   {
    "id": "2386",
@@ -224,7 +224,7 @@
    "adresse": "Avenue de la Résistance 433, 4630 Soumagne",
    "prix": 1.799,
    "plein": 89.95,
-   "variation": -0.026
+   "variation": 0.0
   },
   {
    "id": "4194",
@@ -233,7 +233,7 @@
    "adresse": "Outre-Cour 37, 4651 Battice",
    "prix": 1.683,
    "plein": 84.15,
-   "variation": -0.026
+   "variation": 0.0
   },
   {
    "id": "2380",
@@ -242,7 +242,7 @@
    "adresse": "Outre-Cour 128, 4651 Battice",
    "prix": 1.799,
    "plein": 89.95,
-   "variation": -0.026
+   "variation": 0.0
   },
   {
    "id": "325",
@@ -251,7 +251,7 @@
    "adresse": "Rue de Herve 122, 4651 Battice",
    "prix": 1.799,
    "plein": 89.95,
-   "variation": -0.026
+   "variation": 0.0
   },
   {
    "id": "3913",
@@ -260,7 +260,7 @@
    "adresse": "Chemin de Xhénorie 1, 4890 Thimister",
    "prix": 1.799,
    "plein": 89.95,
-   "variation": -0.026
+   "variation": 0.0
   },
   {
    "id": "3898",
@@ -269,7 +269,7 @@
    "adresse": "Rue de Battice 132, 4880 Aubel",
    "prix": 1.799,
    "plein": 89.95,
-   "variation": -0.026
+   "variation": 0.0
   },
   {
    "id": "1586",
@@ -278,7 +278,7 @@
    "adresse": "Rue Mitoyenne 903, 4840 Welkenraedt",
    "prix": 1.799,
    "plein": 89.95,
-   "variation": -0.026
+   "variation": 0.0
   },
   {
    "id": "1992",
@@ -287,7 +287,7 @@
    "adresse": "Rue Mitoyenne 37, 4837 Baelen",
    "prix": 1.664,
    "plein": 83.2,
-   "variation": -0.036
+   "variation": 0.0
   },
   {
    "id": "2336",
@@ -296,7 +296,7 @@
    "adresse": "Route de Dolhain 39, 4837 Baelen",
    "prix": 1.799,
    "plein": 89.95,
-   "variation": -0.026
+   "variation": 0.0
   },
   {
    "id": "2337",
@@ -305,7 +305,7 @@
    "adresse": "Rue de la Station 2, 4837 Baelen",
    "prix": 1.799,
    "plein": 89.95,
-   "variation": -0.026
+   "variation": 0.0
   },
   {
    "id": "18999",
@@ -314,7 +314,7 @@
    "adresse": "Rue Mitoyenne 325, 4837 Membach",
    "prix": 1.799,
    "plein": 89.95,
-   "variation": -0.026
+   "variation": 0.0
   },
   {
    "id": "1159",
@@ -323,7 +323,7 @@
    "adresse": "Rue Mitoyenne 296, 4710 Lontzen",
    "prix": 1.664,
    "plein": 83.2,
-   "variation": -0.026
+   "variation": 0.0
   },
   {
    "id": "20217",
@@ -332,7 +332,7 @@
    "adresse": "Rue Mitoyenne 916, 4710 Lontzen",
    "prix": 1.664,
    "plein": 83.2,
-   "variation": -0.026
+   "variation": 0.0
   },
   {
    "id": "19973",
@@ -341,7 +341,7 @@
    "adresse": "Rue Mitoyenne 914, 4710 Lontzen",
    "prix": 1.799,
    "plein": 89.95,
-   "variation": -0.026
+   "variation": 0.0
   },
   {
    "id": "3820",
@@ -350,36 +350,36 @@
    "adresse": "Rue de Terstraeten 106, 4851 Gemmenich",
    "prix": 1.749,
    "plein": 87.45,
-   "variation": -0.026
+   "variation": 0.0
   }
  ],
  "veille": {
-  "863": 1.735,
-  "2754": 1.825,
-  "324": 1.825,
-  "1881": 1.825,
-  "2755": 1.825,
-  "20332": 1.825,
-  "3293": 1.73,
-  "21315": 1.825,
-  "2048": 1.825,
-  "3705": 1.825,
-  "2728": 1.825,
-  "2386": 1.825,
-  "4194": 1.709,
-  "2380": 1.825,
-  "325": 1.825,
-  "3913": 1.825,
-  "3898": 1.825,
-  "1586": 1.825,
-  "1992": 1.7,
-  "2336": 1.825,
-  "2337": 1.825,
-  "18999": 1.825,
-  "1159": 1.69,
-  "20217": 1.69,
-  "19973": 1.825,
-  "3820": 1.775
+  "863": 1.709,
+  "2754": 1.799,
+  "324": 1.799,
+  "1881": 1.799,
+  "2755": 1.799,
+  "20332": 1.799,
+  "3293": 1.704,
+  "21315": 1.799,
+  "2048": 1.799,
+  "3705": 1.799,
+  "2728": 1.799,
+  "2386": 1.799,
+  "4194": 1.683,
+  "2380": 1.799,
+  "325": 1.799,
+  "3913": 1.799,
+  "3898": 1.799,
+  "1586": 1.799,
+  "1992": 1.664,
+  "2336": 1.799,
+  "2337": 1.799,
+  "18999": 1.799,
+  "1159": 1.664,
+  "20217": 1.664,
+  "19973": 1.799,
+  "3820": 1.749
  },
- "veille_date": "2026-12-09"
+ "veille_date": "2026-12-10"
 }
