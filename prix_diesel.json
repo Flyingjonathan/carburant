@@ -1,6 +1,6 @@
 {
- "maj": "13/12/2026 20:34",
- "date": "2026-12-13",
+ "maj": "14/12/2026 21:07",
+ "date": "2026-12-14",
  "carburant": "Diesel (B7)",
  "source": "carbu.com",
  "reservoir_l": 55,
@@ -15,8 +15,8 @@
  "max_nb": 13,
  "moyenne": 2.063,
  "ecart_litre": 0.2,
- "tendance_min": -0.02,
- "tendance_texte": "en baisse",
+ "tendance_min": 0.0,
+ "tendance_texte": "stable",
  "plein_100_litres": 55.0,
  "plein_100_bas": 106.65,
  "plein_100_haut": 117.64,
@@ -39,7 +39,7 @@
  "txt_ecart": "0,200 €/L",
  "txt_min_nom": "Shell Express Herstal (Basse Campagne)",
  "txt_max_nom": "TotalEnergies Barchon (+ 12 autres)",
- "txt_tendance": "▼ −0,020 €/L depuis hier",
+ "txt_tendance": "= stable depuis hier",
  "txt_plein_100": "106,65 € à 117,64 € · gain 11,00 €",
  "txt_plein_75": "79,98 € à 88,23 € · gain 8,25 €",
  "txt_plein_50": "53,32 € à 58,82 € · gain 5,50 €",
@@ -78,7 +78,7 @@
    "adresse": "Rue Basse Campagne, 4040 Herstal",
    "prix": 1.939,
    "plein": 106.65,
-   "variation": -0.023
+   "variation": 0.0
   },
   {
    "id": "3826",
@@ -134,7 +134,7 @@
    "adresse": "Rue de la Paix 1, 4671 Barchon",
    "prix": 2.139,
    "plein": 117.64,
-   "variation": 0.18
+   "variation": 0.0
   },
   {
    "id": "324",
@@ -215,7 +215,7 @@
    "adresse": "Rue Basse Campagne, 4040 Herstal",
    "prix": 1.939,
    "plein": 106.65,
-   "variation": -0.023
+   "variation": 0.0
   },
   {
    "id": "871",
@@ -355,7 +355,7 @@
  ],
  "veille": {
   "2755": 2.139,
-  "20332": 1.959,
+  "20332": 2.139,
   "324": 2.044,
   "863": 2.044,
   "2754": 2.139,
@@ -364,7 +364,7 @@
   "3296": 2.139,
   "3826": 1.959,
   "2055": 1.962,
-  "4005": 1.962,
+  "4005": 1.939,
   "871": 1.962,
   "143": 1.962,
   "2789": 2.009,
@@ -381,5 +381,5 @@
   "2105": 1.969,
   "380": 1.969
  },
- "veille_date": "2026-12-12"
+ "veille_date": "2026-12-13"
 }
