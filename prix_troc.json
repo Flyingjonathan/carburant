@@ -1,6 +1,6 @@
 {
- "maj": "13/12/2026 20:47",
- "date": "2026-12-13",
+ "maj": "14/12/2026 21:36",
+ "date": "2026-12-14",
  "carburant": "Super 95 (E10)",
  "source": "carbu.com",
  "reservoir_l": 50,
@@ -47,7 +47,7 @@
  "l01": "▼ 1,664 € · Shell Express · Rue Mitoyenne 37, Baelen",
  "l02": "▼ 1,664 € · Esso Express · Rue Mitoyenne 296, Lontzen",
  "l03": "▼ 1,664 € · Q8 Easy · Rue Mitoyenne 916, Lontzen",
- "l04": "1,683 € · DATS 24 · Outre-Cour 37, Battice",
+ "l04": "1,679 € · DATS 24 · Outre-Cour 37, Battice",
  "l05": "1,704 € · Gilops · Rue de la Clef 46, Melen",
  "l06": "1,709 € · Lukoil · Rue de Jupille 15, Visé",
  "l07": "1,749 € · Q8 · Rue de Terstraeten 106, Gemmenich",
@@ -103,9 +103,9 @@
    "zone": "Battice",
    "nom": "DATS 24 Battice",
    "adresse": "Outre-Cour 37, 4651 Battice",
-   "prix": 1.683,
-   "plein": 84.15,
-   "variation": 0.0
+   "prix": 1.679,
+   "plein": 83.95,
+   "variation": -0.004
   },
   {
    "id": "3293",
@@ -231,9 +231,9 @@
    "zone": "Battice",
    "nom": "DATS 24 Battice",
    "adresse": "Outre-Cour 37, 4651 Battice",
-   "prix": 1.683,
-   "plein": 84.15,
-   "variation": 0.0
+   "prix": 1.679,
+   "plein": 83.95,
+   "variation": -0.004
   },
   {
    "id": "2380",
@@ -381,5 +381,5 @@
   "19973": 1.799,
   "3820": 1.749
  },
- "veille_date": "2026-12-12"
+ "veille_date": "2026-12-13"
 }
