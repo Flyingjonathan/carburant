@@ -1,120 +1,120 @@
 {
- "maj": "14/12/2026 22:44",
- "date": "2026-12-14",
+ "maj": "16/12/2026 00:54",
+ "date": "2026-12-16",
  "carburant": "Diesel (B7)",
  "source": "carbu.com",
  "reservoir_l": 55,
  "nb_pompes": 26,
- "min_prix": 1.939,
- "min_nom": "Shell Express Herstal (Basse Campagne)",
- "min_adresse": "Rue Basse Campagne, Herstal",
+ "min_prix": 1.886,
+ "min_nom": "Gilops Wandre",
+ "min_adresse": "Rue du Dossay 2, Wandre",
  "min_nb": 1,
- "max_prix": 2.139,
+ "max_prix": 2.066,
  "max_nom": "TotalEnergies Barchon",
  "max_adresse": "Rue Lieutenant Jungling 1, Barchon",
  "max_nb": 13,
- "moyenne": 2.063,
- "ecart_litre": 0.2,
- "tendance_min": 0.0,
- "tendance_texte": "stable",
+ "moyenne": 1.991,
+ "ecart_litre": 0.18,
+ "tendance_min": -0.053,
+ "tendance_texte": "en baisse",
  "plein_100_litres": 55.0,
- "plein_100_bas": 106.65,
- "plein_100_haut": 117.64,
- "plein_100_gain": 11.0,
+ "plein_100_bas": 103.73,
+ "plein_100_haut": 113.63,
+ "plein_100_gain": 9.9,
  "plein_75_litres": 41.25,
- "plein_75_bas": 79.98,
- "plein_75_haut": 88.23,
- "plein_75_gain": 8.25,
+ "plein_75_bas": 77.8,
+ "plein_75_haut": 85.22,
+ "plein_75_gain": 7.42,
  "plein_50_litres": 27.5,
- "plein_50_bas": 53.32,
- "plein_50_haut": 58.82,
- "plein_50_gain": 5.5,
+ "plein_50_bas": 51.86,
+ "plein_50_haut": 56.81,
+ "plein_50_gain": 4.95,
  "plein_25_litres": 13.75,
- "plein_25_bas": 26.66,
- "plein_25_haut": 29.41,
- "plein_25_gain": 2.75,
- "txt_min": "1,939 €/L",
- "txt_max": "2,139 €/L",
- "txt_moyenne": "2,063 €/L",
- "txt_ecart": "0,200 €/L",
- "txt_min_nom": "Shell Express Herstal (Basse Campagne)",
+ "plein_25_bas": 25.93,
+ "plein_25_haut": 28.41,
+ "plein_25_gain": 2.47,
+ "txt_min": "1,886 €/L",
+ "txt_max": "2,066 €/L",
+ "txt_moyenne": "1,991 €/L",
+ "txt_ecart": "0,180 €/L",
+ "txt_min_nom": "Gilops Wandre",
  "txt_max_nom": "TotalEnergies Barchon (+ 12 autres)",
- "txt_tendance": "= stable depuis hier",
- "txt_plein_100": "106,65 € à 117,64 € · gain 11,00 €",
- "txt_plein_75": "79,98 € à 88,23 € · gain 8,25 €",
- "txt_plein_50": "53,32 € à 58,82 € · gain 5,50 €",
- "txt_plein_25": "26,66 € à 29,41 € · gain 2,75 €",
- "l01": "▼ 1,939 € · Shell Express · Rue Basse Campagne, Herstal",
- "l02": "1,959 € · Gilops · Rue du Dossay 2, Wandre",
- "l03": "1,962 € · Shell Express · Rue P.-J. Antoine 6, Herstal",
- "l04": "1,962 € · Lukoil · Bd Zénobe Gramme 51, Herstal",
- "l05": "1,962 € · DATS 24 · Bd Zénobe Gramme 17, Herstal",
- "l06": "1,969 € · Q8 Easy · Chée de Tongres 90, Rocourt",
- "l07": "1,969 € · Shell Express · Chée de Tongres 338, Rocourt",
- "l08": "1,969 € · Q8 · Chée de Tongres 625, Rocourt",
- "l09": "2,009 € · TotalEnergies · Rue P.-J. Antoine 22, Herstal",
- "l10": "2,012 € · Station Piron · Rue de Hermée 196, Herstal",
- "l11": "2,044 € · Q8 · Rue de Berneau 83, Visé",
- "l12": "2,044 € · Lukoil · Rue de Jupille 15, Visé",
- "l13": "2,044 € · Q8 Easy · Avenue Reine Fabiola 27, Haccourt",
- "l14": "▲ 2,139 € · TotalEnergies · Rue Lieutenant Jungling 1, Barchon",
- "l15": "▲ 2,139 € · L'Express · Rue de la Paix 1, Barchon",
- "l16": "▲ 2,139 € · TotalEnergies · Rue de Maastricht 86, Visé",
- "l17": "▲ 2,139 € · TotalEnergies · Avenue Libert Froidmont 18, Haccourt",
- "l18": "▲ 2,139 € · Wynen · Rue Elvaux 11, Oupeye",
- "l19": "▲ 2,139 € · TotalEnergies · Rue de l'Amitié 91, Herstal",
- "l20": "▲ 2,139 € · Q8 · Rue du Crucifix 40, Herstal",
- "l21": "▲ 2,139 € · IDS · Rue de Hermée 170, Herstal",
- "l22": "▲ 2,139 € · Shell · Rue de Hermée 201, Herstal",
- "l23": "▲ 2,139 € · Texaco · Rue Bonnier du Chêne 97, Vottem",
- "l24": "▲ 2,139 € · Esso Taverniers · Sous la Ville 2, Vottem",
- "l25": "▲ 2,139 € · TotalEnergies · Chée de Tongres 2, Liège",
- "l26": "▲ 2,139 € · Q8 · Chée de Tongres 269, Rocourt",
+ "txt_tendance": "▼ −0,053 €/L depuis le 14/12",
+ "txt_plein_100": "103,73 € à 113,63 € · gain 9,90 €",
+ "txt_plein_75": "77,80 € à 85,22 € · gain 7,42 €",
+ "txt_plein_50": "51,86 € à 56,81 € · gain 4,95 €",
+ "txt_plein_25": "25,93 € à 28,41 € · gain 2,47 €",
+ "l01": "▼ 1,886 € · Gilops · Rue du Dossay 2, Wandre",
+ "l02": "1,888 € · Shell Express · Rue P.-J. Antoine 6, Herstal",
+ "l03": "1,888 € · Lukoil · Bd Zénobe Gramme 51, Herstal",
+ "l04": "1,888 € · DATS 24 · Bd Zénobe Gramme 17, Herstal",
+ "l05": "1,889 € · Shell Express · Rue Basse Campagne, Herstal",
+ "l06": "1,895 € · Q8 · Chée de Tongres 625, Rocourt",
+ "l07": "1,896 € · Q8 Easy · Chée de Tongres 90, Rocourt",
+ "l08": "1,896 € · Shell Express · Chée de Tongres 338, Rocourt",
+ "l09": "1,939 € · TotalEnergies · Rue P.-J. Antoine 22, Herstal",
+ "l10": "1,939 € · Station Piron · Rue de Hermée 196, Herstal",
+ "l11": "1,971 € · Q8 · Rue de Berneau 83, Visé",
+ "l12": "1,971 € · Lukoil · Rue de Jupille 15, Visé",
+ "l13": "1,971 € · Q8 Easy · Avenue Reine Fabiola 27, Haccourt",
+ "l14": "▲ 2,066 € · TotalEnergies · Rue Lieutenant Jungling 1, Barchon",
+ "l15": "▲ 2,066 € · L'Express · Rue de la Paix 1, Barchon",
+ "l16": "▲ 2,066 € · TotalEnergies · Rue de Maastricht 86, Visé",
+ "l17": "▲ 2,066 € · TotalEnergies · Avenue Libert Froidmont 18, Haccourt",
+ "l18": "▲ 2,066 € · Wynen · Rue Elvaux 11, Oupeye",
+ "l19": "▲ 2,066 € · TotalEnergies · Rue de l'Amitié 91, Herstal",
+ "l20": "▲ 2,066 € · Q8 · Rue du Crucifix 40, Herstal",
+ "l21": "▲ 2,066 € · IDS · Rue de Hermée 170, Herstal",
+ "l22": "▲ 2,066 € · Shell · Rue de Hermée 201, Herstal",
+ "l23": "▲ 2,066 € · Texaco · Rue Bonnier du Chêne 97, Vottem",
+ "l24": "▲ 2,066 € · Esso Taverniers · Sous la Ville 2, Vottem",
+ "l25": "▲ 2,066 € · TotalEnergies · Chée de Tongres 2, Liège",
+ "l26": "▲ 2,066 € · Q8 · Chée de Tongres 269, Rocourt",
  "top": [
-  {
-   "id": "4005",
-   "zone": "Herstal",
-   "nom": "Shell Express Herstal (Basse Campagne)",
-   "adresse": "Rue Basse Campagne, 4040 Herstal",
-   "prix": 1.939,
-   "plein": 106.65,
-   "variation": 0.0
-  },
   {
    "id": "3826",
    "zone": "Wandre",
    "nom": "Gilops Wandre",
    "adresse": "Rue du Dossay 2, 4020 Wandre",
-   "prix": 1.959,
-   "plein": 107.75,
-   "variation": 0.0
+   "prix": 1.886,
+   "plein": 103.73,
+   "variation": -0.073
   },
   {
    "id": "2055",
    "zone": "Herstal",
    "nom": "Shell Express Herstal",
    "adresse": "Rue P.-J. Antoine 6, 4040 Herstal",
-   "prix": 1.962,
-   "plein": 107.91,
-   "variation": 0.0
+   "prix": 1.888,
+   "plein": 103.84,
+   "variation": -0.074
   },
   {
    "id": "871",
    "zone": "Herstal",
    "nom": "Lukoil Herstal",
    "adresse": "Boulevard Zénobe Gramme 51, 4040 Herstal",
-   "prix": 1.962,
-   "plein": 107.91,
-   "variation": 0.0
+   "prix": 1.888,
+   "plein": 103.84,
+   "variation": -0.074
   },
   {
    "id": "143",
    "zone": "Herstal",
    "nom": "DATS 24 Herstal",
    "adresse": "Boulevard Zénobe Gramme 17, 4040 Herstal",
-   "prix": 1.962,
-   "plein": 107.91,
-   "variation": 0.0
+   "prix": 1.888,
+   "plein": 103.84,
+   "variation": -0.074
+  },
+  {
+   "id": "4005",
+   "zone": "Herstal",
+   "nom": "Shell Express Herstal (Basse Campagne)",
+   "adresse": "Rue Basse Campagne, 4040 Herstal",
+   "prix": 1.889,
+   "plein": 103.89,
+   "variation": -0.05
   }
  ],
  "pompes": [
@@ -123,234 +123,234 @@
    "zone": "Barchon",
    "nom": "TotalEnergies Barchon",
    "adresse": "Rue Lieutenant Jungling 1, 4671 Barchon",
-   "prix": 2.139,
-   "plein": 117.64,
-   "variation": 0.0
+   "prix": 2.066,
+   "plein": 113.63,
+   "variation": -0.073
   },
   {
    "id": "20332",
    "zone": "Barchon",
    "nom": "L'Express Carburants Barchon",
    "adresse": "Rue de la Paix 1, 4671 Barchon",
-   "prix": 2.139,
-   "plein": 117.64,
-   "variation": 0.0
+   "prix": 2.066,
+   "plein": 113.63,
+   "variation": -0.073
   },
   {
    "id": "324",
    "zone": "Visé",
    "nom": "Q8 Visé",
    "adresse": "Rue de Berneau 83, 4600 Visé",
-   "prix": 2.044,
-   "plein": 112.42,
-   "variation": 0.0
+   "prix": 1.971,
+   "plein": 108.41,
+   "variation": -0.073
   },
   {
    "id": "863",
    "zone": "Visé",
    "nom": "Lukoil Visé",
    "adresse": "Rue de Jupille 15, 4600 Visé",
-   "prix": 2.044,
-   "plein": 112.42,
-   "variation": 0.0
+   "prix": 1.971,
+   "plein": 108.41,
+   "variation": -0.073
   },
   {
    "id": "2754",
    "zone": "Visé",
    "nom": "TotalEnergies Visé",
    "adresse": "Rue de Maastricht 86, 4600 Visé",
-   "prix": 2.139,
-   "plein": 117.64,
-   "variation": 0.0
+   "prix": 2.066,
+   "plein": 113.63,
+   "variation": -0.073
   },
   {
    "id": "1635",
    "zone": "Haccourt / Oupeye",
    "nom": "Q8 Easy Haccourt",
    "adresse": "Avenue Reine Fabiola 27, 4684 Haccourt",
-   "prix": 2.044,
-   "plein": 112.42,
-   "variation": 0.0
+   "prix": 1.971,
+   "plein": 108.41,
+   "variation": -0.073
   },
   {
    "id": "2054",
    "zone": "Haccourt / Oupeye",
    "nom": "TotalEnergies Haccourt",
    "adresse": "Avenue Libert Froidmont 18, 4684 Haccourt",
-   "prix": 2.139,
-   "plein": 117.64,
-   "variation": 0.0
+   "prix": 2.066,
+   "plein": 113.63,
+   "variation": -0.073
   },
   {
    "id": "3296",
    "zone": "Haccourt / Oupeye",
    "nom": "Wynen Oupeye",
    "adresse": "Rue Elvaux 11, 4680 Oupeye",
-   "prix": 2.139,
-   "plein": 117.64,
-   "variation": 0.0
+   "prix": 2.066,
+   "plein": 113.63,
+   "variation": -0.073
   },
   {
    "id": "3826",
    "zone": "Wandre",
    "nom": "Gilops Wandre",
    "adresse": "Rue du Dossay 2, 4020 Wandre",
-   "prix": 1.959,
-   "plein": 107.75,
-   "variation": 0.0
+   "prix": 1.886,
+   "plein": 103.73,
+   "variation": -0.073
   },
   {
    "id": "2055",
    "zone": "Herstal",
    "nom": "Shell Express Herstal",
    "adresse": "Rue P.-J. Antoine 6, 4040 Herstal",
-   "prix": 1.962,
-   "plein": 107.91,
-   "variation": 0.0
+   "prix": 1.888,
+   "plein": 103.84,
+   "variation": -0.074
   },
   {
    "id": "4005",
    "zone": "Herstal",
    "nom": "Shell Express Herstal (Basse Campagne)",
    "adresse": "Rue Basse Campagne, 4040 Herstal",
-   "prix": 1.939,
-   "plein": 106.65,
-   "variation": 0.0
+   "prix": 1.889,
+   "plein": 103.89,
+   "variation": -0.05
   },
   {
    "id": "871",
    "zone": "Herstal",
    "nom": "Lukoil Herstal",
    "adresse": "Boulevard Zénobe Gramme 51, 4040 Herstal",
-   "prix": 1.962,
-   "plein": 107.91,
-   "variation": 0.0
+   "prix": 1.888,
+   "plein": 103.84,
+   "variation": -0.074
   },
   {
    "id": "143",
    "zone": "Herstal",
    "nom": "DATS 24 Herstal",
    "adresse": "Boulevard Zénobe Gramme 17, 4040 Herstal",
-   "prix": 1.962,
-   "plein": 107.91,
-   "variation": 0.0
+   "prix": 1.888,
+   "plein": 103.84,
+   "variation": -0.074
   },
   {
    "id": "2789",
    "zone": "Herstal",
    "nom": "TotalEnergies Herstal",
    "adresse": "Rue P.-J. Antoine 22, 4040 Herstal",
-   "prix": 2.009,
-   "plein": 110.49,
-   "variation": 0.0
+   "prix": 1.939,
+   "plein": 106.65,
+   "variation": -0.07
   },
   {
    "id": "347",
    "zone": "Herstal",
    "nom": "TotalEnergies Herstal Amitié",
    "adresse": "Rue de l'Amitié 91, 4040 Herstal",
-   "prix": 2.139,
-   "plein": 117.64,
-   "variation": 0.0
+   "prix": 2.066,
+   "plein": 113.63,
+   "variation": -0.073
   },
   {
    "id": "348",
    "zone": "Herstal",
    "nom": "Q8 Herstal (Crucifix)",
    "adresse": "Rue du Crucifix 40, 4040 Herstal",
-   "prix": 2.139,
-   "plein": 117.64,
-   "variation": 0.0
+   "prix": 2.066,
+   "plein": 113.63,
+   "variation": -0.073
   },
   {
    "id": "1592",
    "zone": "Herstal",
    "nom": "Station Piron",
    "adresse": "Rue de Hermée 196, 4040 Herstal",
-   "prix": 2.012,
-   "plein": 110.66,
-   "variation": 0.0
+   "prix": 1.939,
+   "plein": 106.65,
+   "variation": -0.073
   },
   {
    "id": "20201",
    "zone": "Herstal",
    "nom": "IDS Herstal",
    "adresse": "Rue de Hermée 170, 4040 Herstal",
-   "prix": 2.139,
-   "plein": 117.64,
-   "variation": 0.0
+   "prix": 2.066,
+   "plein": 113.63,
+   "variation": -0.073
   },
   {
    "id": "20876",
    "zone": "Herstal",
    "nom": "Shell Herstal",
    "adresse": "Rue de Hermée 201, 4040 Herstal",
-   "prix": 2.139,
-   "plein": 117.64,
-   "variation": 0.0
+   "prix": 2.066,
+   "plein": 113.63,
+   "variation": -0.073
   },
   {
    "id": "2396",
    "zone": "Vottem",
    "nom": "Texaco Vottem",
    "adresse": "Rue Bonnier du Chêne 97, 4041 Vottem",
-   "prix": 2.139,
-   "plein": 117.64,
-   "variation": 0.0
+   "prix": 2.066,
+   "plein": 113.63,
+   "variation": -0.073
   },
   {
    "id": "4144",
    "zone": "Vottem",
    "nom": "Taverniers (Esso) Vottem",
    "adresse": "Sous la Ville 2, 4041 Vottem",
-   "prix": 2.139,
-   "plein": 117.64,
-   "variation": 0.0
+   "prix": 2.066,
+   "plein": 113.63,
+   "variation": -0.073
   },
   {
    "id": "2833",
    "zone": "Rocourt",
    "nom": "TotalEnergies Rocourt",
    "adresse": "Chaussée de Tongres 2, 4000 Liège",
-   "prix": 2.139,
-   "plein": 117.64,
-   "variation": 0.0
+   "prix": 2.066,
+   "plein": 113.63,
+   "variation": -0.073
   },
   {
    "id": "1684",
    "zone": "Rocourt",
    "nom": "Q8 Easy Rocourt",
    "adresse": "Chaussée de Tongres 90, 4000 Rocourt",
-   "prix": 1.969,
-   "plein": 108.3,
-   "variation": 0.0
+   "prix": 1.896,
+   "plein": 104.28,
+   "variation": -0.073
   },
   {
    "id": "124",
    "zone": "Rocourt",
    "nom": "Q8 Rocourt (Tongres 269)",
    "adresse": "Chaussée de Tongres 269, 4000 Rocourt",
-   "prix": 2.139,
-   "plein": 117.64,
-   "variation": 0.0
+   "prix": 2.066,
+   "plein": 113.63,
+   "variation": -0.073
   },
   {
    "id": "2105",
    "zone": "Rocourt",
    "nom": "Shell Express Rocourt",
    "adresse": "Chaussée de Tongres 338, 4000 Rocourt",
-   "prix": 1.969,
-   "plein": 108.3,
-   "variation": 0.0
+   "prix": 1.896,
+   "plein": 104.28,
+   "variation": -0.073
   },
   {
    "id": "380",
    "zone": "Rocourt",
    "nom": "Q8 Rocourt",
    "adresse": "Chaussée de Tongres 625, 4000 Rocourt",
-   "prix": 1.969,
-   "plein": 108.3,
-   "variation": 0.0
+   "prix": 1.895,
+   "plein": 104.22,
+   "variation": -0.074
   }
  ],
  "veille": {
@@ -381,5 +381,5 @@
   "2105": 1.969,
   "380": 1.969
  },
- "veille_date": "2026-12-13"
+ "veille_date": "2026-12-14"
 }
