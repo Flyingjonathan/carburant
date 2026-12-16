@@ -1,5 +1,5 @@
 {
- "maj": "16/12/2026 01:48",
+ "maj": "16/12/2026 15:56",
  "date": "2026-12-16",
  "carburant": "Diesel (B7)",
  "source": "carbu.com",
@@ -49,8 +49,8 @@
  "l03": "1,888 € · Lukoil · Bd Zénobe Gramme 51, Herstal",
  "l04": "1,888 € · DATS 24 · Bd Zénobe Gramme 17, Herstal",
  "l05": "1,889 € · Shell Express · Rue Basse Campagne, Herstal",
- "l06": "1,895 € · Q8 · Chée de Tongres 625, Rocourt",
- "l07": "1,896 € · Q8 Easy · Chée de Tongres 90, Rocourt",
+ "l06": "1,895 € · Q8 Easy · Chée de Tongres 90, Rocourt",
+ "l07": "1,895 € · Q8 · Chée de Tongres 625, Rocourt",
  "l08": "1,896 € · Shell Express · Chée de Tongres 338, Rocourt",
  "l09": "1,939 € · TotalEnergies · Rue P.-J. Antoine 22, Herstal",
  "l10": "1,939 € · Station Piron · Rue de Hermée 196, Herstal",
@@ -321,9 +321,9 @@
    "zone": "Rocourt",
    "nom": "Q8 Easy Rocourt",
    "adresse": "Chaussée de Tongres 90, 4000 Rocourt",
-   "prix": 1.896,
-   "plein": 104.28,
-   "variation": -0.073
+   "prix": 1.895,
+   "plein": 104.22,
+   "variation": -0.074
   },
   {
    "id": "124",
