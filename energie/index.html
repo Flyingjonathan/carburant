@@ -77,7 +77,7 @@ body.tuile .jour b{font-size:14px}
 body.tuile{height:100vh;overflow:hidden;background:var(--surf)}
 body.tuile header.top,body.tuile aside{display:none}
 body.tuile #v-flux{display:flex;flex-direction:column;height:100vh;padding:6px 8px 4px;max-width:none}
-body.tuile #fverdict{font-size:clamp(13px,3.9vw,16px);line-height:1.35;min-height:2.7em;margin:0 30px 0 2px;flex:0 0 auto}
+body.tuile #fverdict{font-size:clamp(12.5px,3.6vw,15px);line-height:1.3;min-height:2.6em;margin:0 26px 0 2px;flex:0 0 auto}
 body.tuile .fgrid{display:block;flex:1 1 auto;min-height:0;margin-top:2px!important}
 body.tuile .fgrid>.card{height:100%;padding:0;border:0;background:transparent}
 body.tuile #sch{width:100%;height:100%;max-height:none}
@@ -85,24 +85,40 @@ body.tuile #sch{width:100%;height:100%;max-height:none}
 body.tuile #cfgT{display:block}
 /* pas de batterie : on masque son rond et ses liaisons */
 svg.nobatt #n-batt,svg.nobatt #f-sb,svg.nobatt #f-gb,svg.nobatt #f-bh{display:none}
-/* batteries virtuelles */
-.bsim{margin:10px 0 4px;padding:10px 12px}
-.bhead{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;justify-content:space-between}
-.bhead h3{margin:0;font-size:14px;font-weight:650}
-.bsim .seg button{padding:3px 10px;font-size:13px}
-#bjour{margin:6px 0 4px;font-size:14px}
+/* batterie : barre de choix sous le schéma + page de simulation */
+.bbar{display:flex;align-items:center;gap:6px 8px;margin:8px 0 2px;flex-wrap:wrap}
+.blab{font-size:13px;color:var(--ink2);font-weight:600}
+.bbar .seg,#bchips2{gap:4px;flex-wrap:nowrap}
+.seg button.b{padding:3px 10px;font-size:13px}
+.det{border:1px solid var(--hair);background:var(--surf2);border-radius:999px;padding:3px 11px;font-size:13px;cursor:pointer;margin-left:auto;white-space:nowrap}
+#v-sim{padding-top:10px;padding-bottom:16px}
+.simtop{display:flex;align-items:center;gap:10px;margin:0 0 10px}
+.simtop .det{margin-left:0}
+.simtop h2{margin:0;font-size:17px}
+#v-sim h3{font-size:13px;color:var(--ink2);font-weight:600;margin:14px 0 4px}
+#bjour{margin:10px 0 0;font-size:14px;line-height:1.4}
 #bjour b{font-variant-numeric:tabular-nums}
-.btab{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
-.btab th{font-weight:500;color:var(--ink2);font-size:11.5px;text-align:right;padding:2px 4px;line-height:1.2;vertical-align:bottom}
+.btab{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums;max-width:640px}
+.btab th{font-weight:500;color:var(--ink2);font-size:11.5px;text-align:right;padding:2px 5px;line-height:1.2;vertical-align:bottom}
 .btab th:first-child,.btab td:first-child{text-align:left}
-.btab td{text-align:right;padding:4px 4px;border-top:1px solid var(--hair)}
+.btab td{text-align:right;padding:5px 5px;border-top:1px solid var(--hair)}
 .btab tbody tr{cursor:pointer}
 .btab tr.sel td{background:color-mix(in srgb,var(--batt) 14%,transparent);font-weight:650}
 .btab tr.sel td:first-child{border-radius:6px 0 0 6px}.btab tr.sel td:last-child{border-radius:0 6px 6px 0}
-.bsim .note{margin:6px 0 0;font-size:12px;line-height:1.35}
-body.tuile .bsim{flex:0 0 auto;margin:4px 0 0;padding:6px 2px 2px;border:0;background:transparent}
+.btab.an td.bar{background-repeat:no-repeat;background-position:right 2px center}
+#v-sim .note{margin:10px 0 0;font-size:12.5px}
+#n-batt{cursor:pointer}
+body.tuile .fgrid{flex:1 1 auto;min-height:0}
+body.tuile .jour{gap:4px;margin:4px 0 0}
+body.tuile .jour div{padding:4px 7px}
+body.tuile .jour span{font-size:11px;white-space:nowrap}
+body.tuile .bbar{flex:0 0 auto;flex-wrap:nowrap;margin:6px 0 0;gap:5px}
+body.tuile .blab{font-size:12px}
+body.tuile .seg button.b{padding:2px 9px;font-size:12.5px}
+body.tuile .det{font-size:12.5px;padding:2px 9px}
+body.tuile #v-sim{height:100vh;overflow:auto;padding:8px 10px 12px;max-width:none;background:var(--surf)}
 body.tuile .btab{font-size:13px}
-body.tuile #v-flux{gap:0}
+.sm{display:none}body.tuile .sm{display:inline}body.tuile .lg{display:none}
 </style>
 </head>
 <body>
@@ -191,17 +207,27 @@ body.tuile #v-flux{gap:0}
     </aside>
   </div>
   <div id="jour" class="jour" hidden>
-    <div><span>Produit aujourd'hui</span><b id="j-pv">–</b></div>
+    <div><span>Produit<span class="lg"> aujourd'hui</span></span><b id="j-pv">–</b></div>
     <div><span>Maison</span><b id="j-m">–</b></div>
     <div><span>Voiture</span><b id="j-v">–</b></div>
-    <div><span>Soleil / conso.</span><b id="j-cov">–</b></div>
+    <div><span>Soleil<span class="lg"> / conso.</span><span class="sm">/conso</span></span><b id="j-cov">–</b></div>
   </div>
-  <div id="bsim" class="card bsim">
-    <div class="bhead"><h3>Batterie simulée</h3><div class="seg" id="bchips" role="group" aria-label="Batterie simulée affichée sur le schéma"></div></div>
-    <p id="bjour">En attente des données de simulation…</p>
-    <table class="btab"><thead><tr><th>Batterie</th><th>Charge</th><th>Réseau évité<br>aujourd'hui</th><th>Évité depuis<br>le 17/12</th><th>Autonomie<br>sur 1 an*</th></tr></thead><tbody id="btb"></tbody></table>
-    <p class="note">* Simulé sur tes mesures 2026, panneaux actuels : <b>31 %</b> sans batterie. La batterie virtuelle se charge avec ce qui part au réseau et n'alimente pas la voiture.</p>
+  <div id="bbar" class="bbar">
+    <span class="blab">Batterie</span>
+    <div class="seg" id="bchips" role="group" aria-label="Batterie simulée affichée sur le schéma"></div>
+    <button type="button" id="bdet" class="det">Détail ›</button>
   </div>
+</section>
+
+<section id="v-sim" class="wrap" hidden>
+  <div class="simtop"><button type="button" id="bback" class="det">‹ Retour</button><h2>Simulation batterie</h2></div>
+  <div class="seg" id="bchips2" role="group" aria-label="Batterie simulée"></div>
+  <p id="bjour">En attente des données de simulation…</p>
+  <h3>En direct depuis le 17/12</h3>
+  <table class="btab"><thead><tr><th>Batterie</th><th>Charge</th><th>Réseau évité<br>aujourd'hui</th><th>Évité depuis<br>le 17/12</th></tr></thead><tbody id="btb"></tbody></table>
+  <h3>Sur une année (tes mesures 2026)</h3>
+  <table class="btab an"><thead><tr><th>Batterie</th><th>Autonomie<br>panneaux actuels</th><th>Autonomie<br>futurs 10,2 kWc</th><th>Réseau évité<br>par an</th></tr></thead><tbody id="btb2"></tbody></table>
+  <p class="note">La batterie virtuelle se charge avec ce qui part au réseau et n'alimente que la maison, pas la voiture.</p>
 </section>
 
 <dialog id="dlg">
@@ -298,21 +324,30 @@ function loadCfg(){
 }
 let cfg=loadCfg(), client=null;
 const S={pv:null,house:null,ve:null,batt:null,soc:null,t:0,pvj:null,mj:null,vej:null};
-function chips(){const c=$('bchips');c.innerHTML='';[['0','aucune'],...VB.map(b=>[b.k,b.k])].forEach(([k,t])=>{const b=document.createElement('button');b.type='button';b.textContent=t+(k==='32'?' kWh':'');b.setAttribute('aria-pressed',String(k===bsel));b.onclick=()=>pick(k);c.appendChild(b);});}
-function pick(k){bsel=k;try{localStorage.setItem('energie-batt',k);}catch(e){}chips();render();}
+function chips(){for(const id of ['bchips','bchips2']){const c=$(id);c.innerHTML='';[['0','aucune'],...VB.map(b=>[b.k,b.k])].forEach(([k,t])=>{const b=document.createElement('button');b.type='button';b.className='b';b.textContent=t+(k==='32'?' kWh':'');b.setAttribute('aria-pressed',String(k===bsel));b.onclick=()=>pick(k);c.appendChild(b);});}}
+function pick(k){bsel=k;try{localStorage.setItem('energie-batt',k);}catch(e){}chips();render();btable();}
+const FUT={'0':[39,null],'5':[58,1280],'10':[66,1820],'16':[69,2010],'32':[70,2130]};
 function btable(){
+  const f=(v,d)=>v==null?'–':nf(v,d);
+  const row=(tb,k,cells,bars)=>{const tr=document.createElement('tr');if(k===bsel)tr.className='sel';tr.onclick=()=>pick(k);
+    cells.forEach((t,i)=>{const td=document.createElement('td');td.textContent=t;if(bars&&bars[i]!=null){td.className='bar';td.style.backgroundImage=`linear-gradient(color-mix(in srgb,var(--batt) 22%,transparent),color-mix(in srgb,var(--batt) 22%,transparent))`;td.style.backgroundSize=`${bars[i]}% 60%`;}tr.appendChild(td);});tb.appendChild(tr);};
   const tb=$('btb');tb.innerHTML='';
-  VB.forEach(b=>{const d=VD[b.k],tr=document.createElement('tr');if(b.k===bsel)tr.className='sel';tr.onclick=()=>pick(b.k===bsel?'0':b.k);
-    const f=(v,dd)=>v==null?'–':nf(v,dd);
-    [b.lab,d.soc==null?'–':nf(d.soc)+' %',d.ej==null?'–':f(d.ej,1)+' kWh',d.et==null?'–':f(d.et,1)+' kWh',b.an+' %'].forEach(t=>{const td=document.createElement('td');td.textContent=t;tr.appendChild(td);});tb.appendChild(tr);});
+  VB.forEach(b=>{const d=VD[b.k];row(tb,b.k,[b.lab,d.soc==null?'–':nf(d.soc)+' %',d.ej==null?'–':f(d.ej,1)+' kWh',d.et==null?'–':f(d.et,1)+' kWh']);});
+  const t2=$('btb2');t2.innerHTML='';
+  row(t2,'0',['aucune','31 %',FUT['0'][0]+' %','–'],[null,31,FUT['0'][0],null]);
+  VB.forEach(b=>row(t2,b.k,[b.lab,b.an+' %',FUT[b.k][0]+' %',nf(b.kwh)+' kWh'],[null,b.an,FUT[b.k][0],null]));
   const bj=$('bjour');
-  if(BIL.impj!=null&&BIL.conj>0.05){
+  const vides=VB.every(b=>VD[b.k].soc!=null&&VD[b.k].soc<0.5&&!(VD[b.k].ej>0.05));
+  if(vides&&BIL.impj!=null)bj.innerHTML=`Pas encore de surplus solaire : les batteries virtuelles sont <b>vides</b>, elles se rempliront avec ce qui part au réseau.`;
+  else if(BIL.impj!=null&&BIL.conj>0.05){
     const reel=Math.max(0,1-BIL.impj/BIL.conj);
     if(bsel!=='0'&&VD[bsel].ej!=null){const avec=Math.max(0,1-Math.max(0,BIL.impj-VD[bsel].ej)/BIL.conj);
       bj.innerHTML=`Aujourd'hui : <b>${nf(reel*100)} %</b> d'autonomie réelle, <b>${nf(avec*100)} %</b> avec ${VB.find(x=>x.k===bsel).lab.replace(' ','\u00a0')}.`;}
     else bj.innerHTML=`Aujourd'hui : <b>${nf(reel*100)} %</b> d'autonomie réelle (${nf(BIL.impj,1)} kWh achetés sur ${nf(BIL.conj,1)}).`;
   }else bj.textContent='Le compteur du jour démarre, la simulation tourne chaque minute dans bOS.';
 }
+function vue(sim){$('v-flux').hidden=sim;$('v-sim').hidden=!sim;if(sim)btable();else{layNow='';disposer();render();}}
+
 function status(cls,txt){const s=$('status');s.className=cls;$('statusTxt').textContent=txt;}
 function num(buf){let t=buf.toString().trim();try{const j=JSON.parse(t);if(typeof j==='number')return j;if(j&&typeof j==='object'){for(const k of['value','Value','val'])if(k in j)return +String(j[k]).replace(',','.');}}catch(e){}return parseFloat(t.replace(',','.'));}
 function render(){
@@ -338,7 +373,7 @@ function render(){
   $('t-blab').textContent=sim?`${sim} (simulée)`:'Batterie';
   o.sim=!!sim;
   if(BIL.impj!=null&&BIL.conj>0.05)o.autoDay=Math.max(0,1-Math.max(0,BIL.impj-(sim?VD[bsel].ej||0:0))/BIL.conj);
-  btable();
+  if(!$('v-sim').hidden)btable();
   afficher(o);
 }
 let rT=0;const schedule=()=>{clearTimeout(rT);rT=setTimeout(render,150);};
@@ -400,7 +435,25 @@ function frame(now){
   requestAnimationFrame(frame);
 }
 chips();btable();
-if(document.body.classList.contains('tuile'))$('sch').setAttribute('viewBox','22 6 376 406');
+$('bdet').onclick=()=>vue(true);$('bback').onclick=()=>vue(false);$('n-batt').addEventListener('click',()=>vue(true));
+/* schéma : carré sur PC ; en tuile, il s'étire en hauteur pour remplir la zone (liaisons plus longues, points plus lisibles) */
+let layNow='';
+function geo(yM,yB){const r=v=>Math.round(v);
+  return{n:{grid:[70,yM],home:[350,yM],batt:[210,yB],car:[350,yB]},
+    d:{sh:`M222,121 C222,${r(121+0.63*(yM-133))} 262,${yM-12} 306,${yM-12}`,sg:`M198,121 C198,${r(121+0.63*(yM-133))} 158,${yM-12} 114,${yM-12}`,
+       sb:`M210,122 L210,${yB-44}`,gh:`M114,${yM} L306,${yM}`,
+       gb:`M114,${yM+12} C158,${yM+12} 198,${r(yM+12+0.31*(yB-yM-55))} 198,${yB-43}`,bh:`M222,${yB-43} C222,${r(yM+12+0.31*(yB-yM-55))} 262,${yM+12} 306,${yM+12}`,
+       hv:`M350,${yM+44} L350,${yB-44}`}};}
+function disposer(){
+  let yB=345;const tuile=document.body.classList.contains('tuile');
+  if(tuile){const box=$('sch').parentElement.getBoundingClientRect();if(box.width>0)yB=Math.round(Math.min(600,Math.max(345,376*box.height/box.width-78)));}
+  if(String(yB)===layNow)return;layNow=String(yB);
+  const yM=Math.round(78+0.51*(yB-78)),L=geo(yM,yB);
+  $('sch').setAttribute('viewBox',tuile?`22 6 376 ${yB+76}`:`0 0 420 ${yB+75}`);
+  for(const k in L.n)$('n-'+k).setAttribute('transform',`translate(${L.n[k][0]},${L.n[k][1]})`);
+  for(const k in L.d){paths[k].setAttribute('d',L.d[k]);paths[k]._L=paths[k].getTotalLength();phase[k]=0;}
+}
+disposer();addEventListener('resize',()=>{disposer();});
 $('sch').classList.add('nobatt');setFlows({});$('fverdict').textContent='En attente des premières mesures…';
 connect();requestAnimationFrame(frame);
 })();
