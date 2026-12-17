@@ -1,0 +1,30 @@
+name: Énergie - calage du modèle solaire
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - energie/outils/calage.py
+      - energie/donnees/historique-2026.json
+      - .github/workflows/energie-calage.yml
+
+permissions:
+  contents: write
+
+jobs:
+  calage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Caler le modèle sur la production 2026
+        run: python energie/outils/calage.py
+      - name: Enregistrer
+        run: |
+          git config user.name "calage-energie"
+          git config user.email "calage-energie@users.noreply.github.com"
+          git add energie/donnees/calage.json
+          git diff --cached --quiet || git commit -m "Calage du modèle solaire"
+          git pull --rebase -q && git push
