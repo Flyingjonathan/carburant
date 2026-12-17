@@ -34,6 +34,11 @@ svg{display:block;overflow:visible}
 /* citerne */
 #tank{position:absolute;right:calc(var(--u)*2.2);top:calc(var(--u)*3.6);width:44%;}
 /* flamme */
+/* frise du jour : plages confort du planning bOS (orange), heure actuelle (trait blanc) */
+#frise{position:relative;height:calc(var(--u)*1.5);margin:calc(var(--u)*1.3) 0 calc(var(--u)*.4);border-radius:99px;background:rgba(124,196,255,.16)}
+#frise:empty{display:none}#frise span{position:absolute;top:0;bottom:0;border-radius:99px;background:linear-gradient(90deg,#ffb347,#f47230)}
+#frise i{position:absolute;top:calc(var(--u)*-.6);bottom:calc(var(--u)*-.6);width:2px;margin-left:-1px;border-radius:1px;background:#fff;box-shadow:0 0 4px rgba(255,255,255,.8)}
+#hp:empty,#hn:empty{display:none}#hn{margin-top:0}#hp b{color:#fff}
 #flame{position:absolute;right:calc(var(--u)*3);top:calc(var(--u)*3);width:20%}
 #flame .f{transform-origin:50% 95%}
 .burn #flame .f1{animation:fl1 .9s ease-in-out infinite alternate}.burn #flame .f2{animation:fl2 .7s ease-in-out infinite alternate}
@@ -75,7 +80,7 @@ html.emb::after{content:"";position:fixed;left:0;top:0;right:2px;bottom:2px;bord
   </div>
   <div class="c" id="w3"><div class="t">Citerne</div><div class="big" id="gp" style="margin-top:calc(var(--u)*1.6)">–</div><div class="s" id="gl">–</div>
     <svg id="tank" viewBox="0 0 100 56"></svg></div>
-  <div class="c" id="w4"><div class="t">Chauffage</div><div class="big" id="hm" style="font-size:calc(var(--u)*5.8);margin-top:calc(var(--u)*1.8)">–</div><div class="s">Clim <b id="clim">–</b><span id="vb"></span></div>
+  <div class="c" id="w4"><div class="t">Chauffage</div><div class="big" id="hm" style="font-size:calc(var(--u)*5.2);margin-top:calc(var(--u)*1.4)">–</div><div class="s" id="hp"></div><div id="frise"></div><div class="s" id="hn"></div><div class="s">Clim <b id="clim">–</b><span id="vb"></span></div>
     <svg id="flame" viewBox="0 0 40 56"><path class="f f1" d="M20 2C23 13 34 18 34 33a14 14 0 0 1-28 0c0-8 5-12 7-19 3 5 2 9 5 11 0-9 2-16 2-23z" fill="url(#fg1)"/>
       <path class="f f2" d="M20 24c2 6 8 9 8 16a8 8 0 0 1-16 0c0-5 4-7 5-11 1 3 3 4 3-5z" fill="url(#fg2)"/>
       <defs><linearGradient id="fg1" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff5a1f" class="st"/><stop offset="1" stop-color="#ffb347" class="st"/></linearGradient>
@@ -130,6 +135,21 @@ const MG={0:'Absent',1:'Présent',2:'Nuit',absence:'Absent',presence:'Présent',
 const MC={0:'Auto',1:'Manuel',2:'Vacances',3:'Arrêt',automatic:'Auto',manual:'Manuel',vacation:'Vacances',off:'Arrêt'};
 const CL={0:'arrêt',2:'auto',3:'froid',4:'déshumid.',5:'ventilation',6:'chauffage'};
 const txt=(map,v)=>{if(v==null||v==='')return'–';const n=num(v);if(n!=null&&map[n]!=null)return map[n];return map[String(v).trim().toLowerCase()]||String(v);};
+/* planning de chauffe : message bOS « Chauffage horaire » reçu par MQTT (p = 'lv HH:MM-HH:MM .../we HH:MM-HH:MM', plages confort) ; jamais écrit dans cette page publique */
+const hm2=x=>{const [h,m]=x.split(':').map(Number);return h*60+m;},hhmm=m=>`${Math.floor(m/60)%24}:${String(m%60).padStart(2,'0')}`;
+function plages(jour){const p=String(V.p||''),g=(jour===0||jour===6)?'we':'lv',seg=p.split('/').find(x=>x.trim().startsWith(g));
+  if(!seg)return null;return seg.trim().slice(2).trim().split(/\s+/).filter(Boolean).map(x=>x.split('-').map(hm2));}
+function planning(){
+  const d=new Date(),now=d.getHours()*60+d.getMinutes(),auj=plages(d.getDay());if(!auj)return null;
+  const dedans=auj.find(([a,b])=>now>=a&&now<b),hc=V.hc!=null?vrai(V.hc):!!dedans;
+  let txt;
+  if(hc&&dedans)txt=`éco à ${hhmm(dedans[1])}`;
+  else{const suiv=auj.find(([a])=>a>now);
+    if(suiv)txt=`confort à ${hhmm(suiv[0])}`;
+    else for(let k=1;k<=7;k++){const j=new Date(d);j.setDate(d.getDate()+k);const p=plages(j.getDay());if(p&&p.length){
+      txt=`confort ${k===1?'demain':j.toLocaleDateString('fr-BE',{weekday:'long'})} ${hhmm(p[0][0])}`;break;}}}
+  return {auj,now,hc,txt};
+}
 function rendre(){
   const a=num(V.a),b=num(V.b),c=num(V.c),d=num(V.d),e=num(V.e),f=num(V.f),g=num(V.g),h=num(V.h),i=num(V.i),j=num(V.j);
   $('ts').innerHTML=a!=null?nf(a,1)+'<small>°</small>':'–';jauge(a);
@@ -142,6 +162,11 @@ function rendre(){
   if(f!=null)lvlT=Math.max(0,Math.min(100,f));
   const burn=vrai(V.n);document.body.classList.toggle('burn',burn);
   $('flame').style.opacity=burn?1:.28;$('hm').innerHTML=burn?'<span style="color:#ffb347">En chauffe</span>':'Au repos';
+  const P=planning(),ci=num(V.ci),mode=V.l!=null?txt(MC,V.l):'Auto';
+  if(P&&mode==='Auto'){$('hp').innerHTML=`<b>${P.hc?'Confort':'Éco'}${ci!=null?' '+nf(ci,1)+'°':''}</b>`;$('hn').textContent=P.txt?'→ '+P.txt:'';
+    $('frise').innerHTML=P.auj.map(([a,b])=>`<span style="left:${(a/14.4).toFixed(2)}%;width:${((b-a)/14.4).toFixed(2)}%"></span>`).join('')+`<i style="left:${(P.now/14.4).toFixed(2)}%"></i>`;}
+  else if(V.l!=null&&mode!=='Auto'){$('hp').innerHTML=`<b>Mode ${mode.toLowerCase()}</b>${ci!=null?' · '+nf(ci,1)+'°':''}`;$('frise').innerHTML='';$('hn').textContent='';}
+  else{$('hp').innerHTML='';$('frise').innerHTML='';$('hn').textContent='';}
   $('ln').textContent=j!=null?(j===0?'Éteint':j):'–';$('lt').textContent=j==null?'':j===0?'partout':j===1?'pièce allumée':'pièces allumées';
   [...$('bulbs').children].forEach((x,k)=>x.classList.toggle('on',j!=null&&k<j));
   const r=num(V.r),s=num(V.s),jour=new Date().getHours()>=8&&new Date().getHours()<18;
@@ -165,14 +190,14 @@ function connecter(){
   const h=cfg.host.replace(/^wss?:\/\//,'').replace(/\/.*$/,''),m=h.match(/^(.*?)(?::(\d+))?$/),url=/^wss?:\/\/.+:\d+/.test(cfg.host)?cfg.host:`wss://${m[1]}:${m[2]||'8084'}/mqtt`;
   client=mqtt.connect(url,{username:cfg.user,password:cfg.pass,clientId:'maison-'+Math.random().toString(16).slice(2,10),reconnectPeriod:5000,connectTimeout:12000,clean:true,protocolVersion:4});
   const pre=(cfg.pre||'maison/energie').replace(/\/$/,'');
-  client.on('connect',()=>client.subscribe([pre+'/confort',pre+'/confort2'],{qos:0}));
+  client.on('connect',()=>client.subscribe([pre+'/confort',pre+'/confort2',pre+'/chauffage'],{qos:0}));
   client.on('message',(tp,msg)=>{msg.toString().split(';').forEach(p=>{const i=p.indexOf('=');if(i>0)V[p.slice(0,i).trim()]=p.slice(i+1).trim();});T=Date.now();rendre();});
   client.on('error',e=>{if(/auth|not authorized|password/i.test(e&&e.message||''))$('msg').classList.add('on');});
 }
 $('msg').onclick=()=>{$('c-host').value=cfg.host||'';$('c-user').value=cfg.user||'';$('c-pass').value='';$('dlg').showModal();};
 $('dlg').addEventListener('close',()=>{if($('dlg').returnValue!=='ok')return;let st=null;try{st=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){}
   cfg=Object.assign({pre:'maison/energie'},st||{},{host:$('c-host').value.trim(),user:$('c-user').value.trim(),pass:$('c-pass').value});try{localStorage.setItem(KEY,JSON.stringify(cfg));}catch(e){}connecter();});
-if(DEMO){Object.assign(V,{a:'21.15',b:'19.8',c:'20.5',d:'7.1',e:'58',f:'54.7',g:'1071.9',h:'38',i:'3.48',j:Q.get('j')??'3',k:'Presence',l:'AUTOMATIC',m:'0',n:Q.get('burn')??'True',o:'False',p:'True',q:'False',r:'100',s:'40',t:'False'});}
+if(DEMO){Object.assign(V,{a:'21.15',b:'19.8',c:'20.5',d:'7.1',e:'58',f:'54.7',g:'1071.9',h:'38',i:'3.48',j:Q.get('j')??'3',k:'Presence',l:'AUTOMATIC',m:'0',n:Q.get('burn')??'True',o:'False',p:'True',q:'False',r:'100',s:'40',t:'False',hc:Q.get('hc')??'False',ci:'19.5',cc:'21.5',ce:'19.5',p:'lv 06:30-08:30 17:00-22:00/we 08:00-22:30'});}
 rendre();requestAnimationFrame(frame);connecter();setInterval(rendre,15000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&client&&!client.connected)try{client.reconnect();}catch(e){}});
 })();
