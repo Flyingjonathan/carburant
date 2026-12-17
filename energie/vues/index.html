@@ -87,6 +87,9 @@ dialog button{font:inherit;font-weight:600;padding:9px 14px;border-radius:10px;b
 #gear{position:fixed;right:calc(var(--u)*2);bottom:calc(var(--u)*1.4);font-size:calc(var(--u)*3);color:var(--ink3);z-index:4;padding:4px}
 /* liseré de la vue web bOS (2 px gris en haut/à gauche, non réglable) : même trait à droite et en bas pour un cadre régulier */
 html.emb::after{content:"";position:fixed;left:0;top:0;right:2px;bottom:2px;border-right:2px solid #9a9a9a;border-bottom:2px solid #9a9a9a;pointer-events:none;z-index:2147483647}
+/* tuile réduite (commandes bOS en dessous) : moins de cartes */
+body.c2 #kpi .k:nth-child(n+3){display:none}body.c2 .k.w{grid-column:auto}
+body.c0{--u:min(1vw,1.05vh)}body.c0 #kpi{display:none}body.c0 #hero{min-height:0}body.c0 #app{grid-template-rows:auto 1fr}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important}}
 </style>
 <script>if(window.self!==window.top)document.documentElement.classList.add("emb")</script>
@@ -542,6 +545,9 @@ if(DEMO){Object.assign(V,{
   v_volets:{a:'0',b:'100',c:'40',d:'2350',e:'True',f:'False',g:'24',h:'18',i:'30000',j:'8000'},
   v_climat:{a:'20.6',b:'19.4',c:'18.7',d:'21.3',e:'5.4',f:'21.5',g:'Automatic',h:'Winter',i:'6',j:'True'}});
   if(VUE==='ve')V.etat.ve='3680';}
+/* taille de la tuile : plus elle est basse, moins on affiche de cartes (les commandes bOS sont en dessous) */
+function taille(){const r=innerHeight/Math.max(1,innerWidth);document.body.classList.toggle('c0',r<.95);document.body.classList.toggle('c2',r>=.95&&r<1.3);}
+addEventListener('resize',taille);taille();
 rendre();requestAnimationFrame(frame);connecter();setInterval(rendre,20000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){rendre();if(client&&!client.connected)try{client.reconnect();}catch(e){}}});
 })();
