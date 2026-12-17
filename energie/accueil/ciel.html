@@ -21,6 +21,9 @@ body{background:linear-gradient(180deg,var(--c0,#1b2b4a),var(--c1,#22406b) 55%,v
 .ch .h{display:flex;justify-content:space-between;align-items:baseline;font-size:calc(var(--u)*3.1);color:var(--ink2)}
 .ch .h b{color:#fff;font-weight:650}.ch .h .o{color:var(--sun2)}
 #chart{flex:1;min-height:0;width:100%}
+.hx{position:relative;height:calc(var(--u)*3.8);margin-top:calc(var(--u)*.6)}
+.hx span{position:absolute;top:0;transform:translateX(-50%);font-size:calc(var(--u)*2.7);font-weight:500;color:var(--ink2);font-variant-numeric:tabular-nums;letter-spacing:.01em;white-space:nowrap}
+#chart text{font-family:inherit;font-weight:600;font-variant-numeric:tabular-nums}
 .days{display:grid;grid-template-columns:repeat(5,1fr);gap:calc(var(--u)*1.4)}
 .day{background:rgba(10,18,34,.28);border:1px solid var(--line);border-radius:calc(var(--u)*3.4);padding:calc(var(--u)*1.6) calc(var(--u)*.6) calc(var(--u)*1.4);text-align:center;
  opacity:0;transform:translateY(6px);animation:in .55s cubic-bezier(.2,.8,.2,1) forwards}
@@ -51,7 +54,7 @@ html.emb::after{content:"";position:fixed;left:0;top:0;right:2px;bottom:2px;bord
 <div class="w">
   <div class="top"><svg id="ic" viewBox="0 0 64 52"></svg>
     <div class="tt"><b id="tc">–</b><div class="d" id="wd">Météo…</div><div class="m" id="wm"></div></div></div>
-  <div class="ch"><div class="h"><span><b>Aujourd'hui</b> · soleil sur le toit</span><span class="o" id="kj"></span></div><svg id="chart" preserveAspectRatio="none"></svg></div>
+  <div class="ch"><div class="h"><span><b>Aujourd'hui</b> · soleil sur le toit</span><span class="o" id="kj"></span></div><svg id="chart" preserveAspectRatio="none"></svg><div class="hx" id="hx"></div></div>
   <div class="days" id="days"></div>
 </div>
 <script>
@@ -91,15 +94,20 @@ let CAL=null;
 function modele(g,t,mo){if(!(g>0))return 0;const M=CAL?CAL.modele:{kc:3.75,gamma:-0.004,kt:0.03,facteur_mois:[.72,1.05,1.06,1.1,1.11,1.25,1.08,1.06,1.13,1.05,.8,.61]};
   return Math.min(M.kc*g*(1+M.gamma*((t??10)+M.kt*g-25))/1000*(M.facteur_mois[mo]??1),4.6);}
 /* ---------- graphique du jour ---------- */
+let GA=null;
 function graphique(H,reel,sr,ss){
-  const S=$('chart');S.innerHTML='';const W=S.clientWidth||300,Ht=S.clientHeight||100;S.setAttribute('viewBox',`0 0 ${W} ${Ht}`);
-  const h0=6,h1=22,X=h=>(h-h0)/(h1-h0)*W,top=12,bot=Ht-14,Y=(v,m)=>bot-(v/m)*(bot-top);
+  GA=[H,reel,sr,ss];
+  const S=$('chart');const W=S.clientWidth,Ht=S.clientHeight;if(!(W>40&&Ht>30))return; /* tuile encore cachée : on redessine dès qu'elle a sa taille */
+  S.innerHTML='';S.setAttribute('viewBox',`0 0 ${W} ${Ht}`);
+  const h0=6,h1=22,X=h=>(h-h0)/(h1-h0)*W,top=12,bot=Ht-3,Y=(v,m)=>bot-(v/m)*(bot-top);
   const mx=Math.max(.3,...H.map(x=>x.p),...H.map(x=>reel[x.h]??0))*1.15;
   const d=el('defs',{},S),lg=el('linearGradient',{id:'pa',x1:0,y1:0,x2:0,y2:1},d);el('stop',{offset:0,'stop-color':'#ffb347','stop-opacity':.85},lg);el('stop',{offset:1,'stop-color':'#f47230','stop-opacity':.08},lg);
   /* nuit (avant lever / après coucher) */
   if(sr!=null)el('rect',{x:0,y:top-8,width:Math.max(0,X(sr)),height:bot-top+8,fill:'rgba(0,0,0,.16)'},S);
   if(ss!=null)el('rect',{x:X(ss),y:top-8,width:Math.max(0,W-X(ss)),height:bot-top+8,fill:'rgba(0,0,0,.16)'},S);
-  [9,12,15,18,21].forEach(h=>{el('line',{x1:X(h),y1:top-4,x2:X(h),y2:bot,stroke:'rgba(255,255,255,.08)'},S);const t=el('text',{x:X(h),y:Ht-2,'text-anchor':'middle','font-size':10,fill:'rgba(255,255,255,.6)'},S);t.textContent=h+'h';});
+  [9,12,15,18,21].forEach(h=>el('line',{x1:X(h),y1:top-4,x2:X(h),y2:bot,stroke:'rgba(255,255,255,.08)'},S));
+  $('hx').innerHTML=[9,12,15,18,21].map(h=>`<span style="left:${((h-h0)/(h1-h0)*100).toFixed(2)}%">${h} h</span>`).join('');
+  el('line',{x1:0,y1:bot+.5,x2:W,y2:bot+.5,stroke:'rgba(255,255,255,.12)'},S);
   /* production réelle (barres) */
   const g=el('g',{class:'grow'},S);H.forEach(x=>{const r=reel[x.h];if(r==null)return;const bw=W/(h1-h0)*.62;el('rect',{x:X(x.h+.5)-bw/2,y:Y(r,mx),width:bw,height:bot-Y(r,mx),rx:2,fill:'rgba(61,220,132,.85)'},g);});
   /* prévision (aire + courbe) */
@@ -111,7 +119,7 @@ function graphique(H,reel,sr,ss){
   /* température (pointillés) */
   const ts=H.filter(x=>x.t!=null);if(ts.length>1){const tmn=Math.min(...ts.map(x=>x.t))-1,tmx=Math.max(...ts.map(x=>x.t))+1,YT=v=>top+ (1-(v-tmn)/(tmx-tmn))*(bot-top)*.55;
     el('path',{d:'M'+ts.map(x=>`${X(x.h+.5).toFixed(1)},${YT(x.t).toFixed(1)}`).join(' L'),fill:'none',stroke:'rgba(255,255,255,.75)','stroke-width':1.4,'stroke-dasharray':'2 3'},S);
-    const hi=ts.reduce((a,b)=>b.t>a.t?b:a);const tt=el('text',{x:X(hi.h+.5),y:YT(hi.t)-4,'text-anchor':'middle','font-size':10,fill:'rgba(255,255,255,.85)'},S);tt.textContent=nf(hi.t,0)+'°';}
+    const hi=ts.reduce((a,b)=>b.t>a.t?b:a);const U=Math.min(innerWidth,innerHeight)/100;const tt=el('text',{x:X(hi.h+.5),y:YT(hi.t)-U,'text-anchor':'middle','font-size':(U*2.7).toFixed(1),fill:'rgba(255,255,255,.85)'},S);tt.textContent=nf(hi.t,0)+'°';}
   /* maintenant */
   const n=new Date(),hn=n.getHours()+n.getMinutes()/60;if(hn>=h0&&hn<=h1){el('line',{x1:X(hn),y1:top-6,x2:X(hn),y2:bot,stroke:'#fff','stroke-width':1.2,opacity:.8},S);
     el('circle',{cx:X(hn),cy:top-6,r:3.2,fill:'#fff',class:'pulse'},S);}
@@ -149,6 +157,7 @@ function rendre(){
   requestAnimationFrame(()=>document.querySelectorAll('.bar i').forEach(x=>x.style.width=x.dataset.w+'%'));
 }
 addEventListener('resize',()=>rendre());
+if(window.ResizeObserver){let rw=0,rh=0;new ResizeObserver(e=>{const r=e[0].contentRect;if(GA&&(Math.abs(r.width-rw)>1||Math.abs(r.height-rh)>1)){rw=r.width;rh=r.height;graphique(...GA);}}).observe($('chart'));}
 charger();setInterval(charger,20*60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)rendre();});
 })();
