@@ -44,6 +44,7 @@ header .tx{flex:1;min-width:0}
 @keyframes in{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
 .k .l{font-size:calc(var(--u)*2.7);color:var(--ink2);text-transform:uppercase;letter-spacing:.04em;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .k .v{font-size:calc(var(--u)*6);font-weight:700;line-height:1.08;font-variant-numeric:tabular-nums;letter-spacing:-.02em;margin-top:calc(var(--u)*.6);white-space:nowrap}
+.k .v.txt{font-size:calc(var(--u)*4.6);overflow:hidden;text-overflow:ellipsis}
 .k .v small{font-size:.5em;font-weight:500;color:var(--ink2);margin-left:.12em;letter-spacing:0}
 .k .s{font-size:calc(var(--u)*2.7);color:var(--ink2);margin-top:calc(var(--u)*.5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .k .s b{color:var(--ink);font-weight:600}.up{color:#ff9f7a!important}.dn{color:#7fe0a9!important}
@@ -348,7 +349,7 @@ VUES.chaud={t:'Chaudière',acc:['#ff8a3d','#ff5a1f'],topics:['v_chaud'],
   /* eau chaude */
   const tp=S('g',{transform:'translate(84,62)'},svg);S('path',{d:'M-6,-6 H3 Q6,-6 6,-3 V2 H3 V-2 Q3,-3 2,-3 H-6 Z',fill:'#cfd8e8'},tp);
   this.ecs=S('path',{d:'M4.5,4 q-1,2 0,3.5 q1,1.5 0,3',fill:'none',stroke:'#ff8a3d','stroke-width':1,class:'glow'},tp);
-  this.tE=S('text',{x:84,y:80,'text-anchor':'middle',class:'lbl'},svg);
+  this.tE=S('text',{x:95,y:80,'text-anchor':'end',class:'lbl'},svg);
   card('etat','État',{});card('piece','Pièce de vie',{meter:true});card('dt','Écart départ / retour',{});card('mod','Modulation',{meter:true});},
  render(){
   const a=n('v_chaud','a'),b=n('v_chaud','b'),c=n('v_chaud','c'),d=n('v_chaud','d'),e=n('v_chaud','e'),f=vrai(g('v_chaud','f')),ecs=vrai(g('v_chaud','g')),h=n('v_chaud','h'),i=n('v_chaud','i'),j=g('v_chaud','j');
@@ -356,7 +357,7 @@ VUES.chaud={t:'Chaudière',acc:['#ff8a3d','#ff5a1f'],topics:['v_chaud'],
   countSvg(this.disp,f?e:0,0,' %');countSvg(this.tD,a,1,'°');countSvg(this.tR,b,1,'°');countSvg(this.tP,d,2,' bar');this.pr(d);
   const circ=f||(a!=null&&b!=null&&a-b>2);speed(this.pD,circ?(a||40):0,70);speed(this.pR,circ?(a||40):0,70);
   this.ecs.style.opacity=ecs?1:0;this.tE.textContent=ecs?'eau chaude en cours':'eau chaude : boiler';
-  K.etat.v.innerHTML=j?String(j).replace(/^\[\[|\]\]$/g,''):'–';sub('etat',f?'<b style="color:#ffb347">flamme allumée</b>':'flamme éteinte');
+  K.etat.v.classList.add('txt');K.etat.v.textContent=j?String(j).replace(/^\[\[|\]\]$/g,'').replace(/^S\.\d+\s*/,''):'–';sub('etat',f?'<b style="color:#ffb347">flamme allumée</b>':'flamme éteinte');
   count(K.piece.v,h,1,'°C');sub('piece',i!=null?`consigne <b>${nf(i,1)} °C</b>`:'');meter('piece',h!=null&&i?h/i*100:null,h!=null&&i&&h>=i?'linear-gradient(90deg,#1fae6a,#3ddc84)':'linear-gradient(90deg,#3f7fd8,#5ab4ff)');
   count(K.dt.v,a!=null&&b!=null?a-b:null,1,'°C');sub('dt',a!=null?`départ <b>${nf(a,1)}°</b> · retour <b>${nf(b,1)}°</b>`:'');
   sub('mod',c!=null?`consigne départ <b>${nf(c,0)} °C</b>`:'');
@@ -381,7 +382,7 @@ VUES.clim={t:'Climatisation',acc:['#5ab4ff','#38d6c4'],topics:['v_clim'],
   [...this.air.children].forEach((p,k)=>{p.setAttribute('stroke',mc);p.style.opacity=on?.9:0;p.style.animationDuration=(f===3?.8:f===2?1.2:f===1?1.6:f===0?2.4:1.1)+'s';});
   this.air.setAttribute('class',sw===1&&on?'swing':'');this.led.style.opacity=on?1:.15;this.led.setAttribute('fill',mc);
   countSvg(this.tS,d,1,'°');countSvg(this.tC,b,1,'°');this.tS.style.fill=tcol(d);
-  K.mode.v.innerHTML=`<span style="color:${mc}">${mt}</span>`;sub('mode',d!=null&&b!=null?(Math.abs(d-b)<.3?'salon à la consigne':d<b?`il manque <b>${nf(b-d,1)} °C</b>`:`<b>${nf(d-b,1)} °C</b> au-dessus`):'');
+  K.mode.v.innerHTML=`<span style="color:${mc}">${mt}</span>`;sub('mode',!on?'unité à l’arrêt':d!=null&&b!=null?(Math.abs(d-b)<.3?'salon à la consigne':d<b?`il manque <b>${nf(b-d,1)} °C</b>`:`<b>${nf(d-b,1)} °C</b> au-dessus`):'');
   count(K.ext.v,e,1,'°C');count(K.pac.v,c,1,'°C');sub('pac','consigne envoyée');
   K.fan.v.textContent=FAN[f]||'–';sub('fan',on?'en marche':'unité à l’arrêt');
   K.opt.v.innerHTML=[eco===1?'<span class="chip good">Éco</span>':'',pw===1?'<span class="chip warn">Powerful</span>':'',sw===1?'<span class="chip on">Oscillation</span>':''].join(' ')||'<span class="chip">aucune</span>';
@@ -413,7 +414,7 @@ VUES.vmc={t:'Ventilation',acc:['#38d6c4','#5ab4ff'],topics:['v_vmc'],
   K.prof.v.textContent=pr?String(pr).replace(/^\[\[|\]\]$/g,''):'–';sub('prof','mode température');
   count(K.filt.v,fj,0,'jours');sub('filt','avant remplacement des filtres');meter('filt',fj!=null?fj/180*100:null,fj!=null&&fj<15?'linear-gradient(90deg,#ff5a5a,#ffb347)':'linear-gradient(90deg,#1aa89a,#38d6c4)');
   K.boost.v.innerHTML=bo?'<span style="color:#38d6c4">Actif</span>':'Arrêt';sub('boost',bo?'débit maximal':'débit normal');
-  K.err.v.innerHTML=er?'<span style="color:#ff5a5a">Erreur</span>':'<span style="color:#3ddc84">OK</span>';sub('err',er?'voir la VMC':'aucune alarme');
+  K.err.v.innerHTML=er?'<span style="color:#ff5a5a">Alarme</span>':'<span style="color:#3ddc84">OK</span>';sub('err',er?'signal « Erreur VMC » actif':'aucune alarme');
   $('st').textContent=r!=null?`Échangeur : ${nf(r,0)} % de chaleur récupérée`:'en attente des mesures';
  }};
 /* ===== VOITURE ===== */
