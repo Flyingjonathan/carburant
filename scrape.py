@@ -79,7 +79,7 @@ def telecharger(req, essais=5):
         try:
             with urllib.request.urlopen(req, timeout=60) as rep:
                 html = rep.read().decode("utf-8", "replace")
-            if "data-price" in html:
+            if "data-price" in html or "/station/" in html:
                 return html
             derniere = "page sans prix (%d octets)" % len(html)
         except Exception as e:  # HTTP 403/429/5xx, délai dépassé…
@@ -88,6 +88,58 @@ def telecharger(req, essais=5):
         time.sleep(30 * (n + 1))
     print("abandon : " + str(derniere), file=sys.stderr)
     return ""
+
+
+def _texte(fragment):
+    """HTML -> texte simple (balises retirées, entités décodées, espaces réduits)."""
+    import html as _h
+    t = re.sub(r"<script.*?</script>|<style.*?</style>", " ", fragment, flags=re.S | re.I)
+    t = re.sub(r"<[^>]+>", " ", t)
+    return re.sub(r"\s+", " ", _h.unescape(t)).strip()
+
+
+ATTR = re.compile(r'<[^>]*\bdata-id="(\d+)"[^>]*>', re.S)
+LIEN = re.compile(r'/station/[^"\'\s<>]+?/\d{4}/(\d+)\b')
+PRIX_TXT = re.compile(r"([A-Za-z][^€]{0,60}?)\s+(\d[,.]\d{3})\s*€")
+NOMS = re.compile(r"(Super\s*9[58][^\d€]{0,4}\(E\d+\)|Diesel\s*\(B\d+\)|Diesel\+?|LPG|CNG|AdBlue)", re.I)
+
+
+def extraire(html):
+    """Renvoie [(id, carburant, prix)] trouvés sur une page de liste carbu.com.
+    1) ancienne forme : attributs data-id / data-fuelname / data-price (dans n'importe quel ordre) ;
+    2) forme actuelle : lien /station/<marque>/<ville>/<cp>/<id> suivi du texte « Super 95 (E10) 1,629 €/L »."""
+    sortie, vus = [], set()
+    for m in ATTR.finditer(html):
+        balise = m.group(0)
+        p = re.search(r'data-price="([0-9.]+)"', balise)
+        if not p:
+            continue
+        f = re.search(r'data-fuelname="([^"]*)"', balise)
+        sortie.append((m.group(1), f.group(1) if f else "", float(p.group(1))))
+        vus.add(m.group(1))
+    liens = list(LIEN.finditer(html))
+    for k, m in enumerate(liens):
+        ident = m.group(1)
+        if ident in vus:
+            continue
+        fin = liens[k + 1].start() if k + 1 < len(liens) else m.end() + 6000
+        bloc = _texte(html[m.end():min(fin, m.end() + 6000)])
+        for lib, val in PRIX_TXT.findall(bloc):
+            noms = NOMS.findall(lib)
+            lib = re.sub(r"\s+", " ", noms[-1]) if noms else lib.strip(" :-|·")
+            sortie.append((ident, lib, float(val.replace(",", "."))))
+            vus.add(ident)
+            break
+    print("lecture : %d prix (%d par attributs, %d liens station)" % (len(sortie), len(sortie) - sum(1 for x in sortie if x[0] in {l.group(1) for l in liens}), len(liens)), file=sys.stderr)
+    if not sortie:
+        i = html.find("/station/")
+        try:
+            Path(__file__).parent.joinpath("journal").mkdir(exist_ok=True)
+            Path(__file__).parent.joinpath("journal", Path(__file__).stem + "-extrait.txt").write_text(
+                "taille page %d, premier lien station a %d\n" % (len(html), i) + html[max(0, i - 600):i + 1400], "utf-8")
+        except Exception:
+            pass
+    return sortie
 
 
 def lire_prix():
@@ -99,7 +151,7 @@ def lire_prix():
             "Accept-Language": "fr-BE,fr;q=0.9",
         })
         html = telecharger(req)
-        for ident, carburant, valeur in TAG.findall(html):
+        for ident, carburant, valeur in extraire(html):
             if "95" in carburant and ident not in prix:
                 prix[ident] = float(valeur)
     return prix

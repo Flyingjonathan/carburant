@@ -29,12 +29,16 @@ jobs:
         with:
           python-version: "3.12"
       - name: Lire les prix sur carbu.com
-        run: python scrape_troc.py
+        run: |
+          mkdir -p journal
+          set -o pipefail
+          python scrape_troc.py 2>&1 | tee journal/releve_troc.txt
       - name: Enregistrer le relevé
+        if: always()
         run: |
           git config user.name "releve-carburant"
           git config user.email "releve-carburant@users.noreply.github.com"
-          git add prix_troc.json historique_troc.json data_troc.json
+          git add prix_troc.json historique_troc.json data_troc.json journal
           git diff --cached --quiet && exit 0
           git commit -m "Relevé T-Roc du $(TZ=Europe/Brussels date +%d/%m/%Y)"
           # le relevé Super 95 peut avoir poussé juste avant : on se remet à jour puis on réessaie

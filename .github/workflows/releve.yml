@@ -25,11 +25,16 @@ jobs:
         with:
           python-version: "3.12"
       - name: Lire les prix sur carbu.com
-        run: python scrape.py
+        run: |
+          mkdir -p journal
+          set -o pipefail
+          python scrape.py 2>&1 | tee journal/releve.txt
       - name: Enregistrer le relevé
+        if: always()
         run: |
           git config user.name "releve-carburant"
           git config user.email "releve-carburant@users.noreply.github.com"
-          git add prix.json historique.json data.json
+          git add prix.json historique.json data.json journal
           git diff --cached --quiet || git commit -m "Relevé Super 95 du $(TZ=Europe/Brussels date +%d/%m/%Y)"
+          git pull --rebase || true
           git push

@@ -29,12 +29,16 @@ jobs:
         with:
           python-version: "3.12"
       - name: Lire les prix sur carbu.com
-        run: python scrape_diesel.py
+        run: |
+          mkdir -p journal
+          set -o pipefail
+          python scrape_diesel.py 2>&1 | tee journal/releve_diesel.txt
       - name: Enregistrer le relevé
+        if: always()
         run: |
           git config user.name "releve-carburant"
           git config user.email "releve-carburant@users.noreply.github.com"
-          git add prix_diesel.json historique_diesel.json data_diesel.json
+          git add prix_diesel.json historique_diesel.json data_diesel.json journal
           git diff --cached --quiet && exit 0
           git commit -m "Relevé Diesel du $(TZ=Europe/Brussels date +%d/%m/%Y)"
           # le relevé Super 95 peut avoir poussé juste avant : on se remet à jour puis on réessaie
