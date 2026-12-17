@@ -14,3 +14,11 @@ bOS simule chaque minute 4 batteries Deye virtuelles (5,12 / 10,24 / 16 / 32 kWh
 et n'alimentent que la maison (pas la voiture). Résultats publiés sur `maison/energie/batt_a`, `batt_b` et `bilan`.
 La page affiche la batterie choisie sur le schéma (« simulée ») et un tableau : charge, réseau évité aujourd'hui et
 depuis le 17/12, autonomie sur un an (repère calculé sur les mesures horaires 2026, panneaux actuels).
+
+## Prévision 72 h (17/12/2026)
+
+`energie/prevision/` : prévision solaire sur 72 h pour le toit (35°, orienté 200°), calculée avec la météo Open-Meteo et un modèle
+calé sur la production 2026 (`energie/donnees/calage.json`, workflow « Énergie - calage du modèle solaire »). Onglets : 72 heures
+(installation actuelle, panneaux neufs, objectif 2030 ; batteries simulées ; quand charger la voiture), bilan 2026, prévu / réel.
+Le workflow « Énergie - suivi prévision et production » relève toutes les 30 minutes la prévision et la production du jour sur la
+branche `donnees`. Uniquement de la production solaire : la consommation n'est jamais publiée ici, elle arrive par MQTT.
