@@ -10,11 +10,11 @@
  --page:#f3f3f1;--surf:#ffffff;--surf2:#f6f6f4;--ink:#191919;--ink2:#5f5f5f;--hair:#e3e3e0;--axis:#c9c9c5;
  --sun:#f47230;--grid:#257de0;--batt:#00b894;--exp:#6a4ce2;--gas:#ec4647;--car:#ee7fac;--auto:#008a17;--line:#d9d9d5;--focus:#257de0}
 :root[data-theme="dark"]{color-scheme:dark;
- --page:#111111;--surf:#191919;--surf2:#202020;--ink:#efefef;--ink2:#a3a3a3;--hair:#2c2c2c;--axis:#3d3d3d;
- --sun:#e76624;--grid:#338ced;--batt:#00a888;--exp:#9887ef;--gas:#eb6263;--car:#e24d8b;--auto:#0aac23;--line:#333333;--focus:#338ced}
+ --page:#0d1626;--surf:#101b30;--surf2:#1b273d;--ink:#eef2f8;--ink2:#9fb0c8;--hair:#26344f;--axis:#3a4a68;
+ --sun:#e76624;--grid:#338ced;--batt:#00a888;--exp:#9887ef;--gas:#eb6263;--car:#e24d8b;--auto:#0aac23;--line:#2b3a55;--focus:#338ced}
 @media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])){color-scheme:dark;
- --page:#111111;--surf:#191919;--surf2:#202020;--ink:#efefef;--ink2:#a3a3a3;--hair:#2c2c2c;--axis:#3d3d3d;
- --sun:#e76624;--grid:#338ced;--batt:#00a888;--exp:#9887ef;--gas:#eb6263;--car:#e24d8b;--auto:#0aac23;--line:#333333;--focus:#338ced}}
+ --page:#0d1626;--surf:#101b30;--surf2:#1b273d;--ink:#eef2f8;--ink2:#9fb0c8;--hair:#26344f;--axis:#3a4a68;
+ --sun:#e76624;--grid:#338ced;--batt:#00a888;--exp:#9887ef;--gas:#eb6263;--car:#e24d8b;--auto:#0aac23;--line:#2b3a55;--focus:#338ced}}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{margin:0;background:var(--page);color:var(--ink)}
@@ -23,6 +23,11 @@ button,input,select{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .wrap{max-width:1120px;margin:auto;padding:0 max(12px,3vw)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* tuile bOS : bordure grise de l'iframe camouflée (bOS dessine 2 px en haut/à gauche, on dessine les mêmes à droite/en bas) */
+html.emb::after{content:"";position:fixed;left:0;top:0;right:2px;bottom:2px;border-right:2px solid #9a9a9a;border-bottom:2px solid #9a9a9a;pointer-events:none;z-index:2147483647}
+body.solo #bback,body.solo #stabs,body.solo #bdet{display:none!important}
+body.solo .simtop{margin:2px 0 8px}
 </style>
 <style>
 .card{background:var(--surf);border:1px solid var(--hair);border-radius:14px}
@@ -137,6 +142,7 @@ body.tuile .btab{font-size:13px}
 .sm{display:none}body.tuile .sm{display:inline}body.tuile .lg{display:none}
 </style>
 </head>
+<script>if(window.self!==window.top)document.documentElement.classList.add("emb")</script>
 <body>
 <header class="top wrap">
   <div class="bar">
@@ -235,7 +241,7 @@ body.tuile .btab{font-size:13px}
 </section>
 
 <section id="v-sim" class="wrap" hidden>
-  <div class="simtop"><button type="button" id="bback" class="det">‹ Retour</button><h2>Détail</h2></div>
+  <div class="simtop"><button type="button" id="bback" class="det">‹ Retour</button><h2 id="simT">Détail</h2></div>
   <div class="segw stab" id="stabs" role="tablist"><button type="button" data-s="batt" aria-pressed="true">Batteries</button><button type="button" data-s="cpt" aria-pressed="false">Compteur 2026</button></div>
   <div id="vs-cpt" hidden>
     <p class="sub">Ce que ta maison a produit et consommé en 2026, mesuré par bOS. Avec ton compteur qui tourne à l'envers, c'est ce bilan annuel qui compte sur la facture.</p>
@@ -503,7 +509,7 @@ function soleil(date){const rad=Math.PI/180,J1970=2440588,J2000=2451545,e=rad*23
   const toD=j=>new Date((j+0.5-J1970)*864e5);return{lever:toD(Jrise),coucher:toD(Jset)};}
 function etatSoleil(now){const t=soleil(now);if(now<t.lever)return{nuit:true,fin:t.lever};if(now<t.coucher)return{nuit:false,fin:t.coucher};
   return{nuit:true,fin:soleil(new Date(now.valueOf()+864e5)).lever};}
-const THK='energie-theme-force',qTh=new URLSearchParams(location.hash.slice(1)).get('theme');
+const THK='energie-theme-force',qTh=new URLSearchParams(location.hash.slice(1)).get('theme')||(new URLSearchParams(location.hash.slice(1)).get('v')==='tuile'?'dark':null);  /* tuile bOS : bleu nuit comme le thème */
 function theme(){
   const r=document.documentElement,avant=r.dataset.theme;let th;
   if(qTh==='dark'||qTh==='light')th=qTh;
@@ -529,7 +535,11 @@ function frame(now){
   requestAnimationFrame(frame);
 }
 chips();btable();
-$('bdet').onclick=()=>vue(true);$('bback').onclick=()=>vue(false);$('n-batt').addEventListener('click',()=>vue(true));
+$('bdet').onclick=()=>vue(true);$('bback').onclick=()=>vue(false);
+/* 3 tuiles bOS : #…&vue=flux | batt | cpt — une partie de la page par tuile, sans bouton retour */
+{const V=new URLSearchParams(location.hash.slice(1)).get('vue');
+  if(V){document.body.classList.add('solo');
+    if(V==='batt'||V==='cpt'){vue(true);const b=document.querySelector('#stabs button[data-s="'+V+'"]');if(b)b.click();$('simT').textContent=V==='batt'?'Batteries simulées':'Compteur 2026';}}}$('n-batt').addEventListener('click',()=>{if(!document.body.classList.contains('solo'))vue(true);});
 /* schéma : carré sur PC ; en tuile, il s'étire en hauteur pour remplir la zone (liaisons plus longues, points plus lisibles) */
 let layNow='';
 function geo(yM,yB){const r=v=>Math.round(v);

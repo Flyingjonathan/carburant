@@ -10,11 +10,11 @@
  --page:#f3f3f1;--surf:#ffffff;--surf2:#f6f6f4;--ink:#191919;--ink2:#5f5f5f;--hair:#e3e3e0;--axis:#c9c9c5;
  --sun:#f47230;--grid:#257de0;--batt:#00b894;--exp:#6a4ce2;--gas:#ec4647;--car:#ee7fac;--auto:#008a17;--line:#d9d9d5;--focus:#257de0}
 :root[data-theme="dark"]{color-scheme:dark;
- --page:#111111;--surf:#191919;--surf2:#202020;--ink:#efefef;--ink2:#a3a3a3;--hair:#2c2c2c;--axis:#3d3d3d;
- --sun:#e76624;--grid:#338ced;--batt:#00a888;--exp:#9887ef;--gas:#eb6263;--car:#e24d8b;--auto:#0aac23;--line:#333333;--focus:#338ced}
+ --page:#0d1626;--surf:#101b30;--surf2:#1b273d;--ink:#eef2f8;--ink2:#9fb0c8;--hair:#26344f;--axis:#3a4a68;
+ --sun:#e76624;--grid:#338ced;--batt:#00a888;--exp:#9887ef;--gas:#eb6263;--car:#e24d8b;--auto:#0aac23;--line:#2b3a55;--focus:#338ced}
 @media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])){color-scheme:dark;
- --page:#111111;--surf:#191919;--surf2:#202020;--ink:#efefef;--ink2:#a3a3a3;--hair:#2c2c2c;--axis:#3d3d3d;
- --sun:#e76624;--grid:#338ced;--batt:#00a888;--exp:#9887ef;--gas:#eb6263;--car:#e24d8b;--auto:#0aac23;--line:#333333;--focus:#338ced}}
+ --page:#0d1626;--surf:#101b30;--surf2:#1b273d;--ink:#eef2f8;--ink2:#9fb0c8;--hair:#26344f;--axis:#3a4a68;
+ --sun:#e76624;--grid:#338ced;--batt:#00a888;--exp:#9887ef;--gas:#eb6263;--car:#e24d8b;--auto:#0aac23;--line:#2b3a55;--focus:#338ced}}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{margin:0;background:var(--page);color:var(--ink)}
@@ -131,6 +131,11 @@ body.tuile .segw button{font-size:13px;padding:5px 0;min-height:32px}
 body.tuile #v-sim{height:100vh;overflow:auto;padding:8px 10px 12px;max-width:none;background:var(--surf)}
 body.tuile .btab{font-size:13px}
 .sm{display:none}body.tuile .sm{display:inline}body.tuile .lg{display:none}
+
+/* tuile bOS : bordure grise de l'iframe camouflée (bOS dessine 2 px en haut/à gauche, on dessine les mêmes à droite/en bas) */
+html.emb::after{content:"";position:fixed;left:0;top:0;right:2px;bottom:2px;border-right:2px solid #9a9a9a;border-bottom:2px solid #9a9a9a;pointer-events:none;z-index:2147483647}
+body.solo #back{display:none!important}
+body.tuile #theme{display:none}
 </style>
 <style>
 /* =============== page prévision (accueil + pages) =============== */
@@ -252,6 +257,7 @@ body.tuile .sw{background:var(--surf2);border:0}
 #n-batt{cursor:default}
 </style>
 </head>
+<script>if(window.self!==window.top)document.documentElement.classList.add("emb")</script>
 <body class="pv">
 <div class="app">
   <div class="top2" id="top">
@@ -627,6 +633,9 @@ function go(p,push=true){PAGE=p;Object.keys(PAGES).forEach(k=>$('pg-'+k).hidden=
 addEventListener('popstate',e=>go(e.state&&e.state.p||'home',false));
 $('back').onclick=()=>{if(history.state&&history.state.p&&history.state.p!=='home')history.back();else go('home',false);};
 try{history.replaceState({p:'home'},'');}catch(e){}
+/* 3 tuiles bOS : #…&page=home | jour | batt — la tuile s'ouvre directement sur sa page, sans bouton retour */
+{const P0=new URLSearchParams(location.hash.slice(1)).get('page');
+  if(P0&&PAGES[P0]&&P0!=='home'){PAGE=P0;Object.keys(PAGES).forEach(k=>$('pg-'+k).hidden=k!==P0);$('ttl').textContent=PAGES[P0];document.body.classList.add('solo');try{history.replaceState({p:P0},'');}catch(e){}}}
 
 function rendre(){
   ({home:pHome,jour:pJour,voit:pVoit,batt:pBatt,futur:pFutur,bilan:pBilan,fiab:pFiab})[PAGE]();
@@ -852,7 +861,7 @@ $('cfg').addEventListener('click',openCfg);
 $('dlg').addEventListener('close',()=>{if($('dlg').returnValue!=='ok')return;cfg={host:$('c-host').value.trim(),user:$('c-user').value.trim(),pass:$('c-pass').value,pre:$('c-pre').value.trim()||'maison/energie'};LS(KEY,cfg);connect();});
 
 /* ================= thème : sombre du coucher au lever du soleil ================= */
-const THK='energie-theme-force',qTh=new URLSearchParams(location.hash.slice(1)).get('theme');
+const THK='energie-theme-force',qTh=new URLSearchParams(location.hash.slice(1)).get('theme')||(new URLSearchParams(location.hash.slice(1)).get('v')==='tuile'?'dark':null);  /* tuile bOS : bleu nuit comme le thème */
 function theme(){const r=document.documentElement,av=r.dataset.theme;let th;if(qTh==='dark'||qTh==='light')th=qTh;else{th=etatSoleil(new Date()).nuit?'dark':'light';const f=LS(THK);if(f&&Date.now()<f.jusqua)th=f.th;}
   r.dataset.theme=th;if(av&&av!==th&&H.length)rendre();}
 $('theme').addEventListener('click',()=>{const th=document.documentElement.dataset.theme==='dark'?'light':'dark';LS(THK,{th,jusqua:etatSoleil(new Date()).fin.valueOf()});theme();rendre();});
