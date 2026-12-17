@@ -61,7 +61,11 @@ dialog label{display:block;font-size:12.5px;color:rgba(255,255,255,.75);margin:8
 dialog input{width:100%;font:inherit;padding:9px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:#0d1626;color:#fff}
 dialog menu{display:flex;justify-content:flex-end;gap:8px;padding:0;margin-top:14px}
 dialog button{font:inherit;font-weight:600;padding:9px 14px;border-radius:10px;border:0;background:#2a3a5a;color:#fff}dialog button[value=ok]{background:#257de0}
+
+/* bOS dessine un trait gris de 2 px en haut et a gauche de toute tuile Web Browser (bordure par defaut, non reglable) et rogne 2 px a droite et en bas : on trace le meme trait a droite et en bas pour un liseré regulier. Seulement quand la page est integree. */
+html.emb::after{content:"";position:fixed;left:0;top:0;right:2px;bottom:2px;border-right:2px solid #9a9a9a;border-bottom:2px solid #9a9a9a;pointer-events:none;z-index:2147483647}
 </style>
+<script>if(window.self!==window.top)document.documentElement.classList.add("emb")</script>
 </head>
 <body>
 <div class="g">
