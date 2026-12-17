@@ -107,6 +107,7 @@ svg.nobatt #n-batt,svg.nobatt #f-sb,svg.nobatt #f-gb,svg.nobatt #f-bh{display:no
 .btab tr.sel td:first-child{border-radius:6px 0 0 6px}.btab tr.sel td:last-child{border-radius:0 6px 6px 0}
 .btab.an td.bar{background-repeat:no-repeat;background-position:right 2px center}
 #v-sim .note{margin:10px 0 0;font-size:12.5px}
+#v-sim .sub{margin:0 0 4px;font-size:12px;color:var(--ink2);line-height:1.35}
 #n-batt{cursor:pointer}
 body.tuile .fgrid{flex:1 1 auto;min-height:0}
 body.tuile .jour{gap:4px;margin:4px 0 0}
@@ -225,9 +226,13 @@ body.tuile .btab{font-size:13px}
   <p id="bjour">En attente des données de simulation…</p>
   <h3>En direct depuis le 17/12</h3>
   <table class="btab"><thead><tr><th>Batterie</th><th>Charge</th><th>Réseau évité<br>aujourd'hui</th><th>Évité depuis<br>le 17/12</th></tr></thead><tbody id="btb"></tbody></table>
-  <h3>Sur une année (tes mesures 2026)</h3>
-  <table class="btab an"><thead><tr><th>Batterie</th><th>Autonomie<br>panneaux actuels</th><th>Autonomie<br>futurs 10,2 kWc</th><th>Réseau évité<br>par an</th></tr></thead><tbody id="btb2"></tbody></table>
-  <p class="note">La batterie virtuelle se charge avec ce qui part au réseau et n'alimente que la maison, pas la voiture.</p>
+  <h3>Sur une année, aujourd'hui</h3>
+  <p class="sub">Panneaux actuels, compteur qui tourne à l'envers. Calcul sur tes mesures 2026.</p>
+  <table class="btab an"><thead><tr><th>Batterie</th><th>Autonomie</th><th>Réseau évité<br>par an</th></tr></thead><tbody id="btb2"></tbody></table>
+  <h3>Objectif fin 2030</h3>
+  <p class="sub">Deye 10 kW monophasé, 21 × 485 Wc (10,2 kWc), injection limitée à 5 kW, plus de compensation. Même consommation qu'en 2026.</p>
+  <table class="btab an"><thead><tr><th>Batterie</th><th>Autonomie</th><th>Réseau évité<br>par an</th><th>Perdu<br>par an</th></tr></thead><tbody id="btb3"></tbody></table>
+  <p class="note">Les batteries virtuelles se chargent avec ce qui part au réseau et n'alimentent que la maison, pas la voiture. <b>Réseau</b> = ton compteur qui tourne à l'envers jusqu'au 31/12/2029 : une batterie sans limite ni perte, voiture comprise. C'est le plafond qu'aucune batterie ne dépassera. <b>Perdu</b> = production au-delà de 5 kW quand la batterie est pleine, environ 6 % de la production, quelle que soit la taille de la batterie.</p>
 </section>
 
 <dialog id="dlg">
@@ -268,25 +273,28 @@ function setFlows(f){
   $('gridRing').setAttribute('stroke',exp>imp?css('--exp'):css('--grid'));
   const home=(f.home||0);$('t-home').textContent=kw(home);
   /* anneau de la maison : origine de ce que consomme la maison seule (sans la voiture) */
-  const cS=Math.min(f.car||0,f.carSun||0),hS=Math.max(0,(f.sh||0)-cS),hG=Math.max(0,(f.gh||0)-Math.max(0,(f.car||0)-cS)),htot=hS+(f.bh||0)+hG;let s=0;
-  [['hr-sun',hS],['hr-bat',f.bh],['hr-grid',hG]].forEach(([id,v])=>{const fr=htot>0.01?(v||0)/htot:0;setArc(id,fr,s);s+=fr;});
+  const cS=Math.min(f.car||0,f.carSun||0),cB=f.carBat||0,hB=Math.max(0,(f.bh||0)-cB),hS=Math.max(0,(f.sh||0)-cS),hG=Math.max(0,(f.gh||0)-Math.max(0,(f.car||0)-cS-cB)),htot=hS+hB+hG;let s=0;
+  [['hr-sun',hS],['hr-bat',hB],['hr-grid',hG]].forEach(([id,v])=>{const fr=htot>0.01?(v||0)/htot:0;setArc(id,fr,s);s+=fr;});
   const tot=(f.sh||0)+(f.bh||0)+(f.gh||0),auto=tot>0.01?((f.sh||0)+(f.bh||0))/tot:1;
   $('t-auto').textContent=nf(auto*100)+' %';setArc('autoArc',auto,0);$('t-auto2').textContent=f.autoDay!=null?`jour : ${nf(f.autoDay*100)} %`:'sans réseau';
-  const hasB=f.soc!=null&&!isNaN(f.soc);
-  $('t-soc').textContent=hasB?nf(f.soc*100)+' %':'—';$('battFill').setAttribute('height',hasB?15*f.soc:0);$('battFill').setAttribute('y',hasB?17-15*f.soc:17);
+  const isRes=f.res!=null,hasB=isRes||(f.soc!=null&&!isNaN(f.soc)),fill=isRes?(f.res>0.02?1:0):f.soc;
+  $('t-soc').textContent=isRes?nf(f.res,f.res<10?1:0)+' kWh':hasB?nf(f.soc*100)+' %':'—';$('t-soc').style.fontSize=isRes&&f.res>=10?'11px':'';$('battFill').setAttribute('height',hasB?15*fill:0);$('battFill').setAttribute('y',hasB?17-15*fill:17);
   $('t-bin').textContent='↓ '+kw((f.sb||0)+(f.gb||0));$('t-bout').textContent='↑ '+kw(f.bh||0);
   $('n-batt').style.opacity=hasB?1:.55;
-  const car=f.car||0,cs=Math.min(car,f.carSun||0),carTxt=car<0.05?'en attente':cs>=0.9*car?'au soleil':cs<=0.1*car?'sur le réseau':'en partie au soleil',carLab={'sur le réseau':'du réseau','en partie au soleil':'soleil + réseau'}[carTxt]||carTxt;
+  const car=f.car||0,cs=Math.min(car,f.carSun||0),cb=Math.min(car-cs,f.carBat||0),cg=Math.max(0,car-cs-cb);
+  const src=[cs>0.1*car&&'soleil',cb>0.1*car&&'réserve',cg>0.1*car&&'réseau'].filter(Boolean);
+  const carTxt=car<0.05?'en attente':src.length===1?{soleil:'au soleil',réserve:'sur la réserve',réseau:'sur le réseau'}[src[0]]:'mixte';
+  const carLab=carTxt==='mixte'?src.join(' + '):carTxt==='sur le réseau'?'du réseau':carTxt;
   $('t-car').textContent=kw(car);$('t-car2').textContent=carLab;$('t-car2').style.fontSize=carLab.length>12?'10px':'';
   // phrase
-  const parts=[],BT=f.sim?'batterie simulée':'batterie';
-  const gCar=Math.max(0,car-cs),gHome=Math.max(0,(f.gh||0)-gCar),bh=f.bh||0,pv=f.pv||0;
+  const parts=[],BT=isRes?'réserve du réseau':f.sim?'batterie simulée':'batterie';
+  const gCar=cg,gHome=Math.max(0,(f.gh||0)-gCar),bh=Math.max(0,(f.bh||0)-cb),pv=f.pv||0;
   if(home>0.05){
     if(gHome<0.05)parts.push(pv<0.05&&bh>0.05?`La <b>${BT}</b> alimente la maison`:bh>0.05?`Le soleil et la ${BT} couvrent <b>toute la maison</b>`:`Le soleil couvre <b>toute la maison</b>`);
     else if(pv<0.05&&bh<0.05)parts.push(`La maison tire <b>${kw(gHome)}</b> du réseau`);
     else{const src=pv>0.05&&bh>0.05?`le soleil et la ${BT} font`:pv>0.05?'le soleil fait':`la ${BT} fait`;parts.push(`La maison tire <b>${kw(gHome)}</b> du réseau, ${src} le reste`);}
   }
-  if(car>0.05)parts.push(carTxt==='au soleil'?`la voiture charge <b>au soleil</b> (${kw(car)})`:carTxt==='sur le réseau'?`la voiture charge <b>sur le réseau</b> (${kw(car)})`:`la voiture charge (${kw(car)}, dont ${kw(cs)} de soleil)`);
+  if(car>0.05)parts.push(carTxt==='mixte'?`la voiture charge (${kw(car)} : ${[cs>0.1*car&&kw(cs)+' de soleil',cb>0.1*car&&kw(cb)+' de réserve',cg>0.1*car&&kw(cg)+' du réseau'].filter(Boolean).join(', ')})`:`la voiture charge <b>${carTxt}</b> (${kw(car)})`);
   if((f.sb||0)>0.05)parts.push(`la ${BT} se recharge (+${kw(f.sb)})`);
   if(exp>0.05)parts.push(`${kw(exp)} partent sur le réseau`);
   if((f.cut||0)>0.05)parts.push(`${kw(f.cut)} sont perdus faute de place`);
@@ -294,7 +302,7 @@ function setFlows(f){
   $('fverdict').innerHTML=parts.length?parts.join(', ').replace(/^./,c=>c.toUpperCase())+'.':'Rien ne consomme, rien ne produit.';
   const kv=$('sideKv');kv.innerHTML='';const add=(a,b)=>{const x=document.createElement('span');x.textContent=a;const y=document.createElement('span');y.textContent=b;kv.append(x,y);};
   add('Production solaire',kw(f.pv||0));add('Maison (hors voiture)',kw(home));add('Voiture',kw(f.car||0));add('Achat réseau',kw(imp));add('Vers le réseau',kw(exp));
-  if(hasB)add('Batterie',nf(f.soc*100)+' %');
+  if(isRes)add('Réserve du réseau',nf(f.res,1)+' kWh');else if(hasB)add('Batterie',nf(f.soc*100)+' %');
   if(f.day){add('— sur la journée —','');add('Produit',nf(f.day.pv,1)+' kWh');add('Consommé',nf(f.day.cons,1)+' kWh');add('Acheté',nf(f.day.imp,1)+' kWh');}
 }
 /* API pour le futur branchement temps réel (bOS) : afficher({pv, maison, voiture, batterie (+charge / −décharge), soc (0–1)}) en kW */
@@ -302,8 +310,9 @@ function afficher(o){
   const pv=o.pv||0,home=o.maison||0,car=o.voiture||0,b=o.batterie||0,need=home+car;
   const bc=Math.max(0,b),bd=Math.max(0,-b);
   const sunHome=Math.min(pv,home),sunCar=Math.min(car,pv-sunHome),sh=sunHome+sunCar;
-  const sb=Math.min(pv-sh,bc),gb=bc-sb,bh=Math.min(bd,home-sunHome),gh=Math.max(0,need-sh-bh),sg=Math.max(0,pv-sh-sb);
-  setFlows({pv,home,car,sh,sb,sg,gh,gb,bh,soc:o.soc,carSun:sunCar,sim:o.sim,autoDay:o.autoDay});
+  const sb=Math.min(pv-sh,bc),gb=bc-sb,bh=Math.min(bd,o.batCar?need-sh:home-sunHome),gh=Math.max(0,need-sh-bh),sg=Math.max(0,pv-sh-sb);
+  const carBat=Math.max(0,bh-(home-sunHome));
+  setFlows({pv,home,car,sh,sb,sg,gh,gb,bh,soc:o.soc,res:o.res,carSun:sunCar,carBat,sim:o.sim,autoDay:o.autoDay});
 }
 window.afficher=afficher;
 
@@ -312,6 +321,8 @@ const KEY='energie-mqtt';
 /* batteries virtuelles calculées par bOS chaque minute (Tasks\\Électricité\\Énergie en direct\\Batteries virtuelles) */
 const VB=[{k:'5',lab:'5 kWh',P:2.56,an:47,kwh:1120},{k:'10',lab:'10 kWh',P:5.12,an:53,kwh:1520},{k:'16',lab:'16 kWh',P:6,an:55,kwh:1650},{k:'32',lab:'32 kWh',P:6,an:57,kwh:1780}];
 const VD={};VB.forEach(b=>VD[b.k]={w:null,soc:null,ej:null,et:null});
+/* « réseau » : le compteur qui tourne à l'envers (compensation jusqu'au 31/12/2029) vu comme une batterie infinie, sans perte, voiture comprise */
+VD.res={w:null,solde:null,ej:null,et:null};
 const BIL={impj:null,conj:null,impt:null,cont:null};
 let bsel='10';try{const x=localStorage.getItem('energie-batt');if(x&&(x==='0'||VD[x]))bsel=x;}catch(e){}
 function loadCfg(){
@@ -324,25 +335,31 @@ function loadCfg(){
 }
 let cfg=loadCfg(), client=null;
 const S={pv:null,house:null,ve:null,batt:null,soc:null,t:0,pvj:null,mj:null,vej:null};
-function chips(){for(const id of ['bchips','bchips2']){const c=$(id);c.innerHTML='';[['0','aucune'],...VB.map(b=>[b.k,b.k])].forEach(([k,t])=>{const b=document.createElement('button');b.type='button';b.className='b';b.textContent=t+(k==='32'?' kWh':'');b.setAttribute('aria-pressed',String(k===bsel));b.onclick=()=>pick(k);c.appendChild(b);});}}
+function chips(){for(const id of ['bchips','bchips2']){const c=$(id);c.innerHTML='';[['0','aucune'],...VB.map(b=>[b.k,b.k]),['res','réseau']].forEach(([k,t])=>{const b=document.createElement('button');b.type='button';b.className='b';b.textContent=t;b.title=k==='res'?'Le réseau comme batterie infinie (compensation)':k==='0'?'Sans batterie':t+' kWh';b.setAttribute('aria-pressed',String(k===bsel));b.onclick=()=>pick(k);c.appendChild(b);});}}
 function pick(k){bsel=k;try{localStorage.setItem('energie-batt',k);}catch(e){}chips();render();btable();}
-const FUT={'0':[39,null],'5':[58,1280],'10':[66,1820],'16':[69,2010],'32':[70,2130]};
+/* objectif fin 2030 (simulation horaire sur 2026) : autonomie %, réseau évité kWh, perdu kWh au-delà de 5 kW d'injection */
+const F30={'0':[39,null,690],'5':[58,1280,680],'10':[66,1820,670],'16':[69,2010,660],'32':[70.5,2130,650]};
 function btable(){
   const f=(v,d)=>v==null?'–':nf(v,d);
   const row=(tb,k,cells,bars)=>{const tr=document.createElement('tr');if(k===bsel)tr.className='sel';tr.onclick=()=>pick(k);
     cells.forEach((t,i)=>{const td=document.createElement('td');td.textContent=t;if(bars&&bars[i]!=null){td.className='bar';td.style.backgroundImage=`linear-gradient(color-mix(in srgb,var(--batt) 22%,transparent),color-mix(in srgb,var(--batt) 22%,transparent))`;td.style.backgroundSize=`${bars[i]}% 60%`;}tr.appendChild(td);});tb.appendChild(tr);};
   const tb=$('btb');tb.innerHTML='';
   VB.forEach(b=>{const d=VD[b.k];row(tb,b.k,[b.lab,d.soc==null?'–':nf(d.soc)+' %',d.ej==null?'–':f(d.ej,1)+' kWh',d.et==null?'–':f(d.et,1)+' kWh']);});
+  {const d=VD.res;row(tb,'res',['Réseau',d.solde==null?'–':'solde '+f(d.solde,1)+' kWh',d.ej==null?'–':f(d.ej,1)+' kWh',d.et==null?'–':f(d.et,1)+' kWh']);}
   const t2=$('btb2');t2.innerHTML='';
-  row(t2,'0',['aucune','31 %',FUT['0'][0]+' %','–'],[null,31,FUT['0'][0],null]);
-  VB.forEach(b=>row(t2,b.k,[b.lab,b.an+' %',FUT[b.k][0]+' %',nf(b.kwh)+' kWh'],[null,b.an,FUT[b.k][0],null]));
+  row(t2,'0',['aucune','31 %','–'],[null,31,null]);
+  VB.forEach(b=>row(t2,b.k,[b.lab,b.an+' %',nf(b.kwh)+' kWh'],[null,b.an,null]));
+  row(t2,'res',['Réseau','75 %',nf(3050)+' kWh'],[null,75,null]);
+  const t3=$('btb3');t3.innerHTML='';
+  [['0','aucune'],...VB.map(b=>[b.k,b.lab])].forEach(([k,lab])=>{const x=F30[k];row(t3,k,[lab,nf(x[0],x[0]%1?1:0)+' %',x[1]==null?'–':nf(x[1])+' kWh',nf(x[2])+' kWh'],[null,x[0],null,null]);});
+  row(t3,'res',['Réseau','fin de la compensation','–','–']);
   const bj=$('bjour');
-  const vides=VB.every(b=>VD[b.k].soc!=null&&VD[b.k].soc<0.5&&!(VD[b.k].ej>0.05));
+  const vides=bsel!=='res'&&VB.every(b=>VD[b.k].soc!=null&&VD[b.k].soc<0.5&&!(VD[b.k].ej>0.05));
   if(vides&&BIL.impj!=null)bj.innerHTML=`Pas encore de surplus solaire : les batteries virtuelles sont <b>vides</b>, elles se rempliront avec ce qui part au réseau.`;
   else if(BIL.impj!=null&&BIL.conj>0.05){
     const reel=Math.max(0,1-BIL.impj/BIL.conj);
     if(bsel!=='0'&&VD[bsel].ej!=null){const avec=Math.max(0,1-Math.max(0,BIL.impj-VD[bsel].ej)/BIL.conj);
-      bj.innerHTML=`Aujourd'hui : <b>${nf(reel*100)} %</b> d'autonomie réelle, <b>${nf(avec*100)} %</b> avec ${VB.find(x=>x.k===bsel).lab.replace(' ','\u00a0')}.`;}
+      bj.innerHTML=`Aujourd'hui : <b>${nf(reel*100)} %</b> d'autonomie réelle, <b>${nf(avec*100)} %</b> avec ${bsel==='res'?'la réserve du réseau':VB.find(x=>x.k===bsel).lab.replace(' ','\u00a0')}.`;}
     else bj.innerHTML=`Aujourd'hui : <b>${nf(reel*100)} %</b> d'autonomie réelle (${nf(BIL.impj,1)} kWh achetés sur ${nf(BIL.conj,1)}).`;
   }else bj.textContent='Le compteur du jour démarre, la simulation tourne chaque minute dans bOS.';
 }
@@ -364,13 +381,18 @@ function render(){
   let sim=false;
   if(S.batt!=null)o.batterie=S.batt/1000;
   if(S.soc!=null)o.soc=S.soc>1.5?S.soc/100:S.soc;
-  else if(bsel!=='0'&&VD[bsel].soc!=null){
+  else if(bsel==='res'&&VD.res.solde!=null){
+    /* réserve du réseau : prend tout ce qui part au réseau, rend tout ce que la maison et la voiture achètent tant qu'il reste un solde */
+    const sol=Math.max(0,VD.res.solde),exp=Math.max(0,pv-house),man=Math.max(0,house-pv);
+    o.res=sol;o.batCar=true;o.batterie=exp>0.03?exp:man>0.03&&sol>0.02?-man:0;sim='Réseau';
+  }
+  else if(bsel!=='0'&&bsel!=='res'&&VD[bsel].soc!=null){
     /* batterie virtuelle : état de charge calculé par bOS, puissance instantanée déduite des mesures du moment */
     const b=VB.find(x=>x.k===bsel),soc=Math.min(1,Math.max(0,VD[bsel].soc/100)),exp=Math.max(0,pv-house),man=Math.max(0,maison-pv);
     o.soc=soc;o.batterie=exp>0.03&&soc<0.995?Math.min(exp,b.P):man>0.03&&soc>0.005?-Math.min(man,b.P):0;sim=b.lab;
   }
-  $('sch').classList.toggle('nobatt',o.soc==null);
-  $('t-blab').textContent=sim?`${sim} (simulée)`:'Batterie';
+  $('sch').classList.toggle('nobatt',o.soc==null&&o.res==null);
+  $('t-blab').textContent=sim==='Réseau'?'Réserve du réseau':sim?`${sim} (simulée)`:'Batterie';
   o.sim=!!sim;
   if(BIL.impj!=null&&BIL.conj>0.05)o.autoDay=Math.max(0,1-Math.max(0,BIL.impj-(sim?VD[bsel].ej||0:0))/BIL.conj);
   if(!$('v-sim').hidden)btable();
@@ -390,9 +412,10 @@ function connect(){
   client.on('connect',()=>{status('ok','Connecté, en attente des mesures');client.subscribe(cfg.pre.replace(/\/$/,'')+'/#',{qos:0});});
   client.on('message',(topic,msg)=>{
     const k=topic.split('/').pop();
-    if(k==='batt_a'||k==='batt_b'||k==='bilan'){const kv={};msg.toString().split(';').forEach(p=>{const i=p.indexOf('=');if(i>0)kv[p.slice(0,i).trim()]=parseFloat(p.slice(i+1).replace(/\s/g,'').replace(',','.'));});
+    if(k==='batt_a'||k==='batt_b'||k==='batt_c'||k==='bilan'){const kv={};msg.toString().split(';').forEach(p=>{const i=p.indexOf('=');if(i>0)kv[p.slice(0,i).trim()]=parseFloat(p.slice(i+1).replace(/\s/g,'').replace(',','.'));});
       const fin=x=>isFinite(x)?x:null;
       if(k==='bilan'){for(const n in BIL)BIL[n]=fin(kv[n]);}
+      else if(k==='batt_c')Object.assign(VD.res,{w:fin(kv.a),solde:fin(kv.b),ej:fin(kv.c),et:fin(kv.d)});
       else{const [b1,b2]=k==='batt_a'?['5','10']:['16','32'];
         Object.assign(VD[b1],{w:fin(kv.a),soc:fin(kv.b),ej:fin(kv.c),et:fin(kv.d)});Object.assign(VD[b2],{w:fin(kv.e),soc:fin(kv.f),ej:fin(kv.g),et:fin(kv.h)});}
       schedule();return;}
