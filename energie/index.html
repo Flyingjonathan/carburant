@@ -66,6 +66,12 @@ dialog input{width:100%;border:1px solid var(--hair);background:var(--surf2);bor
 .btns{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
 .btns button{border:1px solid var(--hair);background:var(--surf);border-radius:8px;padding:7px 14px;cursor:pointer}
 .btns button.pri{background:var(--ink);color:var(--surf);border-color:var(--ink)}
+.jour{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0 4px;max-width:1120px}
+.jour div{background:var(--surf);border:1px solid var(--hair);border-radius:10px;padding:6px 8px;display:flex;flex-direction:column;align-items:flex-start}
+.jour span{font-size:11.5px;color:var(--ink2);line-height:1.2}
+.jour b{font-size:15px;font-variant-numeric:tabular-nums}
+body.tuile .jour{flex:0 0 auto;margin:4px 0 2px}
+body.tuile .jour div{background:var(--surf2);border:0;padding:5px 7px}
 /* mode tuile (affichage dans bOS) : #...&v=tuile */
 body.tuile{height:100vh;overflow:hidden;background:var(--surf)}
 body.tuile header.top,body.tuile aside{display:none}
@@ -165,6 +171,12 @@ svg.nobatt #n-batt,svg.nobatt #f-sb,svg.nobatt #f-gb,svg.nobatt #f-bh{display:no
       <p class="note" style="margin:10px 0 0"><span class="key" style="background:var(--sun)"></span>soleil <span class="key" style="background:var(--batt);margin-left:8px"></span>batterie <span class="key" style="background:var(--grid);margin-left:8px"></span>réseau<br>Les points suivent le courant ; plus ils vont vite, plus la puissance est forte.</p>
     </aside>
   </div>
+  <div id="jour" class="jour" hidden>
+    <div><span>Produit aujourd'hui</span><b id="j-pv">–</b></div>
+    <div><span>Maison</span><b id="j-m">–</b></div>
+    <div><span>Voiture</span><b id="j-v">–</b></div>
+    <div><span>Soleil / conso.</span><b id="j-cov">–</b></div>
+  </div>
 </section>
 
 <dialog id="dlg">
@@ -248,11 +260,13 @@ const KEY='energie-mqtt';
 function loadCfg(){
   const q=new URLSearchParams(location.hash.slice(1));
   if(q.get('v')==='tuile')document.body.classList.add('tuile');
-  if(q.get('h'))return {host:q.get('h'),user:q.get('u')||'',pass:q.get('p')||'',pre:q.get('t')||'maison/energie',fromUrl:true};
-  try{return JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){return null;}
+  let st=null;try{st=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){}
+  const c=Object.assign({host:'',user:'',pass:'',pre:'maison/energie'},st||{});
+  for(const [k,f] of [['h','host'],['u','user'],['p','pass'],['t','pre']]){const v=q.get(k);if(v)c[f]=v;}
+  return c.host?c:null;
 }
 let cfg=loadCfg(), client=null;
-const S={pv:null,house:null,ve:null,batt:null,soc:null,t:0};
+const S={pv:null,house:null,ve:null,batt:null,soc:null,t:0,pvj:null,mj:null,vej:null};
 function status(cls,txt){const s=$('status');s.className=cls;$('statusTxt').textContent=txt;}
 function num(buf){let t=buf.toString().trim();try{const j=JSON.parse(t);if(typeof j==='number')return j;if(j&&typeof j==='object'){for(const k of['value','Value','val'])if(k in j)return +String(j[k]).replace(',','.');}}catch(e){}return parseFloat(t.replace(',','.'));}
 function render(){
@@ -261,6 +275,12 @@ function render(){
   const maison=Math.max(0,house-ve);
   const o={pv,maison,voiture:ve};
   $('sch').classList.toggle('nobatt',S.batt==null&&S.soc==null);
+  if(S.pvj!=null&&S.mj!=null){
+    const vj=Math.max(0,S.vej||0),hj=Math.max(0,S.mj-vj),cov=S.mj>0.05?Math.min(999,S.pvj/S.mj*100):0;
+    $('jour').hidden=false;
+    $('j-pv').textContent=nf(S.pvj,1)+' kWh';$('j-m').textContent=nf(hj,1)+' kWh';$('j-v').textContent=nf(vj,1)+' kWh';
+    $('j-cov').textContent=nf(cov)+' %';
+  }
   if(S.batt!=null)o.batterie=S.batt/1000;
   if(S.soc!=null)o.soc=S.soc>1.5?S.soc/100:S.soc;
   afficher(o);
@@ -280,7 +300,7 @@ function connect(){
   client.on('message',(topic,msg)=>{
     const k=topic.split('/').pop();
     if(k==='etat'){const kv={};msg.toString().split(/[;&]/).forEach(p=>{const i=p.indexOf('=');if(i>0)kv[p.slice(0,i).trim()]=parseFloat(p.slice(i+1).replace(/\s/g,'').replace(',','.'));});
-      if(isFinite(kv.pv))S.pv=kv.pv;if(isFinite(kv.maison))S.house=kv.maison;if(isFinite(kv.ve))S.ve=kv.ve;if(isFinite(kv.batterie))S.batt=kv.batterie;if(isFinite(kv.soc))S.soc=kv.soc;
+      if(isFinite(kv.pv))S.pv=kv.pv;if(isFinite(kv.maison))S.house=kv.maison;if(isFinite(kv.ve))S.ve=kv.ve;if(isFinite(kv.batterie))S.batt=kv.batterie;if(isFinite(kv.soc))S.soc=kv.soc;if(isFinite(kv.pvj))S.pvj=kv.pvj;if(isFinite(kv.maisonj))S.mj=kv.maisonj;if(isFinite(kv.vej))S.vej=kv.vej;
       S.t=Date.now();schedule();return;}
     const v=num(msg);if(!isFinite(v))return;
     if(k==='pv_w')S.pv=v;else if(k==='maison_w')S.house=v;else if(k==='ve_w')S.ve=v;else if(k==='batterie_w')S.batt=v;else if(k==='soc_pct')S.soc=v;else return;
