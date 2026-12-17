@@ -418,9 +418,31 @@ $('cfg').addEventListener('click',openCfg);$('cfgT').addEventListener('click',op
 $('dlg').addEventListener('close',()=>{if($('dlg').returnValue!=='ok')return;
   cfg={host:$('c-host').value.trim(),user:$('c-user').value.trim(),pass:$('c-pass').value,pre:$('c-pre').value.trim()||'maison/energie'};
   try{localStorage.setItem(KEY,JSON.stringify(cfg));}catch(e){}connect();});
-$('theme').addEventListener('click',()=>{const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.dataset.theme=dark?'light':'dark';try{localStorage.setItem('energie-theme',r.dataset.theme);}catch(e){}render();});
-try{const th=localStorage.getItem('energie-theme');if(th)document.documentElement.dataset.theme=th;}catch(e){}
-{const q=new URLSearchParams(location.hash.slice(1));const th=q.get('theme');if(th==='dark'||th==='light')document.documentElement.dataset.theme=th;else if(q.get('v')==='tuile')document.documentElement.dataset.theme='light';}
+/* thème : sombre du coucher au lever du soleil (Waremme), calculé ici sans aucune donnée extérieure.
+   Le bouton « Thème » force l'autre thème jusqu'au prochain lever ou coucher ; #theme=dark|light dans l'adresse le fixe pour de bon. */
+const LAT=50.697,LON=5.255;
+function soleil(date){const rad=Math.PI/180,J1970=2440588,J2000=2451545,e=rad*23.4397;
+  const d=date.valueOf()/864e5-0.5+J1970-J2000,lw=-LON*rad,phi=LAT*rad;
+  const n=Math.round(d-0.0009-lw/(2*Math.PI)),ds=0.0009+lw/(2*Math.PI)+n;
+  const M=rad*(357.5291+0.98560028*ds),C=rad*(1.9148*Math.sin(M)+0.02*Math.sin(2*M)+0.0003*Math.sin(3*M)),L=M+C+rad*102.9372+Math.PI;
+  const dec=Math.asin(Math.sin(e)*Math.sin(L)),Jnoon=J2000+ds+0.0053*Math.sin(M)-0.0069*Math.sin(2*L);
+  const w=Math.acos((Math.sin(-0.833*rad)-Math.sin(phi)*Math.sin(dec))/(Math.cos(phi)*Math.cos(dec)));
+  const Jset=J2000+0.0009+(w+lw)/(2*Math.PI)+n+0.0053*Math.sin(M)-0.0069*Math.sin(2*L),Jrise=Jnoon-(Jset-Jnoon);
+  const toD=j=>new Date((j+0.5-J1970)*864e5);return{lever:toD(Jrise),coucher:toD(Jset)};}
+function etatSoleil(now){const t=soleil(now);if(now<t.lever)return{nuit:true,fin:t.lever};if(now<t.coucher)return{nuit:false,fin:t.coucher};
+  return{nuit:true,fin:soleil(new Date(now.valueOf()+864e5)).lever};}
+const THK='energie-theme-force',qTh=new URLSearchParams(location.hash.slice(1)).get('theme');
+function theme(){
+  const r=document.documentElement,avant=r.dataset.theme;let th;
+  if(qTh==='dark'||qTh==='light')th=qTh;
+  else{const now=new Date(),es=etatSoleil(now);th=es.nuit?'dark':'light';
+    try{const f=JSON.parse(localStorage.getItem(THK)||'null');if(f&&Date.now()<f.jusqua)th=f.th;else if(f)localStorage.removeItem(THK);}catch(e){}}
+  r.dataset.theme=th;if(avant&&avant!==th)render();
+}
+$('theme').addEventListener('click',()=>{const th=document.documentElement.dataset.theme==='dark'?'light':'dark';
+  try{localStorage.removeItem('energie-theme');localStorage.setItem(THK,JSON.stringify({th,jusqua:etatSoleil(new Date()).fin.valueOf()}));}catch(e){}theme();render();});
+try{localStorage.removeItem('energie-theme');}catch(e){}
+theme();setInterval(theme,60000);
 
 let last=performance.now();
 function frame(now){
