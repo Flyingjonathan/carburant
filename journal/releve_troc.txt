@@ -1,0 +1,36 @@
+essai 1/5 : <HTTPError 403: 'Forbidden'>
+essai 2/5 : <HTTPError 403: 'Forbidden'>
+essai 3/5 : <HTTPError 403: 'Forbidden'>
+essai 4/5 : <HTTPError 403: 'Forbidden'>
+essai 5/5 : <HTTPError 403: 'Forbidden'>
+abandon : <HTTPError 403: 'Forbidden'>
+lecture : 0 prix (0 par attributs, 0 liens station)
+essai 1/5 : <HTTPError 403: 'Forbidden'>
+essai 2/5 : <HTTPError 403: 'Forbidden'>
+essai 3/5 : <HTTPError 403: 'Forbidden'>
+essai 4/5 : <HTTPError 403: 'Forbidden'>
+essai 5/5 : <HTTPError 403: 'Forbidden'>
+abandon : <HTTPError 403: 'Forbidden'>
+lecture : 0 prix (0 par attributs, 0 liens station)
+essai 1/5 : <HTTPError 403: 'Forbidden'>
+essai 2/5 : <HTTPError 403: 'Forbidden'>
+essai 3/5 : <HTTPError 403: 'Forbidden'>
+essai 4/5 : <HTTPError 403: 'Forbidden'>
+essai 5/5 : <HTTPError 403: 'Forbidden'>
+abandon : <HTTPError 403: 'Forbidden'>
+lecture : 0 prix (0 par attributs, 0 liens station)
+essai 1/5 : <HTTPError 403: 'Forbidden'>
+essai 2/5 : <HTTPError 403: 'Forbidden'>
+essai 3/5 : <HTTPError 403: 'Forbidden'>
+essai 4/5 : <HTTPError 403: 'Forbidden'>
+essai 5/5 : <HTTPError 403: 'Forbidden'>
+abandon : <HTTPError 403: 'Forbidden'>
+lecture : 0 prix (0 par attributs, 0 liens station)
+essai 1/5 : <HTTPError 403: 'Forbidden'>
+essai 2/5 : <HTTPError 403: 'Forbidden'>
+essai 3/5 : <HTTPError 403: 'Forbidden'>
+essai 4/5 : <HTTPError 403: 'Forbidden'>
+essai 5/5 : <HTTPError 403: 'Forbidden'>
+abandon : <HTTPError 403: 'Forbidden'>
+lecture : 0 prix (0 par attributs, 0 liens station)
+Trop peu de prix lus (0) : fichiers inchanges.
