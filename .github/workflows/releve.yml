@@ -5,6 +5,8 @@ on:
     # 05:50 heure belge : 04:50 UTC en hiver, 03:50 UTC en été (les deux tournent, le second ne fait que rafraîchir)
     - cron: "50 3 * * *"
     - cron: "50 4 * * *"
+    # rattrapages si carbu.com a refusé le relevé du matin (le script réécrit le relevé du jour)
+    - cron: "50 8,12,16 * * *"
   workflow_dispatch:
   push:
     paths:

@@ -5,6 +5,8 @@ on:
     # 06:00 heure belge (après les relevés Super 95 et Diesel) : 05:00 UTC en hiver, 04:00 UTC en été
     - cron: "0 4 * * *"
     - cron: "0 5 * * *"
+    # rattrapages si carbu.com a refusé le relevé du matin (le script réécrit le relevé du jour)
+    - cron: "0 8,12,16 * * *"
   workflow_dispatch:
   push:
     paths:

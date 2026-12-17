@@ -76,6 +76,26 @@ def adresse_courte(adresse):
 TAG = re.compile(r'data-id="(\d+)"[^>]*?data-fuelname="([^"]*)"[^>]*?data-price="([0-9.]+)"', re.S)
 
 
+
+def telecharger(req, essais=5):
+    """carbu.com refuse parfois les serveurs GitHub (erreur ou page vide) : on réessaie avec une pause croissante."""
+    import time
+    derniere = None
+    for n in range(essais):
+        try:
+            with urllib.request.urlopen(req, timeout=60) as rep:
+                html = rep.read().decode("utf-8", "replace")
+            if "data-price" in html:
+                return html
+            derniere = "page sans prix (%d octets)" % len(html)
+        except Exception as e:  # HTTP 403/429/5xx, délai dépassé…
+            derniere = repr(e)
+        print("essai %d/%d : %s" % (n + 1, essais, derniere), file=sys.stderr)
+        time.sleep(30 * (n + 1))
+    print("abandon : " + str(derniere), file=sys.stderr)
+    return ""
+
+
 def lire_prix():
     """Renvoie {id: prix} pour toutes les pompes trouvees sur les pages de liste."""
     prix = {}
@@ -84,8 +104,7 @@ def lire_prix():
             "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36",
             "Accept-Language": "fr-BE,fr;q=0.9",
         })
-        with urllib.request.urlopen(req, timeout=60) as rep:
-            html = rep.read().decode("utf-8", "replace")
+        html = telecharger(req)
         for ident, carburant, valeur in TAG.findall(html):
             if carburant.strip() == CARBURANT and ident not in prix:
                 prix[ident] = float(valeur)
