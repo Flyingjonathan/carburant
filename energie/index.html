@@ -73,6 +73,8 @@ body.tuile #fverdict{font-size:15px;min-height:0;margin:6px 0 0}
 body.tuile .card{border:0;background:transparent}
 body.tuile #sch{max-height:calc(100vh - 44px)}
 body.tuile .wrap{padding:0 6px}
+#cfgT{display:none;position:fixed;top:6px;right:6px;opacity:.35;border:1px solid var(--hair);background:var(--surf);border-radius:8px;padding:3px 8px;font-size:12px;cursor:pointer}
+body.tuile #cfgT{display:block}
 </style>
 </head>
 <body>
@@ -86,6 +88,7 @@ body.tuile .wrap{padding:0 6px}
     </div>
   </div>
 </header>
+<button id="cfgT" aria-label="Réglages de connexion">⚙</button>
 <section id="v-flux" class="wrap">
   <p id="fverdict" aria-live="polite"></p>
   <div class="fgrid" style="margin-top:8px">
@@ -257,6 +260,7 @@ let rT=0;const schedule=()=>{clearTimeout(rT);rT=setTimeout(render,150);};
 function connect(){
   if(client){try{client.end(true);}catch(e){}client=null;}
   if(!cfg||!cfg.host){status('err','Pas encore réglé');$('sideNote').textContent='Clique sur « Réglages » pour entrer l\'adresse du serveur et l\'identifiant en lecture seule.';return;}
+  if(!cfg.pass){status('err','Mot de passe manquant');$('fverdict').textContent='Il manque le mot de passe de page-lecture : ajoute-le à la fin de l\'adresse (…&p=), ou passe par « Réglages ».';return;}
   status('','Connexion…');
   let url;
   if(/^wss?:\/\/.+:\d+/.test(cfg.host))url=cfg.host;
@@ -283,7 +287,8 @@ setInterval(()=>{
   if(a<90)status('ok',a<5?'En direct':`En direct · il y a ${a} s`);
   else status('old',`Pas de nouvelle mesure depuis ${a<3600?Math.round(a/60)+' min':Math.round(a/3600)+' h'}`);
 },1000);
-$('cfg').addEventListener('click',()=>{const c=cfg||{};$('c-host').value=c.host||'';$('c-user').value=c.user||'';$('c-pass').value=c.pass||'';$('c-pre').value=c.pre||'maison/energie';$('dlg').showModal();});
+const openCfg=()=>{const c=cfg||{};$('c-host').value=c.host||'';$('c-user').value=c.user||'';$('c-pass').value=c.pass||'';$('c-pre').value=c.pre||'maison/energie';$('dlg').showModal();};
+$('cfg').addEventListener('click',openCfg);$('cfgT').addEventListener('click',openCfg);
 $('dlg').addEventListener('close',()=>{if($('dlg').returnValue!=='ok')return;
   cfg={host:$('c-host').value.trim(),user:$('c-user').value.trim(),pass:$('c-pass').value,pre:$('c-pre').value.trim()||'maison/energie'};
   try{localStorage.setItem(KEY,JSON.stringify(cfg));}catch(e){}connect();});
