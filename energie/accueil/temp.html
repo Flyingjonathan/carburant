@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Températures</title>
+<style>
+:root{color-scheme:dark;--u:min(1vw,1vh);--ink:#fff;--ink2:rgba(255,255,255,.66);--card:rgba(255,255,255,.055);--line:rgba(255,255,255,.1)}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:radial-gradient(120% 90% at 50% 0%,#1b2b4a 0%,#0f1a30 55%,#0b1426 100%);color:var(--ink);
+ font:calc(var(--u)*3.6)/1.25 Inter,"Segoe UI",Roboto,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none}
+.w{position:fixed;inset:0;padding:calc(var(--u)*2.6);display:grid;grid-template-rows:auto 1fr auto;gap:calc(var(--u)*2.2)}
+.chips{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--u)*2)}
+.c{background:var(--card);border:1px solid var(--line);border-radius:calc(var(--u)*4);padding:calc(var(--u)*2.2) calc(var(--u)*2.8);opacity:0;transform:translateY(6px);animation:in .55s cubic-bezier(.2,.8,.2,1) forwards}
+.c:nth-child(2){animation-delay:.07s}.c:nth-child(3){animation-delay:.14s}
+@keyframes in{to{opacity:1;transform:none}}
+.t{font-size:calc(var(--u)*2.9);color:var(--ink2);letter-spacing:.03em;text-transform:uppercase;font-weight:600;display:flex;align-items:center;gap:.4em}
+.t i{width:calc(var(--u)*1.8);height:calc(var(--u)*1.8);border-radius:50%;display:inline-block}
+.v{font-size:calc(var(--u)*7.4);font-weight:650;line-height:1.05;margin-top:calc(var(--u)*.8);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.v small{font-size:.5em;color:var(--ink2);font-weight:500}
+.ch{position:relative;background:var(--card);border:1px solid var(--line);border-radius:calc(var(--u)*4);padding:calc(var(--u)*2.2) calc(var(--u)*2.4) calc(var(--u)*1.4);display:flex;flex-direction:column;min-height:0}
+.ch .h{display:flex;justify-content:space-between;font-size:calc(var(--u)*3);color:var(--ink2)}.ch .h b{color:#fff}
+#chart{flex:1;min-height:0;width:100%}
+.foot{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*2)}
+.foot .c{display:flex;justify-content:space-between;align-items:center;padding:calc(var(--u)*1.8) calc(var(--u)*2.8)}
+.foot .n{font-size:calc(var(--u)*3);color:var(--ink2);font-weight:600;text-transform:uppercase;letter-spacing:.03em}
+.foot .mm{font-size:calc(var(--u)*4.2);font-weight:650;font-variant-numeric:tabular-nums}.foot .mm span{color:#7cc4ff}.foot .mm em{font-style:normal;color:#ffb347}
+.draw{stroke-dasharray:var(--L);stroke-dashoffset:var(--L);animation:draw 1.6s cubic-bezier(.3,.7,.3,1) forwards .15s}@keyframes draw{to{stroke-dashoffset:0}}
+.fade{opacity:0;animation:fd 1s ease forwards .6s}@keyframes fd{to{opacity:1}}
+.pulse{animation:pu 1.8s ease-in-out infinite}@keyframes pu{50%{r:6;opacity:.45}}
+</style>
+</head>
+<body>
+<div class="w">
+  <div class="chips">
+    <div class="c"><div class="t"><i style="background:#7cc4ff"></i>Dehors</div><div class="v" id="vd">–</div></div>
+    <div class="c"><div class="t"><i style="background:#ffb347"></i>Salon</div><div class="v" id="vs">–</div></div>
+    <div class="c"><div class="t"><i style="background:#ff8a65"></i>Étage</div><div class="v" id="ve">–</div></div>
+  </div>
+  <div class="ch"><div class="h"><span><b>Dehors</b> · 24 h passées et 24 h à venir</span><span id="ec"></span></div><svg id="chart" preserveAspectRatio="none"></svg></div>
+  <div class="foot">
+    <div class="c"><div class="n">Aujourd'hui</div><div class="mm" id="mj">–</div></div>
+    <div class="c"><div class="n">Demain</div><div class="mm" id="md">–</div></div>
+  </div>
+</div>
+<script src="../mqtt.min.js"></script>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg',Q=new URLSearchParams(location.hash.slice(1)),DEMO=Q.has('demo');
+const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;};
+const nf=(x,d=1)=>new Intl.NumberFormat('fr-BE',{maximumFractionDigits:d,minimumFractionDigits:d}).format(x);
+const num=v=>{if(v==null)return null;const x=parseFloat(String(v).replace(/\s/g,'').replace(',','.'));return isFinite(x)?x:null;};
+const V={};let OM=null;
+/* couleur d'une température : bleu (gel) → cyan → vert → orange → rouge */
+function coul(t){const P=[[-8,[90,140,255]],[0,[90,180,255]],[8,[60,210,200]],[15,[61,220,132]],[22,[255,179,71]],[30,[255,90,31]]];
+  if(t<=P[0][0])return`rgb(${P[0][1]})`;for(let i=1;i<P.length;i++)if(t<=P[i][0]){const [a,ca]=P[i-1],[b,cb]=P[i],k=(t-a)/(b-a);return`rgb(${ca.map((v,j)=>Math.round(v+(cb[j]-v)*k))})`;}return`rgb(${P[P.length-1][1]})`;}
+function graphique(){
+  if(!OM)return;const S=$('chart');S.innerHTML='';const W=S.clientWidth||300,H=S.clientHeight||120;S.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const now=Date.now(),t0=now-24*36e5,t1=now+24*36e5;
+  const pts=OM.hourly.time.map((t,i)=>({x:new Date(t).getTime(),t:OM.hourly.temperature_2m[i]})).filter(p=>p.x>=t0-36e5&&p.x<=t1+36e5&&p.t!=null);
+  if(pts.length<3)return;
+  let mn=Math.min(...pts.map(p=>p.t)),mx=Math.max(...pts.map(p=>p.t));mn=Math.floor(mn-1.5);mx=Math.ceil(mx+1.5);
+  const top=14,bot=H-16,X=x=>(x-t0)/(t1-t0)*W,Y=t=>bot-(t-mn)/(mx-mn)*(bot-top);
+  /* nuits */
+  const d=OM.daily;d.sunrise.forEach((sr,i)=>{const ss=d.sunset[i-1];const a=ss?new Date(ss).getTime():t0-36e5,b=new Date(sr).getTime();
+    if(b>t0&&a<t1)el('rect',{x:Math.max(0,X(a)),y:top-10,width:Math.min(W,X(b))-Math.max(0,X(a)),height:bot-top+10,fill:'rgba(0,0,0,.18)'},S);});
+  {const ss=new Date(d.sunset[d.sunset.length-1]).getTime();if(ss<t1)el('rect',{x:X(ss),y:top-10,width:W-X(ss),height:bot-top+10,fill:'rgba(0,0,0,.18)'},S);}
+  /* gel */
+  if(mn<0){el('rect',{x:0,y:Y(0),width:W,height:bot-Y(0),fill:'rgba(90,160,255,.12)'},S);el('line',{x1:0,x2:W,y1:Y(0),y2:Y(0),stroke:'rgba(124,196,255,.6)','stroke-dasharray':'3 3'},S);
+    const g=el('text',{x:4,y:Y(0)-3,'font-size':9.5,fill:'rgba(124,196,255,.9)'},S);g.textContent='gel';}
+  /* graduations */
+  const pas=(mx-mn)>14?5:2;for(let v=Math.ceil(mn/pas)*pas;v<=mx;v+=pas){el('line',{x1:0,x2:W,y1:Y(v),y2:Y(v),stroke:'rgba(255,255,255,.06)'},S);
+    const tx=el('text',{x:W-2,y:Y(v)-2,'text-anchor':'end','font-size':9,fill:'rgba(255,255,255,.45)'},S);tx.textContent=v+'°';}
+  /* dégradé vertical selon la température */
+  const df=el('defs',{},S),lg=el('linearGradient',{id:'tg',x1:0,y1:Y(mx),x2:0,y2:Y(mn),gradientUnits:'userSpaceOnUse'},df);
+  for(let k=0;k<=6;k++){const t=mx-(mx-mn)*k/6;el('stop',{offset:k/6,'stop-color':coul(t)},lg);}
+  const la=el('linearGradient',{id:'ta',x1:0,y1:0,x2:0,y2:1},df);el('stop',{offset:0,'stop-color':'#fff','stop-opacity':.16},la);el('stop',{offset:1,'stop-color':'#fff','stop-opacity':0},la);
+  const P=pts.map(p=>[X(p.x),Y(p.t)]);
+  const lisse=a=>{let s=`M${a[0][0].toFixed(1)},${a[0][1].toFixed(1)}`;for(let i=1;i<a.length;i++){const [x0,y0]=a[i-1],[x1,y1]=a[i],cx=(x0+x1)/2;s+=` C${cx.toFixed(1)},${y0.toFixed(1)} ${cx.toFixed(1)},${y1.toFixed(1)} ${x1.toFixed(1)},${y1.toFixed(1)}`;}return s;};
+  el('path',{d:lisse(P)+` L${P[P.length-1][0].toFixed(1)},${bot} L${P[0][0].toFixed(1)},${bot} Z`,fill:'url(#ta)',class:'fade'},S);
+  const cl=el('clipPath',{id:'pass'},df);el('rect',{x:0,y:0,width:X(now),height:H},cl);const cf=el('clipPath',{id:'fut'},df);el('rect',{x:X(now),y:0,width:W,height:H},cf);
+  const l1=el('path',{d:lisse(P),fill:'none',stroke:'url(#tg)','stroke-width':3,'stroke-linecap':'round','clip-path':'url(#pass)',class:'draw'},S);l1.style.setProperty('--L',l1.getTotalLength());
+  el('path',{d:lisse(P),fill:'none',stroke:'url(#tg)','stroke-width':2.4,'stroke-dasharray':'5 4',opacity:.85,'clip-path':'url(#fut)',class:'fade'},S);
+  /* min et max sur 48 h */
+  const lo=pts.filter(p=>p.x>=t0&&p.x<=t1).reduce((a,b)=>b.t<a.t?b:a),hi=pts.filter(p=>p.x>=t0&&p.x<=t1).reduce((a,b)=>b.t>a.t?b:a);
+  [[lo,'#7cc4ff',12],[hi,'#ffb347',-6]].forEach(([p,c,dy])=>{el('circle',{cx:X(p.x),cy:Y(p.t),r:3,fill:c,class:'fade'},S);
+    const pres=Math.abs(X(p.x)-X(now))<26,side=X(p.x)<X(now)?'end':'start';
+    const tx=el('text',{x:pres?X(p.x)+(side==='end'?-6:6):Math.min(W-14,Math.max(14,X(p.x))),y:Y(p.t)+(pres?4:dy),'text-anchor':pres?side:'middle','font-size':10.5,'font-weight':700,fill:c,class:'fade'},S);
+    tx.textContent=`${nf(p.t,0)}° ${new Date(p.x).getHours()}h`;});
+  /* maintenant */
+  const tn=num(V.d)??OM.current.temperature_2m;el('line',{x1:X(now),x2:X(now),y1:top-8,y2:bot,stroke:'#fff','stroke-width':1.2,opacity:.7},S);
+  el('circle',{cx:X(now),cy:Y(Math.max(mn,Math.min(mx,tn))),r:4,fill:'#fff',class:'pulse'},S);
+  /* repères horaires */
+  [[-24,'hier','start'],[-12,'−12 h','middle'],[0,'maintenant','middle'],[12,'+12 h','middle'],[24,'demain','end']].forEach(([h,l,an])=>{const x=X(now+h*36e5),
+    tx=el('text',{x:an==='start'?2:an==='end'?W-2:x,y:H-3,'text-anchor':an,'font-size':9.5,fill:'rgba(255,255,255,.55)'},S);tx.textContent=l;});
+  const ec=(num(V.a)!=null&&tn!=null)?`écart dedans / dehors <b>${nf(num(V.a)-tn,0)}°</b>`:'';$('ec').innerHTML=ec;
+}
+function rendre(){
+  const a=num(V.a),b=num(V.b),dd=num(V.d)??(OM?OM.current.temperature_2m:null);
+  $('vd').innerHTML=dd!=null?nf(dd,1)+'<small>°</small>':'–';$('vs').innerHTML=a!=null?nf(a,1)+'<small>°</small>':'–';$('ve').innerHTML=b!=null?nf(b,1)+'<small>°</small>':'–';
+  if(OM){const d=OM.daily,i0=d.time.indexOf(new Date().toISOString().slice(0,10));const i=i0>=0?i0:1;
+    $('mj').innerHTML=`<span>${nf(d.temperature_2m_min[i],0)}°</span> / <em>${nf(d.temperature_2m_max[i],0)}°</em>`;
+    if(d.time[i+1])$('md').innerHTML=`<span>${nf(d.temperature_2m_min[i+1],0)}°</span> / <em>${nf(d.temperature_2m_max[i+1],0)}°</em>`;}
+  graphique();
+}
+async function meteo(){
+  try{const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=50.69&longitude=5.25&current=temperature_2m&hourly=temperature_2m&daily=temperature_2m_min,temperature_2m_max,sunrise,sunset&past_days=1&forecast_days=3&timezone=Europe%2FBrussels');
+    if(r.ok)OM=await r.json();}catch(e){}rendre();}
+/* MQTT : températures dedans (messages bOS « Confort maison ») */
+const KEY='energie-mqtt';
+function cfgLoad(){let st=null;try{st=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){}const c=Object.assign({host:'',user:'',pass:'',pre:'maison/energie'},st||{});
+  for(const [k,f] of [['h','host'],['u','user'],['p','pass']]){const v=Q.get(k);if(v)c[f]=v;}return c;}
+function connecter(){const cfg=cfgLoad();if(DEMO||!cfg.host||!cfg.pass||!window.mqtt)return;
+  const h=cfg.host.replace(/^wss?:\/\//,'').replace(/\/.*$/,''),m=h.match(/^(.*?)(?::(\d+))?$/),url=/^wss?:\/\/.+:\d+/.test(cfg.host)?cfg.host:`wss://${m[1]}:${m[2]||'8084'}/mqtt`;
+  const c=mqtt.connect(url,{username:cfg.user,password:cfg.pass,clientId:'temp-'+Math.random().toString(16).slice(2,10),reconnectPeriod:5000,connectTimeout:12000,clean:true,protocolVersion:4});
+  c.on('connect',()=>c.subscribe((cfg.pre||'maison/energie').replace(/\/$/,'')+'/confort',{qos:0}));
+  let last=0;c.on('message',(tp,msg)=>{msg.toString().split(';').forEach(p=>{const i=p.indexOf('=');if(i>0)V[p.slice(0,i).trim()]=p.slice(i+1).trim();});
+    if(Date.now()-last>60000){last=Date.now();rendre();}else{const a=num(V.a),b=num(V.b),dd=num(V.d);if(a!=null)$('vs').innerHTML=nf(a,1)+'<small>°</small>';if(b!=null)$('ve').innerHTML=nf(b,1)+'<small>°</small>';if(dd!=null)$('vd').innerHTML=nf(dd,1)+'<small>°</small>';}});}
+if(DEMO)Object.assign(V,{a:'21.7',b:'20.8',d:'9.8'});
+addEventListener('resize',()=>graphique());
+meteo();setInterval(meteo,30*60000);connecter();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)graphique();});
+})();
+</script>
+</body>
+</html>
