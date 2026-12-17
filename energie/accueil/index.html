@@ -14,27 +14,25 @@ html,body{height:100%;background:#0d1626;color:var(--ink);font:15px/1.35 Inter,"
 #scene{position:fixed;left:0;right:0;width:100%;overflow:visible}
 .ov{position:fixed;left:0;right:0;pointer-events:none;padding:12px 14px}
 #top{top:0;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
-.clock{text-shadow:0 1px 6px rgba(0,0,0,.45)}.clock b{display:block;font-size:44px;font-weight:300;letter-spacing:-1px;line-height:1;font-variant-numeric:tabular-nums;text-shadow:0 2px 12px rgba(0,0,0,.3)}
-.clock span{display:block;margin-top:3px;font-size:13.5px;color:var(--ink2)}
+.clock{text-shadow:0 1px 6px rgba(0,0,0,.45)}.clock b{display:block;font-size:36px;font-weight:300;letter-spacing:-1px;line-height:1;font-variant-numeric:tabular-nums;text-shadow:0 2px 12px rgba(0,0,0,.3)}
+.clock span{display:block;margin-top:2px;font-size:12.5px;color:var(--ink2)}
 .clock em{font-style:normal;white-space:nowrap}
 .clock em i{display:inline-block;width:7px;height:7px;border-radius:50%;margin:0 4px 1px 2px;background:#8a94a6;vertical-align:middle}
 .clock em.ok i{background:#3ddc84;box-shadow:0 0 6px #3ddc84}.clock em.old i{background:#ffb347}
 .glass{background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line)}
-.wx{text-align:right;border-radius:16px;padding:7px 11px;min-width:112px}
-.wx b{font-size:25px;font-weight:600;font-variant-numeric:tabular-nums}
-.wx span{display:block;font-size:12.5px;color:var(--ink2);white-space:nowrap}
-.wx .ic{width:26px;height:26px;vertical-align:-5px;margin-right:4px}
+.wx{text-align:right;border-radius:14px;padding:5px 10px;min-width:96px}
+.wx b{font-size:21px;font-weight:600;font-variant-numeric:tabular-nums}
+.wx span{display:block;font-size:11.5px;color:var(--ink2);white-space:nowrap}
+.wx .ic{width:22px;height:22px;vertical-align:-4px;margin-right:4px}
 #bot{bottom:0;display:flex;flex-direction:column;gap:7px}
-.verdict{border-radius:16px;padding:8px 12px;font-size:14px;line-height:1.4}
-.verdict b{font-weight:650}.verdict small{display:block;font-size:12.5px;color:var(--ink2);margin-top:1px}
-.verdict.act{pointer-events:auto;cursor:pointer;border-color:rgba(255,211,107,.7)}
-.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-.chip{border-radius:14px;padding:6px 8px;transition:opacity .4s}
-.chip span{display:block;font-size:11px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.chip b{font-size:16px;font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}
-.chip i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:1px}
-.stale .chip{opacity:.55}
-@media (max-height:520px){.clock b{font-size:34px}.wx b{font-size:21px}.wx span{font-size:11.5px}.verdict{font-size:13px;padding:6px 10px}.verdict small{font-size:11.5px}.chip b{font-size:14.5px}.ov{padding:9px 11px}#bot{gap:5px}}
+.verdict{border-radius:14px;padding:6px 11px;font-size:12.5px;line-height:1.35;color:var(--ink2)}
+.verdict b{font-weight:650;color:var(--ink)}
+.verdict.act{pointer-events:auto;cursor:pointer;border-color:rgba(255,211,107,.7);color:var(--ink)}
+.bdg text{font-family:Inter,"Segoe UI",Roboto,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.bdg .l{font-size:7.4px;fill:rgba(255,255,255,.75)}.bdg .v{font-size:9.6px;font-weight:700;fill:#fff}
+.stale .bdg{opacity:.5}
+@media (max-height:300px){.clock b{font-size:28px}.clock span{font-size:11px}.wx span:last-child{display:none}.ov{padding:8px 10px}}
+@media (min-height:560px){.clock b{font-size:44px}.wx b{font-size:25px}.verdict{font-size:14px;padding:8px 12px}}
 dialog{border:0;border-radius:18px;padding:18px;width:min(92vw,360px);background:#16223a;color:#fff;font:inherit}
 dialog::backdrop{background:rgba(0,0,0,.55)}
 dialog h2{font-size:17px;margin-bottom:6px}dialog p{font-size:13px;color:var(--ink2);margin-bottom:12px}
@@ -54,12 +52,6 @@ dialog button[value=ok]{background:#257de0}
 </div>
 <div class="ov" id="bot">
   <div class="verdict glass" id="verdict">…</div>
-  <div class="chips" id="chips">
-    <div class="chip glass"><span><i style="background:var(--sun)"></i>Soleil</span><b id="c-pv">–</b></div>
-    <div class="chip glass"><span><i style="background:#cfd6e0"></i>Maison</span><b id="c-mai">–</b></div>
-    <div class="chip glass"><span><i style="background:var(--grid)"></i>Réseau</span><b id="c-grid">–</b></div>
-    <div class="chip glass"><span><i style="background:var(--car)"></i>Voiture</span><b id="c-car">–</b></div>
-  </div>
 </div>
 <dialog id="dlg"><form method="dialog">
   <h2>Valeurs en direct</h2>
@@ -158,13 +150,27 @@ flow('reseau',`M${WA} ${WQ} ${WB}`,'#257de0');
 flow('envoi',`M${WB} ${WQ} ${WA}`,'#9b87f5');
 flow('voiture',pp([12.41,6.9,1.6],[12.41,7.6,1.1],[11.4,8.6,0.9]),'#ee7fac');
 
-/* cadrage : la scène prend toute la place entre l'heure et les chiffres */
+/* pastilles de valeurs posées dans la scène (soleil sur le toit, réseau au pylône, maison devant la façade, Tesla à la borne) */
+const BD={};const BG=el('g',{class:'bdg'},svg);
+let BS=1;function badge(k,pt,col){const [x,y]=P(...pt);const g=el('g',{transform:`translate(${x.toFixed(1)},${y.toFixed(1)})`,'data-x':x,'data-y':y},BG);
+  const r=el('rect',{x:-20,y:-8.5,width:40,height:15,rx:7.5,fill:'rgba(12,22,42,.78)',stroke:col,'stroke-width':.9},g);
+  el('circle',{cx:0,cy:-1,r:2.4,fill:col},g);const t=el('text',{y:2.4,'text-anchor':'start'},g);
+  const l=el('tspan',{class:'l'},t),v=el('tspan',{class:'v',dx:2.5},t);BD[k]={g,r,t,l,v,col,dot:g.querySelector('circle')};}
+badge('sun',[4,3,10.2],'#f47230');badge('grid',[-10,12,11],'#257de0');badge('house',[-1.2,10.2,0.3],'#cfd6e0');badge('car',[12.2,13.4,0.3],'#ee7fac');
+function setBadge(k,lab,val,col){const b=BD[k];if(val==null){b.g.setAttribute('display','none');return;}b.g.removeAttribute('display');
+  b.l.textContent=lab;b.v.textContent=val;if(col){b.r.setAttribute('stroke',col);b.dot.setAttribute('fill',col);}
+  let w=0;try{w=b.t.getComputedTextLength();}catch(e){}if(!w)w=(lab.length*4+val.length*5.6);
+  const W=w+17;b.r.setAttribute('x',(-W/2).toFixed(1));b.r.setAttribute('width',W.toFixed(1));
+  b.dot.setAttribute('cx',(-W/2+6).toFixed(1));b.t.setAttribute('x',(-W/2+10.5).toFixed(1));}
+/* cadrage : la scène prend toute la place entre l'heure et le bandeau du bas */
 let VB0=null;
 function cadrer(){
   if(!VB0){const b=[...svg.querySelectorAll('polygon,line,ellipse')].reduce((a,e)=>{const r=e.getBBox();if(!r.width&&!r.height)return a;a[0]=Math.min(a[0],r.x);a[1]=Math.min(a[1],r.y);a[2]=Math.max(a[2],r.x+r.width);a[3]=Math.max(a[3],r.y+r.height);return a;},[1e9,1e9,-1e9,-1e9]);
-    VB0=[b[0]-8,b[1]-50,b[2]-b[0]+16,b[3]-b[1]+58];svg.setAttribute('viewBox',VB0.map(v=>v.toFixed(0)).join(' '));}
+    VB0=[b[0]-6,b[1]-34,b[2]-b[0]+12,b[3]-b[1]+44];svg.setAttribute('viewBox',VB0.map(v=>v.toFixed(0)).join(' '));}
   const t=$('top').offsetHeight,bo=$('bot').offsetHeight,h=Math.max(80,innerHeight-t-bo);
   svg.style.top=(t-4)+'px';svg.style.height=(h+8)+'px';
+  {const k=Math.min(innerWidth/VB0[2],(h+8)/VB0[3]);BS=Math.max(.8,Math.min(2.2,12.5/(9.6*k)));
+   for(const b of Object.values(BD))b.g.setAttribute('transform',`translate(${(+b.g.dataset.x).toFixed(1)},${(+b.g.dataset.y).toFixed(1)}) scale(${BS.toFixed(2)})`);}
   SW=400;SH=Math.round(400*innerHeight/Math.max(1,innerWidth));SK.setAttribute('viewBox',`0 0 ${SW} ${SH}`);
   [skyR,fog,flash].forEach(r=>r.setAttribute('height',SH));
   /* l'horizon du ciel tombe derrière la pelouse */
@@ -245,25 +251,24 @@ function rendre(){
   const age=ST.t?(Date.now()-ST.t)/1000:Infinity,frais=age<180||DEMO;
   const lv=$('live');lv.className=ST.t&&frais?'ok':ST.t?'old':'';
   $('livet').textContent=ST.t&&frais?'en direct':ST.t?`il y a ${age<3600?Math.round(age/60)+' min':Math.round(age/3600)+' h'}`:conn||'connexion…';
-  $('chips').classList.toggle('stale',!!ST.t&&!frais);
+  BG.parentNode.classList.toggle('stale',!!ST.t&&!frais);
   const vd=$('verdict');vd.classList.remove('act');vd.onclick=null;
   if(ST.pv==null){
     if(conn==='mot de passe ?'){vd.classList.add('act');vd.innerHTML='<b>Touchez ici</b> pour activer les valeurs en direct.';vd.onclick=ouvrir;}
     else vd.innerHTML=CI.h>0?'Le soleil est levé, les valeurs arrivent…':'Nuit sur Bettincourt, les valeurs arrivent…';
-    ['c-pv','c-mai','c-grid','c-car'].forEach(i=>$(i).textContent='–');Object.values(FL).forEach(f=>f.pow=0);return;}
+    ['sun','grid','house','car'].forEach(k=>setBadge(k,'',null));Object.values(FL).forEach(f=>f.pow=0);return;}
   const pv=Math.max(0,ST.pv),house=Math.max(0,ST.house??0),ve=Math.max(0,ST.ve??0),mai=Math.max(0,house-ve),imp=Math.max(0,house-pv),exp=Math.max(0,pv-house);
-  $('c-pv').textContent=kw(pv);$('c-mai').textContent=kw(mai);$('c-grid').textContent=exp>imp+0.05?'→\u00a0'+kw(exp):'←\u00a0'+kw(imp);$('c-car').textContent=ve>0.05?kw(ve):'—';
+  setBadge('sun','Soleil',kw(pv));setBadge('house','Maison',kw(mai));
+  if(exp>imp+0.05)setBadge('grid','Envoi',kw(exp),'#9b87f5');else setBadge('grid','Achat',kw(imp),'#257de0');
+  setBadge('car','Tesla',ve>0.05?kw(ve):null);
   const vit=frais?1:0;
   FL.sun.pow=CI.h>0&&pv>0.03?pv*vit:0;FL.toit.pow=pv>0.03?Math.min(pv,house)*vit:0;FL.reseau.pow=imp*vit;FL.envoi.pow=exp*vit;FL.voiture.pow=ve*vit;
   borneLed.setAttribute('fill',ve>0.05?'#ee7fac':'#3a3f45');pvShine.setAttribute('opacity',CI.h>0?Math.min(.35,pv/6):0);
-  const v=[];
-  v.push(pv>0.05?`Le soleil donne <b>${kw(pv)}</b>`:CI.h>0?'Le ciel est trop couvert, les panneaux produisent très peu':'Les panneaux dorment');
-  if(exp>0.05)v.push(`<b>${kw(exp)}</b> partent sur le réseau`);else if(imp>0.05)v.push(`la maison prend <b>${kw(imp)}</b> au réseau`);
-  if(ve>0.05)v.push(`la Tesla charge à <b>${kw(ve)}</b>`);
   let sub='';
-  if(ST.pvj!=null){sub=`Aujourd'hui ${nf(ST.pvj,1)}\u00a0kWh produits`;if(ST.prevJ!=null&&(CI.h>-2||ST.pvj<ST.prevJ))sub+=` sur ≈\u00a0${nf(Math.max(ST.prevJ,ST.pvj),1)} prévus`;}
-  if(ST.prevD!=null&&(d.getHours()>=15||CI.h<0))sub+=(sub?' · ':'')+`demain ≈\u00a0${nf(ST.prevD,1)}\u00a0kWh`;
-  vd.innerHTML=v.join(', ').replace(/^./,c=>c.toUpperCase())+'.'+(sub?`<small>${sub}</small>`:'');
+  if(ST.pvj!=null){sub=`Aujourd'hui <b>${nf(ST.pvj,1)}\u00a0kWh</b> produits`;if(ST.prevJ!=null&&(CI.h>-2||ST.pvj<ST.prevJ))sub+=` sur ≈\u00a0${nf(Math.max(ST.prevJ,ST.pvj),1)} prévus`;}
+  if(ST.prevD!=null&&(d.getHours()>=15||CI.h<0))sub+=(sub?' · ':'')+`demain ≈\u00a0<b>${nf(ST.prevD,1)}\u00a0kWh</b>`;
+  if(!sub)sub=pv>0.05?`Le soleil donne <b>${kw(pv)}</b>`:'Les panneaux dorment';
+  vd.innerHTML=sub;
 }
 
 /* ================= animation : flux, nuages, pluie ou neige ================= */
@@ -322,6 +327,7 @@ async function meteo(){
 }
 addEventListener('resize',()=>{cadrer();rendre();});
 cadrer();rendre();requestAnimationFrame(frame);
+try{document.fonts&&document.fonts.ready.then(()=>rendre());}catch(e){}
 setInterval(rendre,15000);meteo();setInterval(meteo,15*60000);connecter();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){rendre();if(client&&!client.connected)try{client.reconnect();}catch(e){}}});
 })();
