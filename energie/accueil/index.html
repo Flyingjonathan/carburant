@@ -165,11 +165,15 @@ function setBadge(k,lab,val,col){const b=BD[k];if(val==null){b.g.setAttribute('d
 /* cadrage : la scène prend toute la place entre l'heure et le bandeau du bas */
 let VB0=null;
 function cadrer(){
-  if(!VB0){const b=[...svg.querySelectorAll('polygon,line,ellipse')].reduce((a,e)=>{const r=e.getBBox();if(!r.width&&!r.height)return a;a[0]=Math.min(a[0],r.x);a[1]=Math.min(a[1],r.y);a[2]=Math.max(a[2],r.x+r.width);a[3]=Math.max(a[3],r.y+r.height);return a;},[1e9,1e9,-1e9,-1e9]);
-    VB0=[b[0]-6,b[1]-34,b[2]-b[0]+12,b[3]-b[1]+44];svg.setAttribute('viewBox',VB0.map(v=>v.toFixed(0)).join(' '));}
+  if(!VB0){let b=[1e9,1e9,-1e9,-1e9];
+    for(const e of svg.querySelectorAll('polygon,line,ellipse')){let r;try{r=e.getBBox();}catch(x){continue;}if(!r||(!r.width&&!r.height))continue;b[0]=Math.min(b[0],r.x);b[1]=Math.min(b[1],r.y);b[2]=Math.max(b[2],r.x+r.width);b[3]=Math.max(b[3],r.y+r.height);}
+    /* une vue web encore cachée (taille 0) peut rendre des boîtes vides : on réessaie un peu plus tard au lieu de figer un mauvais cadrage */
+    if(!(b[2]>b[0]&&b[3]>b[1]&&b[2]-b[0]<5000)){setTimeout(()=>{cadrer();rendre();},400);b=[-130,-110,260,190];}
+    else VB0=[b[0]-6,b[1]-34,b[2]-b[0]+12,b[3]-b[1]+44];
+    svg.setAttribute('viewBox',(VB0||[b[0]-6,b[1]-34,b[2]-b[0]+12,b[3]-b[1]+44]).map(v=>v.toFixed(0)).join(' '));}
   const t=$('top').offsetHeight,bo=$('bot').offsetHeight,h=Math.max(80,innerHeight-t-bo);
   svg.style.top=(t-4)+'px';svg.style.height=(h+8)+'px';
-  {const k=Math.min(innerWidth/VB0[2],(h+8)/VB0[3]);BS=Math.max(.8,Math.min(2.2,12.5/(9.6*k)));
+  {const vb=VB0||[0,0,260,190],k=Math.min(Math.max(1,innerWidth)/vb[2],(h+8)/vb[3]);BS=Math.max(.8,Math.min(2.2,12.5/(9.6*k)));
    for(const b of Object.values(BD))b.g.setAttribute('transform',`translate(${(+b.g.dataset.x).toFixed(1)},${(+b.g.dataset.y).toFixed(1)}) scale(${BS.toFixed(2)})`);}
   SW=400;SH=Math.round(400*innerHeight/Math.max(1,innerWidth));SK.setAttribute('viewBox',`0 0 ${SW} ${SH}`);
   [skyR,fog,flash].forEach(r=>r.setAttribute('height',SH));
@@ -328,6 +332,7 @@ async function meteo(){
 addEventListener('resize',()=>{cadrer();rendre();});
 cadrer();rendre();requestAnimationFrame(frame);
 try{document.fonts&&document.fonts.ready.then(()=>rendre());}catch(e){}
+addEventListener('load',()=>{cadrer();rendre();});setTimeout(()=>{cadrer();rendre();},1500);
 setInterval(rendre,15000);meteo();setInterval(meteo,15*60000);connecter();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){rendre();if(client&&!client.connected)try{client.reconnect();}catch(e){}}});
 })();
