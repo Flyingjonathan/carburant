@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Éclairage · plan lumineux</title>
+<style>
+:root{color-scheme:dark;--u:min(1vw,1vh);--ink:#fff;--ink2:rgba(255,255,255,.66);--ok:#3ddc84;--warm:#ffb347}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:radial-gradient(120% 90% at 50% 0%,#1b2b4a 0%,#0f1a30 55%,#0b1426 100%);color:var(--ink);
+ font:calc(var(--u)*3.6)/1.25 Inter,"Segoe UI",Roboto,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none}
+#plan{position:fixed;inset:calc(var(--u)*2.4);width:calc(100% - var(--u)*4.8);height:calc(100% - var(--u)*4.8)}
+.room{transition:fill .7s ease,stroke .7s ease}
+.room.off{fill:rgba(255,255,255,.035);stroke:rgba(255,255,255,.14)}
+.room.on{fill:url(#glow);stroke:rgba(255,205,120,.9)}
+.halo{opacity:0;transition:opacity .7s ease}.on+.halo,.halo.on{opacity:1}
+.lbl{font-size:9.2px;font-weight:600;fill:rgba(255,255,255,.55);text-anchor:middle;transition:fill .7s}
+.lbl.on{fill:#fff}
+.fl{font-size:8px;font-weight:700;letter-spacing:.08em;fill:rgba(255,255,255,.35)}
+.strip{transition:opacity .7s}
+#live{position:fixed;right:calc(var(--u)*3.6);top:calc(var(--u)*3.2);width:calc(var(--u)*1.8);height:calc(var(--u)*1.8);border-radius:50%;background:#8a94a6}
+#live.ok{background:var(--ok);box-shadow:0 0 6px var(--ok)}#live.old{background:var(--warm)}
+#msg{position:fixed;left:0;right:0;bottom:0;padding:calc(var(--u)*3);text-align:center;font-size:calc(var(--u)*3.4);background:rgba(10,18,34,.9);display:none}
+#msg.on{display:block}
+dialog{border:0;border-radius:18px;padding:18px;width:min(92vw,360px);background:#16223a;color:#fff;font:15px/1.35 Inter,Roboto,sans-serif}
+dialog::backdrop{background:rgba(0,0,0,.55)}dialog p{font-size:13px;color:rgba(255,255,255,.75);margin:6px 0 10px}
+dialog label{display:block;font-size:12.5px;color:rgba(255,255,255,.75);margin:8px 0 3px}
+dialog input{width:100%;font:inherit;padding:9px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:#0d1626;color:#fff}
+dialog menu{display:flex;gap:10px;justify-content:flex-end;padding:0;margin-top:14px}
+dialog button{font:inherit;border:0;border-radius:10px;padding:8px 14px;background:#2b3d60;color:#fff}
+/* bOS dessine un trait gris de 2 px en haut et a gauche de toute tuile Web Browser (bordure par defaut, non reglable) et rogne 2 px a droite et en bas : on trace le meme trait a droite et en bas pour un liseré regulier. Seulement quand la page est integree. */
+html.emb::after{content:"";position:fixed;left:0;top:0;right:2px;bottom:2px;border-right:2px solid #9a9a9a;border-bottom:2px solid #9a9a9a;pointer-events:none;z-index:2147483647}
+</style>
+<script>if(window.self!==window.top)document.documentElement.classList.add("emb")</script>
+</head>
+<body>
+<svg id="plan" viewBox="2 14 394 224" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Plan de la maison : pièces allumées en direct">
+  <defs>
+    <radialGradient id="glow" cx="50%" cy="38%" r="75%"><stop offset="0" stop-color="#ffe2a3" stop-opacity=".95"/><stop offset=".55" stop-color="#ffb347" stop-opacity=".72"/><stop offset="1" stop-color="#f47230" stop-opacity=".45"/></radialGradient>
+    <radialGradient id="ext" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffd27a" stop-opacity=".75"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient>
+    <filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+  </defs>
+  <!-- sol -->
+  <line x1="8" y1="232.5" x2="392" y2="232.5" stroke="rgba(255,255,255,.18)" stroke-width="1"/>
+  <!-- extérieur : applique sur la façade + halo au sol -->
+  <g id="g-h">
+    <ellipse class="halo" id="x-h" cx="30" cy="200" rx="30" ry="42" fill="url(#ext)"/>
+    <rect x="37" y="172" width="6" height="9" rx="2" fill="rgba(255,255,255,.35)"/>
+    <circle id="b-h" cx="40" cy="183" r="3" fill="rgba(255,255,255,.25)"/>
+  </g>
+  <!-- toit -->
+  <polygon points="30,120 173,18 316,120" fill="rgba(255,255,255,.05)" stroke="rgba(255,255,255,.22)" stroke-width="1.2"/>
+  <!-- étage (sous le toit) -->
+  <polygon class="room off" id="r-j" points="48,145 48,111 123,57 123,145"/>
+  <polygon class="room off" id="r-i" points="127,145 127,54 173,22 213,50 213,145"/>
+  <polygon class="room off" id="r-k" points="217,145 217,53 298,111 298,145"/>
+  <rect class="strip" id="s-l" x="226" y="138" width="56" height="4" rx="2" fill="#ffd27a" opacity="0"/>
+  <text class="lbl" id="t-j" x="94" y="132">Dressing</text>
+  <text class="lbl" id="t-i" x="170" y="132">Hall</text>
+  <text class="lbl" id="t-k" x="255" y="126">Bureau</text>
+  <text class="lbl" id="t-l" x="255" y="134" style="font-size:7px">sous le bureau</text>
+  <!-- rez-de-chaussée -->
+  <rect class="room off" id="r-e" x="48" y="149" width="48" height="82" rx="3"/>
+  <rect x="62" y="196" width="18" height="35" rx="2" fill="none" stroke="rgba(255,255,255,.3)"/>
+  <rect class="room off" id="r-f" x="100" y="149" width="26" height="82" rx="3"/>
+  <rect class="room off" id="r-a" x="130" y="149" width="66" height="82" rx="3"/>
+  <rect class="strip" id="s-d" x="136" y="153" width="54" height="3.5" rx="1.75" fill="#ffd27a" opacity="0"/>
+  <rect class="room off" id="r-c" x="200" y="149" width="48" height="82" rx="3"/>
+  <rect class="room off" id="r-b" x="252" y="149" width="46" height="82" rx="3"/>
+  <text class="lbl" id="t-e" x="72" y="174">Entrée</text>
+  <text class="lbl" id="t-f" x="113" y="174" style="font-size:7.5px">WC</text>
+  <text class="lbl" id="t-a" x="163" y="174">Salon</text>
+  <text class="lbl" id="t-d" x="163" y="185" style="font-size:7px">bandeau</text>
+  <text class="lbl" id="t-c" x="224" y="174" style="font-size:8.2px">Salle à</text>
+  <text class="lbl" id="t-c2" x="224" y="184" style="font-size:8.2px">manger</text>
+  <text class="lbl" id="t-b" x="275" y="174">Cuisine</text>
+  <!-- garage -->
+  <polygon class="room off" id="r-g" points="302,170 380,178 380,231 302,231"/>
+  <text class="lbl" id="t-g" x="341" y="208">Garage</text>
+  <!-- niveaux -->
+  <text class="fl" x="8" y="140" transform="rotate(-90 8 140)">ÉTAGE</text>
+  <text class="fl" x="8" y="226" transform="rotate(-90 8 226)">REZ</text>
+</svg>
+<div id="live"></div>
+<div id="msg">Touchez ici pour activer les valeurs en direct.</div>
+<dialog id="dlg"><form method="dialog"><b>Valeurs en direct</b><p>Même mot de passe que « Flux en direct » (utilisateur en lecture seule). Il reste sur ce téléphone.</p>
+  <label for="c-host">Serveur</label><input id="c-host" autocomplete="off"><label for="c-user">Utilisateur</label><input id="c-user" autocomplete="username">
+  <label for="c-pass">Mot de passe</label><input id="c-pass" type="password" autocomplete="current-password">
+  <menu><button value="no">Annuler</button><button value="ok">Enregistrer</button></menu></form></dialog>
+<script src="../mqtt.min.js"></script>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),Q=new URLSearchParams(location.hash.slice(1)),DEMO=Q.has('demo');
+const V={};let T=0;
+const vrai=v=>/^(true|vrai|on|oui|1)$/i.test(String(v??'').trim());
+/* a salon (TV), b cuisine, c salle à manger, d bandeau salon, e entrée, f WC, g garage, h extérieur, i hall étage, j dressing, k bureau (KNX), l sous le bureau */
+function rendre(){
+  for(const k of ['a','b','c','e','f','g','i','j','k']){const on=vrai(V[k]),r=$('r-'+k);if(!r)continue;
+    r.classList.toggle('on',on);r.classList.toggle('off',!on);
+    $('t-'+k).classList.toggle('on',on);if(k==='c')$('t-c2').classList.toggle('on',on);}
+  const d=vrai(V.d);$('s-d').setAttribute('opacity',d?1:0);$('t-d').classList.toggle('on',d||vrai(V.a));
+  if(d&&!vrai(V.a)){$('r-a').classList.add('on');$('r-a').classList.remove('off');$('t-a').classList.add('on');}
+  const l=vrai(V.l);$('s-l').setAttribute('opacity',l?1:0);$('t-l').classList.toggle('on',l||vrai(V.k));
+  const h=vrai(V.h);$('x-h').classList.toggle('on',h);$('b-h').setAttribute('fill',h?'#ffd27a':'rgba(255,255,255,.25)');
+  const age=T?(Date.now()-T)/1000:1e9;$('live').className=DEMO||age<60?'ok':T?'old':'';
+}
+/* ---------- MQTT (même réglage que la page en direct) ---------- */
+const KEY='energie-mqtt';
+function cfgLoad(){let st=null;try{st=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){}const c=Object.assign({host:'',user:'',pass:'',pre:'maison/energie'},st||{});
+  for(const [k,f] of [['h','host'],['u','user'],['p','pass']]){const v=Q.get(k);if(v)c[f]=v;}return c;}
+let cfg=cfgLoad(),client=null;
+function connecter(){
+  if(DEMO)return;if(client){try{client.end(true);}catch(e){}client=null;}
+  if(!cfg.host||!cfg.pass||!window.mqtt){$('msg').classList.add('on');return;}$('msg').classList.remove('on');
+  const h=cfg.host.replace(/^wss?:\/\//,'').replace(/\/.*$/,''),m=h.match(/^(.*?)(?::(\d+))?$/),url=/^wss?:\/\/.+:\d+/.test(cfg.host)?cfg.host:`wss://${m[1]}:${m[2]||'8084'}/mqtt`;
+  client=mqtt.connect(url,{username:cfg.user,password:cfg.pass,clientId:'lum-'+Math.random().toString(16).slice(2,10),reconnectPeriod:5000,connectTimeout:12000,clean:true,protocolVersion:4});
+  const pre=(cfg.pre||'maison/energie').replace(/\/$/,'');
+  client.on('connect',()=>client.subscribe([pre+'/lumieres',pre+'/lumieres2'],{qos:0}));
+  client.on('message',(tp,msg)=>{msg.toString().split(';').forEach(p=>{const i=p.indexOf('=');if(i>0)V[p.slice(0,i).trim()]=p.slice(i+1).trim();});T=Date.now();rendre();});
+  client.on('error',e=>{if(/auth|not authorized|password/i.test(e&&e.message||''))$('msg').classList.add('on');});
+}
+$('msg').onclick=()=>{$('c-host').value=cfg.host||'';$('c-user').value=cfg.user||'';$('c-pass').value='';$('dlg').showModal();};
+$('dlg').addEventListener('close',()=>{if($('dlg').returnValue!=='ok')return;let st=null;try{st=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){}
+  cfg=Object.assign({pre:'maison/energie'},st||{},{host:$('c-host').value.trim(),user:$('c-user').value.trim(),pass:$('c-pass').value});try{localStorage.setItem(KEY,JSON.stringify(cfg));}catch(e){}connecter();});
+if(DEMO)Object.assign(V,{a:'True',b:'False',c:'True',d:'True',e:'False',f:'False',g:'False',h:'True',i:'True',j:'False',k:'True',l:'False'},
+  Object.fromEntries([...'abcdefghijkl'].filter(k=>Q.has(k)).map(k=>[k,Q.get(k)])));
+rendre();connecter();setInterval(rendre,15000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&client&&!client.connected)try{client.reconnect();}catch(e){}});
+})();
+</script>
+</body>
+</html>
