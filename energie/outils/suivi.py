@@ -34,6 +34,7 @@ if P:
     for k, g, t in zip(starts, h['global_tilted_irradiance'], h['temperature_2m']):
         if g is None: continue
         e = H.setdefault(k, {}); start = loc2utc(k)
+        e['ga'] = round(g, 1)                     # dernière valeur connue (pour les heures passées : quasi mesurée)
         if start > now_utc:                       # prévision faite avant le début de l'heure
             e['g0'] = round(g, 1); e['t0'] = round(t, 1) if t is not None else None
             if now_loc.date() < start.astimezone(TZ).date():   # faite un jour précédent
@@ -66,7 +67,11 @@ R = S['releves']
 if pvj is not None: R.append([now_utc.strftime('%Y-%m-%dT%H:%MZ'), now_loc.strftime('%Y-%m-%d'), round(pvj, 3)])
 lim = (now_utc - dt.timedelta(days=10)).strftime('%Y-%m-%dT%H:%MZ'); R[:] = [r for r in R if r[0] >= lim]
 # répartition heure par heure : écart du compteur entre deux relevés du même jour, au prorata de l'ensoleillement prévu
-def weight(k): e = H.get(k, {}); return e.get('g0') or e.get('g1') or 0.0
+def weight(k):
+    e = H.get(k, {})
+    for f in ('ga', 'g0', 'g1'):
+        if e.get(f) is not None: return e[f]
+    return 0.0
 from collections import defaultdict
 byday = defaultdict(list)
 for t, d, v in R: byday[d].append((dt.datetime.fromisoformat(t.replace('Z', '+00:00')), v))

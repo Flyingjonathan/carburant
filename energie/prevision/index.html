@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Énergie · prévision 72 h et bilan</title>
+<title>Énergie · prévision</title>
 <style>
 :root{color-scheme:light;
  --page:#f3f3f1;--surf:#ffffff;--surf2:#f6f6f4;--ink:#191919;--ink2:#5f5f5f;--hair:#e3e3e0;--axis:#c9c9c5;
@@ -133,121 +133,154 @@ body.tuile .btab{font-size:13px}
 .sm{display:none}body.tuile .sm{display:inline}body.tuile .lg{display:none}
 </style>
 <style>
-/* ---------- page prévision ---------- */
-body.prev{overflow-x:clip}
-body.prev.tuile{height:auto;min-height:100vh;overflow:auto;background:var(--surf)}
-body.prev.tuile header.top{display:none}
-.tabs{position:sticky;top:0;z-index:5;background:var(--page);display:flex;gap:4px;padding:8px 0 6px}
-body.tuile .tabs{background:var(--surf);padding:6px 8px 6px;margin:0}
-.tabs button{flex:1;border:1px solid var(--hair);background:var(--surf);border-radius:999px;padding:7px 4px;font-size:14px;cursor:pointer;white-space:nowrap}
-.tabs button[aria-selected="true"]{background:var(--ink);color:var(--surf);border-color:var(--ink);font-weight:600}
-.pane{padding-bottom:24px}
-body.tuile .pane{padding:0 10px 20px}
-h2.t{font-size:15px;margin:16px 0 6px;font-weight:650}
-.sub{margin:0 0 6px;font-size:12.5px;color:var(--ink2);line-height:1.4}
-.row{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:6px 0}
-@media (max-width:620px){.row{flex-direction:column;align-items:stretch;gap:3px}.row .segw{width:100%}}
-.lab{font-size:12.5px;color:var(--ink2);font-weight:600;min-width:74px}
-.segw{display:grid;gap:4px;flex:1;min-width:0}
-.segw button{border:1px solid var(--hair);background:var(--surf);border-radius:999px;padding:6px 2px;font-size:13.5px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:32px}
-.segw button[aria-pressed="true"]{background:var(--ink);color:var(--surf);border-color:var(--ink);font-weight:600}
-.segw button:disabled{opacity:.35;cursor:default}
-#strat{font-size:14.5px;line-height:1.4;margin:8px 0 4px}
-#strat li{display:block;padding:5px 0}
-#strat b{font-weight:650}
-.days{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;margin:8px 0}
-.day{background:var(--surf);border:1px solid var(--hair);border-radius:12px;padding:8px 10px;cursor:pointer}
-body.tuile .day{background:var(--surf2);border:0}
-.day.sel{outline:2px solid var(--sun);outline-offset:-2px}
-.day .d1{font-size:12.5px;color:var(--ink2);font-weight:600}
-.day .d2{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2}
-.day .d2 small{font-size:12px;font-weight:500;color:var(--ink2)}
-.day .d3{font-size:12px;color:var(--ink2);line-height:1.35;margin-top:2px}
-.day .bar{height:4px;border-radius:2px;background:var(--hair);margin-top:6px;overflow:hidden}
-.day .bar i{display:block;height:100%;background:var(--sun);border-radius:2px}
-.chart{position:relative;width:100%}
-.chart svg{display:block;width:100%;overflow:visible}
+/* =============== page prévision (accueil + pages) =============== */
+body.pv{overflow-x:clip;background:var(--page)}
+body.pv.tuile{height:auto;min-height:100vh;overflow:auto;background:var(--surf)}
+.app{max-width:760px;margin:0 auto;padding:0 14px 28px}
+body.tuile .app{padding:0 10px 24px}
+.top2{display:flex;align-items:center;gap:10px;min-height:46px;position:sticky;top:0;z-index:6;background:var(--page);margin:0 -14px;padding:6px 14px}
+body.tuile .top2{background:var(--surf);margin:0 -10px;padding:6px 10px}
+.top2 h1{font-size:19px;margin:0;font-weight:700;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.back{display:flex;align-items:center;gap:2px;border:0;background:none;color:var(--grid);font-size:16px;font-weight:600;padding:6px 4px 6px 0;cursor:pointer}
+.back svg{width:20px;height:20px}
+.ib{border:0;background:none;color:var(--ink2);padding:6px;cursor:pointer;line-height:0}
+.ib svg{width:20px;height:20px}
+.meta{font-size:12.5px;color:var(--ink2);margin:0 0 8px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.meta i.dot{width:8px;height:8px;border-radius:50%;background:var(--axis);display:inline-block}
+.meta i.dot.ok{background:var(--auto)}
+.banner{background:color-mix(in srgb,var(--sun) 14%,var(--surf));border-radius:12px;padding:8px 12px;font-size:13.5px;margin:0 0 10px;display:flex;gap:8px;align-items:center;justify-content:space-between}
+.banner button{border:0;background:none;color:var(--grid);font-weight:600;font-size:13.5px;cursor:pointer;white-space:nowrap}
+/* cartes jour */
+.days3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 12px}
+.dc{background:var(--surf);border:1px solid var(--hair);border-radius:16px;padding:10px 8px 10px;text-align:center;cursor:pointer;position:relative}
+body.tuile .dc{background:var(--surf2);border:0}
+.dc .n{font-size:13px;font-weight:600;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dc .ic{width:38px;height:38px;margin:4px auto 2px;display:block}
+.dc .v{font-size:24px;font-weight:750;font-variant-numeric:tabular-nums;line-height:1.1}
+.dc .u{font-size:11.5px;color:var(--ink2)}
+.dc .q{display:inline-block;margin-top:6px;font-size:12px;font-weight:650;border-radius:999px;padding:2px 9px}
+.q0{background:color-mix(in srgb,var(--axis) 45%,transparent)}.q1{background:color-mix(in srgb,var(--sun) 18%,transparent)}
+.q2{background:color-mix(in srgb,var(--sun) 35%,transparent)}.q3{background:var(--sun);color:#fff}
+/* conseils */
+.card2{background:var(--surf);border:1px solid var(--hair);border-radius:16px;padding:4px 14px;margin:0 0 12px}
+body.tuile .card2{background:var(--surf2);border:0}
+.card2 h2{font-size:13px;color:var(--ink2);font-weight:650;margin:10px 0 2px;text-transform:uppercase;letter-spacing:.04em}
+.tip3{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--hair);font-size:15px;line-height:1.4}
+.tip3:first-of-type{border-top:0}
+.tip3 .bubble{flex:0 0 34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.tip3 .bubble svg{width:20px;height:20px}
+.tip3 b{font-weight:650}
+.tip3 small{display:block;font-size:12.5px;color:var(--ink2);margin-top:1px}
+.tip3.link{cursor:pointer}
+/* menu */
+.menu{background:var(--surf);border:1px solid var(--hair);border-radius:16px;overflow:hidden;margin:0 0 12px}
+body.tuile .menu{background:var(--surf2);border:0}
+.mi{display:flex;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid var(--hair);cursor:pointer;width:100%;background:none;border-left:0;border-right:0;border-bottom:0;text-align:left;font:inherit;color:inherit}
+.mi:first-child{border-top:0}
+.mi .bubble{flex:0 0 34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center}
+.mi .bubble svg{width:20px;height:20px}
+.mi .t{flex:1;min-width:0}
+.mi .t b{display:block;font-size:15.5px;font-weight:650}
+.mi .t span{display:block;font-size:12.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mi .chev{width:16px;height:16px;color:var(--axis)}
+.b-sun{background:color-mix(in srgb,var(--sun) 18%,transparent);color:var(--sun)}
+.b-car{background:color-mix(in srgb,var(--car) 18%,transparent);color:var(--car)}
+.b-bat{background:color-mix(in srgb,var(--batt) 18%,transparent);color:var(--batt)}
+.b-grid{background:color-mix(in srgb,var(--grid) 16%,transparent);color:var(--grid)}
+.b-ink{background:color-mix(in srgb,var(--ink2) 16%,transparent);color:var(--ink2)}
+/* pages */
+.sec{margin:14px 0 6px;font-size:13px;color:var(--ink2);font-weight:650;text-transform:uppercase;letter-spacing:.04em}
+.lead{font-size:15px;line-height:1.45;margin:4px 0 10px}
+.lead b{font-weight:650}
+.note2{font-size:12.5px;color:var(--ink2);line-height:1.45;margin:8px 0}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:0 0 auto;border:1px solid var(--hair);background:var(--surf);border-radius:999px;padding:7px 14px;font-size:14px;cursor:pointer;white-space:nowrap}
+.chips.fill button{flex:1 1 0;padding:7px 4px}
+.chips button[aria-pressed="true"]{background:var(--ink);color:var(--surf);border-color:var(--ink);font-weight:600}
+.chips button:disabled{opacity:.35}
+.big3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:4px 0 10px}
+.k{background:var(--surf);border:1px solid var(--hair);border-radius:12px;padding:8px 10px}
+body.tuile .k{background:var(--surf2);border:0}
+.k span{display:block;font-size:11.5px;color:var(--ink2);line-height:1.25}
+.k b{font-size:19px;font-variant-numeric:tabular-nums;line-height:1.25}
+.k small{display:block;font-size:11px;color:var(--ink2);line-height:1.3}
+.k b span{display:inline;font-size:inherit}.k b .pos{color:var(--auto)}.k b .neg{color:var(--gas)}
+.chart{position:relative;width:100%;margin:4px 0}
+.chart svg{display:block;width:100%;overflow:visible;touch-action:pan-y}
 .chart .ax{font-size:11px;fill:var(--ink2)}
 .chart .gl{stroke:var(--hair);stroke-width:1}
 .chart .base{stroke:var(--axis);stroke-width:1}
-.tip{position:absolute;pointer-events:none;background:var(--surf);border:1px solid var(--hair);border-radius:8px;padding:6px 8px;font-size:12px;line-height:1.35;box-shadow:0 2px 10px rgba(0,0,0,.12);white-space:nowrap;z-index:3}
-.tip b{font-variant-numeric:tabular-nums}
-.leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--ink2);margin:4px 0 2px}
+.tip{position:absolute;pointer-events:none;background:var(--surf);border:1px solid var(--hair);border-radius:8px;padding:6px 8px;font-size:12px;line-height:1.35;box-shadow:0 2px 10px rgba(0,0,0,.14);white-space:nowrap;z-index:3}
+.leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--ink2);margin:2px 0}
 .leg i{display:inline-block;width:12px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
 .leg i.sq{height:10px;width:10px;border-radius:3px}
-.diag{background:var(--surf);border:1px solid var(--hair);border-radius:14px;padding:8px 8px 10px;margin:8px 0}
-body.tuile .diag{border:0;padding:0;background:transparent}
-.diag .sch{max-width:440px;margin:auto}
-#hlab{font-weight:650;font-size:14px}
-#fverdict{font-size:14px;margin:2px 0 6px;min-height:2.6em;line-height:1.4}
-.slid{display:flex;align-items:center;gap:8px;margin:2px 0}
-.slid input{flex:1;accent-color:var(--sun)}
-.pbtn{border:1px solid var(--hair);background:var(--surf2);border-radius:999px;width:36px;height:32px;cursor:pointer;font-size:14px}
-.tbl{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+.diag2{background:var(--surf);border:1px solid var(--hair);border-radius:16px;padding:8px;margin:8px 0}
+body.tuile .diag2{background:transparent;border:0;padding:0}
+.diag2 .sch{max-width:420px;margin:auto}
+.slid{display:flex;align-items:center;gap:10px;margin:2px 4px}
+.slid input{flex:1;accent-color:var(--sun);height:28px}
+.pbtn{border:1px solid var(--hair);background:var(--surf2);border-radius:999px;width:40px;height:36px;cursor:pointer;font-size:15px;color:var(--ink)}
+#hlab{font-weight:700;font-size:15px;min-width:4.2em;text-align:right;font-variant-numeric:tabular-nums}
+#fverdict{font-size:14px;margin:4px 4px 2px;min-height:2.6em;line-height:1.4}
+.tbl{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
 .tbl th{font-weight:500;color:var(--ink2);font-size:11.5px;text-align:right;padding:2px 5px;vertical-align:bottom;line-height:1.2}
 .tbl th:first-child,.tbl td:first-child{text-align:left}
-.tbl td{text-align:right;padding:5px 5px;border-top:1px solid var(--hair)}
+.tbl td{text-align:right;padding:8px 5px;border-top:1px solid var(--hair)}
 .tbl tr.sel td{background:color-mix(in srgb,var(--batt) 14%,transparent);font-weight:650}
-.tbl tbody tr.clk{cursor:pointer}
-.plan{margin:6px 0;padding:0;list-style:none;font-size:14px}
-.plan li{padding:6px 0;border-top:1px solid var(--hair);display:flex;gap:8px;align-items:baseline}
-.plan li:first-child{border-top:0}
-.plan .tag{font-size:11px;border-radius:6px;padding:1px 6px;white-space:nowrap}
-.tag.sol{background:color-mix(in srgb,var(--sun) 18%,transparent);color:var(--ink)}
-.tag.nuit{background:color-mix(in srgb,var(--grid) 16%,transparent);color:var(--ink)}
-.vc{display:grid;grid-template-columns:auto 1fr auto;gap:6px 10px;align-items:center;font-size:13.5px;margin:6px 0}
-.vc input[type=range]{width:100%;accent-color:var(--car)}
-.vc output{font-weight:650;font-variant-numeric:tabular-nums;min-width:3.2em;text-align:right}
-.pres{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
-.pres label{display:flex;gap:5px;align-items:center;border:1px solid var(--hair);border-radius:999px;padding:4px 10px;font-size:13px;cursor:pointer;background:var(--surf)}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:6px;margin:8px 0}
-.kpi{background:var(--surf);border:1px solid var(--hair);border-radius:12px;padding:8px 10px}
-body.tuile .kpi{background:var(--surf2);border:0}
-.kpi span{display:block;font-size:12px;color:var(--ink2)}
-.kpi b{font-size:19px;font-variant-numeric:tabular-nums}
-.kpi small{display:block;font-size:11.5px;color:var(--ink2);line-height:1.3}
-.warn{font-size:12.5px;color:var(--ink2);background:var(--surf2);border-radius:10px;padding:8px 10px;margin:8px 0;line-height:1.4}
-.note{font-size:12.5px;color:var(--ink2);line-height:1.4}
+.tbl tr.clk{cursor:pointer}
+.plan2{list-style:none;margin:6px 0;padding:0}
+.plan2 li{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--hair);font-size:15px;line-height:1.35}
+.plan2 li:first-child{border-top:0}
+.plan2 .when{flex:0 0 auto;font-weight:700;font-variant-numeric:tabular-nums;min-width:7.5em}
+.plan2 .pill{font-size:11.5px;border-radius:6px;padding:2px 7px;font-weight:600}
+.pill.sol{background:color-mix(in srgb,var(--sun) 22%,transparent)}
+.pill.nuit{background:color-mix(in srgb,var(--grid) 18%,transparent)}
+.sl{display:grid;grid-template-columns:7.5em 1fr 3.4em;gap:6px 10px;align-items:center;font-size:15px;margin:6px 0}
+.sl input{width:100%;accent-color:var(--car);height:28px}
+.sl output{font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.sw{display:flex;flex-direction:column;gap:0;background:var(--surf);border:1px solid var(--hair);border-radius:14px;overflow:hidden;margin:6px 0}
+body.tuile .sw{background:var(--surf2);border:0}
+.sw label{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;border-top:1px solid var(--hair);font-size:15px;cursor:pointer}
+.sw label:first-child{border-top:0}
+.sw input{appearance:none;width:44px;height:26px;border-radius:999px;background:var(--axis);position:relative;cursor:pointer;flex:0 0 auto;transition:background .15s}
+.sw input::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}
+.sw input:checked{background:var(--car)}.sw input:checked::after{left:21px}
+.warn2{font-size:13px;color:var(--ink2);background:var(--surf2);border-radius:12px;padding:10px 12px;margin:8px 0;line-height:1.45}
 #sideKv,#jour{display:none}
+#n-batt{cursor:default}
 </style>
 </head>
-<body class="prev">
-<header class="top wrap">
-  <div class="bar">
-    <h1>Énergie · prévision et bilan</h1>
-    <div style="display:flex;gap:8px;align-items:center">
-      <span id="status"><i></i><span id="statusTxt">Chargement…</span></span>
-      <button class="ghost" id="cfg">Réglages</button>
-      <button class="ghost" id="theme" aria-label="Changer le thème clair ou sombre">Thème</button>
-    </div>
+<body class="pv">
+<div class="app">
+  <div class="top2" id="top">
+    <button class="back" id="back" hidden aria-label="Retour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Retour</button>
+    <h1 id="ttl">Prévision soleil</h1>
+    <button class="ib" id="theme" aria-label="Thème clair ou sombre"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg></button>
+    <button class="ib" id="cfg" aria-label="Connexion"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg></button>
   </div>
-</header>
-<button id="cfgT" aria-label="Réglages de connexion">⚙</button>
-<div class="wrap" style="padding:0">
-<nav class="tabs wrap" role="tablist">
-  <button role="tab" data-t="72" aria-selected="true">72 heures</button>
-  <button role="tab" data-t="bilan" aria-selected="false">Bilan 2026</button>
-  <button role="tab" data-t="fiab" aria-selected="false">Prévu / réel</button>
-</nav>
-</div>
 
-<!-- ======================= 72 heures ======================= -->
-<section id="p-72" class="pane wrap">
-  <div class="row"><span class="lab">Installation</span><div class="segw" id="inst" style="grid-template-columns:repeat(3,minmax(0,1fr))"></div></div>
-  <div class="row"><span class="lab">Batterie</span><div class="segw" id="batt" style="grid-template-columns:1.4fr repeat(4,minmax(0,1fr)) 1.4fr"></div></div>
-  <ul id="strat" class="plan"><li>Chargement de la prévision…</li></ul>
-  <div class="days" id="days"></div>
+  <!-- ============ ACCUEIL ============ -->
+  <section id="pg-home">
+    <p class="meta" id="meta"><i class="dot"></i><span>Chargement…</span></p>
+    <div id="bannerI"></div>
+    <div class="days3" id="days3"></div>
+    <div class="card2" id="conseils"><h2>Mes conseils</h2><div class="tip3"><span>Chargement de la prévision…</span></div></div>
+    <nav class="menu" id="menu"></nav>
+  </section>
 
-  <h2 class="t">Production et consommation prévues</h2>
-  <div class="leg" id="leg72"></div>
-  <div class="chart" id="c72"></div>
-  <div class="chart" id="cbat" style="margin-top:6px"></div>
-
-  <h2 class="t">Le schéma heure par heure</h2>
-  <div class="diag">
-    <div class="slid"><button class="pbtn" id="play" aria-label="Lecture">▶</button><input type="range" id="hsl" min="0" max="71" value="0" aria-label="Heure affichée"><span id="hlab"></span></div>
-    <p id="fverdict" aria-live="polite"></p>
-    <div class="sch">
+  <!-- ============ HEURE PAR HEURE ============ -->
+  <section id="pg-jour" hidden>
+    <div class="chips fill" id="jchips"></div>
+    <div class="big3" id="jkpi"></div>
+    <p class="lead" id="jlead"></p>
+    <div class="leg" id="jleg"></div>
+    <div class="chart" id="jchart"></div>
+    <div class="sec">Le schéma, heure par heure</div>
+    <div class="diag2">
+      <div class="slid"><button class="pbtn" id="play" aria-label="Lecture">▶</button><input type="range" id="hsl" min="0" max="23" value="0" aria-label="Heure"><span id="hlab"></span></div>
+      <p id="fverdict" aria-live="polite"></p>
+      <div class="sch">
 <svg id="sch" viewBox="0 0 420 420" role="img" aria-label="Schéma des flux d'énergie entre le soleil, le réseau, la maison, la batterie et la voiture">
   <path id="f-sh" class="flow" d="M222,121 C222,180 262,203 306,203"/>
   <path id="f-sg" class="flow" d="M198,121 C198,180 158,203 114,203"/>
@@ -309,59 +342,76 @@ body.tuile .kpi{background:var(--surf2);border:0}
     <text class="n-lab" y="62">Voiture</text>
   </g>
 </svg>
+      </div>
+      <div id="sideKv"></div><div id="jour"></div>
     </div>
-    <div id="sideKv"></div><div id="jour"></div>
-  </div>
+  </section>
 
-  <h2 class="t">Voiture : quand la brancher</h2>
-  <div class="vc">
-    <span>Charge actuelle</span><input type="range" id="vsoc" min="0" max="100" step="5"><output id="vsocO"></output>
-    <span>Objectif</span><input type="range" id="vobj" min="20" max="100" step="5"><output id="vobjO"></output>
-  </div>
-  <p class="sub" style="margin-top:2px">Voiture à la maison en journée (8 h – 18 h) :</p>
-  <div class="pres" id="pres"></div>
-  <ul class="plan" id="plan"></ul>
+  <!-- ============ VOITURE ============ -->
+  <section id="pg-voit" hidden>
+    <p class="lead" id="vlead"></p>
+    <div class="sec">Ta voiture maintenant</div>
+    <div class="sl"><span>Charge actuelle</span><input type="range" id="vsoc" min="0" max="100" step="5"><output id="vsocO"></output></div>
+    <div class="sl"><span>Objectif</span><input type="range" id="vobj" min="20" max="100" step="5"><output id="vobjO"></output></div>
+    <div class="sec">À la maison en journée (8 h – 18 h) ?</div>
+    <div class="sw" id="vpres"></div>
+    <div class="sec">Le plan</div>
+    <ul class="plan2" id="vplan"></ul>
+    <p class="note2" id="vnote"></p>
+  </section>
 
-  <h2 class="t">Scénarios sur ces 72 heures</h2>
-  <p class="sub" id="scSub"></p>
-  <table class="tbl"><thead><tr><th>Batterie</th><th>Autonomie</th><th>Acheté</th><th id="thExp">Envoyé</th><th>Batterie<br>à la fin</th></tr></thead><tbody id="scen"></tbody></table>
-  <p class="note" id="src72" style="margin-top:10px"></p>
-</section>
+  <!-- ============ BATTERIES ============ -->
+  <section id="pg-batt" hidden>
+    <p class="lead">Choisis une batterie : toutes les pages l'utilisent ensuite (conseils, schéma, courbes).</p>
+    <div class="chips fill" id="bchips"></div>
+    <div class="sec" id="bsec">Les prochains jours</div>
+    <table class="tbl"><thead><tr><th>Batterie</th><th>Autonomie</th><th>Acheté</th><th id="bth">Envoyé</th><th>À la fin</th></tr></thead><tbody id="btab"></tbody></table>
+    <div class="sec">Sur une année</div>
+    <table class="tbl"><thead><tr><th>Batterie</th><th>Aujourd'hui<br>(compensation)</th><th>Objectif 2030<br>(Deye, ≤ 5 kW)</th></tr></thead><tbody id="bann"></tbody></table>
+    <p class="note2">Autonomie = part de ta consommation couverte par ton propre courant au moment où tu consommes (soleil en direct + batterie). « Réseau » = ton compteur qui tourne à l'envers jusqu'au 31/12/2029 : une batterie sans limite. Les batteries virtuelles se chargent avec le surplus et n'alimentent que la maison.</p>
+  </section>
 
-<!-- ======================= Bilan 2026 ======================= -->
-<section id="p-bilan" class="pane wrap" hidden>
-  <div class="kpis" id="kpis"></div>
-  <h2 class="t">Mois par mois</h2>
-  <div class="leg" id="legM"></div>
-  <div class="chart" id="cmois"></div>
-  <p class="warn" id="privNote" hidden></p>
-  <h2 class="t">Avant / après : tes panneaux</h2>
-  <p class="sub">Même météo que 2026, recalculée pour les nouveaux panneaux (21 × 485 Wc). Avec le SMA actuel, tout ce qui dépasse 4,6 kW est perdu ; avec le Deye 10 kW, presque rien.</p>
-  <div class="leg" id="legAA"></div>
-  <div class="chart" id="caa"></div>
-  <table class="tbl" style="margin-top:8px"><thead><tr><th>Sur l'année 2026</th><th>Production</th><th>Par kWc</th></tr></thead><tbody id="aa"></tbody></table>
-  <h2 class="t">Batterie : ce que ça change sur un an</h2>
-  <table class="tbl"><thead><tr><th>Batterie</th><th>Aujourd'hui<br>(compensation)</th><th>Objectif 2030<br>(Deye, ≤ 5 kW)</th></tr></thead><tbody id="ban"></tbody></table>
-  <p class="note" style="margin-top:8px">Autonomie = part de la consommation couverte par ton propre courant au moment où tu consommes (soleil en direct + batterie). Ligne Réseau = avec le compteur qui tourne à l'envers, jusqu'au 31/12/2029.</p>
-</section>
+  <!-- ============ FUTURE INSTALLATION ============ -->
+  <section id="pg-futur" hidden>
+    <p class="lead" id="flead"></p>
+    <div class="sec">Les prochains jours</div>
+    <table class="tbl"><thead><tr><th>Jour</th><th>Actuelle</th><th>Neufs<br>+ SMA</th><th>Neufs<br>+ Deye</th></tr></thead><tbody id="ftab"></tbody></table>
+    <div class="sec">Toute la page avec</div>
+    <div class="chips fill" id="finst"></div>
+    <div class="sec">Sur l'année 2026 (même météo)</div>
+    <div class="leg" id="fleg"></div>
+    <div class="chart" id="fchart"></div>
+    <table class="tbl" style="margin-top:6px"><tbody id="fann"></tbody></table>
+  </section>
 
-<!-- ======================= Prévu / réel ======================= -->
-<section id="p-fiab" class="pane wrap" hidden>
-  <p class="sub" id="fiabSub"></p>
-  <div class="kpis" id="fkpi"></div>
-  <h2 class="t">Les 3 derniers jours, heure par heure</h2>
-  <div class="leg" id="legF"></div>
-  <div class="chart" id="cfiab"></div>
-  <h2 class="t">Jour par jour</h2>
-  <table class="tbl"><thead><tr><th>Jour</th><th>Prévu<br>la veille</th><th>Prévu<br>le jour même</th><th>Réel</th><th>Écart</th></tr></thead><tbody id="fjours"></tbody></table>
-  <p class="warn" id="fiabWarn" hidden></p>
-</section>
+  <!-- ============ BILAN 2026 ============ -->
+  <section id="pg-bilan" hidden>
+    <div class="big3" id="bkpi" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div>
+    <div class="sec">Mois par mois</div>
+    <div class="leg" id="mleg"></div>
+    <div class="chart" id="mchart"></div>
+    <p class="warn2" id="mpriv" hidden></p>
+    <p class="note2">Mesures bOS 2026, jusqu'au 17/12. Le détail du compteur mois par mois est aussi sur la page « Flux en direct » › Détail › Compteur 2026.</p>
+  </section>
+
+  <!-- ============ FIABILITÉ ============ -->
+  <section id="pg-fiab" hidden>
+    <p class="lead" id="flead2"></p>
+    <div class="big3" id="fkpi" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div>
+    <div class="sec">Les 3 derniers jours</div>
+    <div class="leg" id="fleg2"></div>
+    <div class="chart" id="fchart2"></div>
+    <div class="sec">Jour par jour</div>
+    <table class="tbl"><thead><tr><th>Jour</th><th>Prévu</th><th>Réel</th><th>Écart</th></tr></thead><tbody id="fjours"></tbody></table>
+    <p class="warn2" id="fwarn" hidden></p>
+  </section>
+</div>
 
 <dialog id="dlg">
-  <form method="dialog" id="cfgForm">
+  <form method="dialog">
     <h2 style="margin:0 0 4px;font-size:18px">Connexion au serveur MQTT</h2>
-    <p class="note" style="margin:0">Stocké seulement sur cet appareil (le même que la page « en direct »). Utilise l'identifiant en <b>lecture seule</b>.</p>
-    <label for="c-host">Adresse du serveur MQTT (EMQX)</label><input id="c-host" autocomplete="off">
+    <p class="note2" style="margin:0">Gardée seulement sur cet appareil (la même que « Flux en direct »). Identifiant en lecture seule.</p>
+    <label for="c-host">Adresse du serveur MQTT</label><input id="c-host" autocomplete="off">
     <label for="c-user">Utilisateur</label><input id="c-user" autocomplete="username">
     <label for="c-pass">Mot de passe</label><input id="c-pass" type="password" autocomplete="current-password">
     <label for="c-pre">Préfixe des topics</label><input id="c-pre" value="maison/energie">
@@ -456,353 +506,360 @@ function soleil(date){const rad=Math.PI/180,J1970=2440588,J2000=2451545,e=rad*23
 function etatSoleil(now){const t=soleil(now);if(now<t.lever)return{nuit:true,fin:t.lever};if(now<t.coucher)return{nuit:false,fin:t.coucher};
   return{nuit:true,fin:soleil(new Date(now.valueOf()+864e5)).lever};}
 const nfk=(x,d=1)=>nf(x,d)+'\u00a0kWh';
-const JOURS=['dim.','lun.','mar.','mer.','jeu.','ven.','sam.'];
+const JOURS=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
+const JC=['dim.','lun.','mar.','mer.','jeu.','ven.','sam.'];
 const pad=n=>String(n).padStart(2,'0');
 const keyOf=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:00`;
 const dayOf=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
-const jourTxt=(d,now)=>{const a=dayOf(d),b=dayOf(now),t=new Date(now);t.setDate(t.getDate()+1);
-  return a===b?"Aujourd'hui":a===dayOf(t)?'Demain':`${JOURS[d.getDay()]} ${d.getDate()}/${d.getMonth()+1}`;};
-const hTxt=d=>`${d.getHours()}\u00a0h`;
+const hh=h=>`${h}\u00a0h`;
 const LS=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v));}catch(e){return null;}};
+function nomJour(day,cap){const t=new Date(),d=new Date(day+'T12:00'),a=dayOf(t);t.setDate(t.getDate()+1);
+  const s=day===a?"aujourd'hui":day===dayOf(t)?'demain':JOURS[d.getDay()];return cap?s[0].toUpperCase()+s.slice(1):s;}
+const IC={
+ sun:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>',
+ part:'<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><g stroke="var(--sun)"><circle cx="9" cy="9" r="3.5"/><path d="M9 2.5v1.5M2.5 9H4M4.4 4.4l1 1M13.6 4.4l-1 1"/></g><path stroke="var(--ink2)" d="M8 19h9.5a3.5 3.5 0 0 0 .3-7 5 5 0 0 0-9.5 1.3A3 3 0 0 0 8 19z" fill="var(--surf)"/></svg>',
+ cloud:'<svg viewBox="0 0 24 24" fill="none" stroke="var(--ink2)" stroke-width="1.8" stroke-linejoin="round"><path d="M7 19h10.5a4 4 0 0 0 .4-8 5.5 5.5 0 0 0-10.6 1.5A3.3 3.3 0 0 0 7 19z"/></svg>',
+ car:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16h16v-3.5l-2.2-4.5H6.2L4 12.5z"/><circle cx="8" cy="17.5" r="1.6"/><circle cx="16" cy="17.5" r="1.6"/></svg>',
+ wash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="2.5"/><circle cx="12" cy="13" r="4.5"/><path d="M7.5 6.5h2"/></svg>',
+ batt:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="7" y="4" width="10" height="17" rx="2"/><path d="M10 2.5h4"/><path d="M10 15h4M10 11.5h4" stroke-linecap="round"/></svg>',
+ clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+ panel:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 17l3-11h12l3 11z"/><path d="M4.6 11.5h14.8M9.5 6l-1.5 11M14.5 6l1.5 11M12 17v4M8 21h8"/></svg>',
+ chart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg>',
+ target:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>',
+ chev:'<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>'};
 
-/* ---------------- données ---------------- */
+/* ================= données ================= */
 const RAW='https://raw.githubusercontent.com/Flyingjonathan/carburant/donnees/energie/';
 const OM='https://api.open-meteo.com/v1/forecast?latitude=50.69&longitude=5.25&hourly=global_tilted_irradiance,temperature_2m,cloud_cover&tilt=35&azimuth=20&timezone=Europe%2FBrussels&past_days=1&forecast_days=4';
 let CAL=null,HIST=null,SUIVI=null,PREV=null;
-const PRIV={mois:null,profil:null};             /* consommation : seulement par MQTT (jamais sur GitHub) */
-const LIVE={soc:{},res:null,pvj:null,mj:null};
+const PRIV={mois:null,profil:null};         /* consommation : seulement par MQTT, jamais par GitHub */
+const LIVE={soc:{},res:null,pvj:null};
 async function getJSON(u){const r=await fetch(u,{cache:'no-cache'});if(!r.ok)throw new Error(r.status);return r.json();}
 async function charger(){
   const t=Date.now();
-  const [cal,hist,suivi]=await Promise.allSettled([getJSON('../donnees/calage.json'),getJSON('../donnees/historique-2026.json'),getJSON(RAW+'suivi.json?'+t)]);
-  if(cal.status==='fulfilled')CAL=cal.value;if(hist.status==='fulfilled')HIST=hist.value;if(suivi.status==='fulfilled')SUIVI=suivi.value;
-  try{const p=await getJSON(OM);const h=p.hourly;
-    PREV={src:'Open-Meteo (direct)',genere:new Date(),h:h.time.map(s=>{const d=new Date(s);d.setHours(d.getHours()-1);return keyOf(d);}),g:h.global_tilted_irradiance,t:h.temperature_2m,c:h.cloud_cover};}
-  catch(e){try{const p=await getJSON(RAW+'prevision.json?'+t);PREV={src:'Open-Meteo (relevé GitHub)',genere:new Date(p.genere),h:p.debut_heure,g:p.g,t:p.t,c:p.nuages};}catch(e2){PREV=null;}}
-  tout();
+  const [c,h,s]=await Promise.allSettled([getJSON('../donnees/calage.json'),getJSON('../donnees/historique-2026.json'),getJSON(RAW+'suivi.json?'+t)]);
+  if(c.status==='fulfilled')CAL=c.value;if(h.status==='fulfilled')HIST=h.value;if(s.status==='fulfilled')SUIVI=s.value;
+  try{const p=await getJSON(OM),x=p.hourly;PREV={src:'Open-Meteo',at:new Date(),h:x.time.map(v=>{const d=new Date(v);d.setHours(d.getHours()-1);return keyOf(d);}),g:x.global_tilted_irradiance,t:x.temperature_2m,c:x.cloud_cover};}
+  catch(e){try{const p=await getJSON(RAW+'prevision.json?'+t);PREV={src:'Open-Meteo (relevé GitHub)',at:new Date(p.genere),h:p.debut_heure,g:p.g,t:p.t,c:p.nuages};}catch(e2){PREV=null;}}
+  calculer();rendre();
 }
 
-/* ---------------- modèle de production (calé sur 2026) ---------------- */
-const INST={actuelle:{lab:'Actuelle',long:'installation actuelle (20 × 245 Wc, SMA 4,6 kW)'},sma:{lab:'Panneaux neufs',long:'nouveaux panneaux 21 × 485 Wc avec le SMA actuel (4,6 kW max)'},
-  '2030':{lab:'Objectif 2030',long:'objectif 2030 : 21 × 485 Wc, Deye 10 kW, injection max 5 kW, sans compensation'}};
+/* ================= modèle (calé sur ta production 2026) ================= */
+const INST={actuelle:'Installation actuelle',sma:'Panneaux neufs + SMA',2030:'Objectif 2030 (Deye)'};
+const INSTL=['actuelle','sma','2030'];
 function modele(g,t,mo,inst){
   if(!(g>0))return 0;
   const M=CAL?CAL.modele:{kc:3.75,gamma:-0.004,kt:0.03,facteur_mois:[.72,1.05,1.06,1.1,1.11,1.25,1.08,1.06,1.13,1.05,.8,.61],echelle_neuf:2.1825};
   const x=g*(1+M.gamma*((t??10)+M.kt*g-25))/1000*(M.facteur_mois[mo]??1);
-  const dc=M.kc*x*(inst==='actuelle'?1:M.echelle_neuf);
-  return Math.min(dc,inst==='2030'?10:4.6);
+  return Math.min(M.kc*x*(inst==='actuelle'?1:M.echelle_neuf),inst==='2030'?10:4.6);
 }
-function profil(mo,h){const p=PRIV.profil&&PRIV.profil[mo];if(p&&p[h]!=null)return p[h];return [0.42,0.38,0.36,0.35,0.35,0.38,0.5,0.62,0.6,0.55,0.55,0.6,0.6,0.55,0.52,0.55,0.65,0.85,0.95,0.9,0.8,0.7,0.6,0.5][h];}
+const PROF0=[.42,.38,.36,.35,.35,.38,.5,.62,.6,.55,.55,.6,.6,.55,.52,.55,.65,.85,.95,.9,.8,.7,.6,.5];
+const profil=(mo,h)=>{const p=PRIV.profil&&PRIV.profil[mo];return p&&p[h]!=null?p[h]:PROF0[h];};
+/* production moyenne par jour en 2026, mois par mois (pour qualifier une journée) */
+function moyJour(mo){if(!HIST)return null;let s=0,n=0;const y0=new Date(2026,0,1);HIST.pv.forEach((v,k)=>{if(v==null)return;const d=new Date(y0.getTime()+k*36e5);if(d.getMonth()===mo){s+=v;n++;}});return n?s/(n/24):null;}
 
-/* ---------------- réglages de l'écran ---------------- */
+/* ================= réglages ================= */
 const ST=Object.assign({inst:'actuelle',batt:'10',vsoc:50,vobj:80,pres:{}},LS('energie-prevision')||{});
+if(!INSTL.includes(ST.inst))ST.inst='actuelle';
 const save=()=>LS('energie-prevision',ST);
 const BK=[['0','aucune'],['5','5'],['10','10'],['16','16'],['32','32'],['res','réseau']];
 const BCAP={'5':5.12,'10':10.24,'16':16,'32':32};
-function boutons(){
-  const mk=(id,list,cur,on,dis)=>{const c=$(id);c.innerHTML='';list.forEach(([k,t])=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.setAttribute('aria-pressed',String(k===cur));if(dis&&dis(k))b.disabled=true;b.onclick=()=>on(k);c.appendChild(b);});};
-  mk('inst',['actuelle','sma','2030'].map(k=>[k,INST[k].lab]),ST.inst,k=>{ST.inst=k;if(k==='2030'&&ST.batt==='res')ST.batt='10';save();tout();});
-  mk('batt',BK,ST.batt,k=>{ST.batt=k;save();tout();},k=>k==='res'&&ST.inst==='2030');
-}
+const battNom=k=>k==='0'?'sans batterie':k==='res'?'la réserve du réseau':`une batterie de ${k}\u00a0kWh`;
 
-/* ---------------- calcul des 72 heures ---------------- */
-let H=[],PLAN=null,SIM={},hIdx=0;
-function construire(){
-  H=[];if(!PREV)return;
+/* ================= calcul ================= */
+let H=[],DAYS=[],PLAN=null,SIM={},JIDX=0,hIdx=0;
+function calculer(){
+  H=[];DAYS=[];if(!PREV)return;
   const now=new Date();now.setMinutes(0,0,0);const k0=keyOf(now);
   let i0=PREV.h.indexOf(k0);if(i0<0)i0=PREV.h.findIndex(k=>k>k0);if(i0<0)return;
-  for(let i=i0;i<Math.min(PREV.h.length,i0+72);i++){
-    const d=new Date(PREV.h[i]),mo=d.getMonth(),g=PREV.g[i]||0,t=PREV.t[i];
-    H.push({d,key:PREV.h[i],day:dayOf(d),hour:d.getHours(),g,c:PREV.c?PREV.c[i]:null,
-      pv:{actuelle:modele(g,t,mo,'actuelle'),sma:modele(g,t,mo,'sma'),'2030':modele(g,t,mo,'2030')},mai:profil(mo,d.getHours())});
-  }
+  for(let i=i0;i<PREV.h.length;i++){const d=new Date(PREV.h[i]),mo=d.getMonth(),g=PREV.g[i]||0,t=PREV.t[i];
+    H.push({d,day:dayOf(d),hour:d.getHours(),g,c:PREV.c?PREV.c[i]:null,pv:{actuelle:modele(g,t,mo,'actuelle'),sma:modele(g,t,mo,'sma'),2030:modele(g,t,mo,'2030')},mai:profil(mo,d.getHours())});}
+  /* jours affichés : aujourd'hui seulement s'il reste du soleil, puis les suivants (3 cartes) */
+  const by=[];H.forEach((o,i)=>{let b=by[by.length-1];if(!b||b.day!==o.day){b={day:o.day,d:o.d,i0:i,i1:i,n:0};by.push(b);}b.i1=i;b.n++;});
+  let list=by.filter(b=>b.n>=6||b===by[0]);
+  const rest=b=>H.slice(b.i0,b.i1+1).reduce((a,o)=>a+o.pv[ST.inst],0);
+  if(list.length&&list[0].day===dayOf(new Date())&&rest(list[0])<0.05)list=list.slice(1);
+  DAYS=list.filter(b=>b.n>=20||b.day===dayOf(new Date())).slice(0,3);
+  if(DAYS.length){const end=DAYS[DAYS.length-1].i1;H=H.slice(0,end+1);}
+  PLAN=planVoiture();SIM={};BK.forEach(([k])=>{if(!(k==='res'&&ST.inst==='2030'))SIM[k]=simuler(k);});
+  if(ST.batt==='res'&&ST.inst==='2030')ST.batt='10';
+  DAYS.forEach(b=>{const seg=H.slice(b.i0,b.i1+1),inst=ST.inst;
+    b.pv=seg.reduce((a,o)=>a+o.pv[inst],0);b.mai=seg.reduce((a,o)=>a+o.mai,0);
+    b.sur=seg.reduce((a,o)=>a+Math.max(0,o.pv[inst]-o.mai),0);
+    b.peak=b.i0;seg.forEach((o,j)=>{if(o.pv[inst]>H[b.peak].pv[inst])b.peak=b.i0+j;});
+    const day=seg.filter(o=>o.hour>=9&&o.hour<=15&&o.c!=null);b.cloud=day.length?day.reduce((a,o)=>a+o.c,0)/day.length:null;
+    const m=moyJour(b.d.getMonth()),ref=m?m*(inst==='actuelle'?1:(CAL?CAL.modele.echelle_neuf:2.18)):null,r=ref?b.pv/ref:null;b.ratio=r;
+    b.q=r==null?1:r<0.45?0:r<0.9?1:r<1.4?2:3;b.qt=['Faible','Moyen','Bon','Très bon'][b.q];
+    b.icon=b.cloud==null?(b.q>=2?'sun':'part'):b.cloud<35?'sun':b.cloud<80?'part':'cloud';
+    /* créneau : heures à au moins 70 % du pic */
+    const pk=H[b.peak].pv[inst];let a=b.peak,z=b.peak;while(a>b.i0&&H[a-1].pv[inst]>=0.7*pk)a--;while(z<b.i1&&H[z+1].pv[inst]>=0.7*pk)z++;b.w=[a,z];
+    /* créneau machines : surplus d'au moins 1 kW */
+    const sm=seg.map((o,j)=>[b.i0+j,o.pv[inst]-o.mai]).filter(x=>x[1]>=1);b.mach=sm.length?[sm[0][0],sm[sm.length-1][0]]:null;});
+  if(JIDX>=DAYS.length)JIDX=0;
 }
 function presente(day){if(ST.pres[day]==null){const d=new Date(day+'T12:00');return d.getDay()===0||d.getDay()===6;}return ST.pres[day];}
-function planVoiture(inst){
-  const need=Math.max(0,75*(ST.vobj-ST.vsoc)/100);let rem=need;const car=H.map(()=>0),src=H.map(()=>'');
-  H.forEach((o,i)=>{if(rem<=0.05||!presente(o.day)||o.hour<8||o.hour>=18)return;const sur=o.pv[inst]-o.mai;if(sur>=1.4){const c=Math.min(sur,7.4,rem);car[i]=c;src[i]='sol';rem-=c;}});
+function planVoiture(){
+  const inst=ST.inst,need=Math.max(0,75*(ST.vobj-ST.vsoc)/100);let rem=need;const car=H.map(()=>0),src=H.map(()=>'');
+  H.forEach((o,i)=>{if(rem<=0.05||!presente(o.day)||o.hour<8||o.hour>=18)return;const s=o.pv[inst]-o.mai;if(s>=1.4){const c=Math.min(s,7.4,rem);car[i]=c;src[i]='sol';rem-=c;}});
   const sol=need-rem;
-  if(rem>0.05)H.forEach((o,i)=>{if(rem<=0.05||o.hour<1||o.hour>=7)return;const c=Math.min(7.4,rem);car[i]+=c;src[i]=src[i]?'mix':'nuit';rem-=c;});
+  if(rem>0.05)H.forEach((o,i)=>{if(rem<=0.05||o.hour<1||o.hour>=7)return;const c=Math.min(7.4,rem);car[i]+=c;src[i]='nuit';rem-=c;});
   return{need,sol,nuit:need-sol-Math.max(0,rem),manque:Math.max(0,rem),car,src};
 }
-function simuler(inst,bk,car){
-  const z=inst==='2030',B=BCAP[bk]||0,U=B*0.9,Pb=B?Math.min(6,0.5*B):0,res=bk==='res'&&!z;
-  let soc=B?Math.min(1,(LIVE.soc[bk]??0)/100)*U:0,bank=res?(LIVE.res||0):0;
-  let imp=0,exp=0,lost=0,cons=0,ev=0;const out=[];
-  H.forEach((o,i)=>{
-    const p=o.pv[inst],hm=o.mai,cv=car[i];
-    const dh=Math.min(p,hm),dc=Math.min(p-dh,cv),sur=p-dh-dc;
-    let ch=0,dis=0;
+function simuler(bk){
+  const inst=ST.inst,z=inst==='2030',B=BCAP[bk]||0,U=B*0.9,Pb=B?Math.min(6,0.5*B):0,res=bk==='res'&&!z,car=PLAN.car;
+  let soc=B?Math.min(1,(LIVE.soc[bk]??0)/100)*U:0,bank=res?(LIVE.res||0):0,imp=0,exp=0,lost=0,cons=0;const out=[];
+  H.forEach((o,i)=>{const p=o.pv[inst],hm=o.mai,cv=car[i],dh=Math.min(p,hm),dc=Math.min(p-dh,cv),sur=p-dh-dc;let ch=0,dis=0;
     if(B){ch=Math.min(sur,Pb,Math.max(0,(U-soc)/0.96));soc+=ch*0.96;}
-    let rest=sur-ch;
-    if(res){bank+=rest;ch=rest;rest=0;}
+    let rest=sur-ch;if(res){bank+=rest;ch=rest;rest=0;}
     let e=rest,l=0;if(z){e=Math.min(rest,5);l=rest-e;}
-    const dH=hm-dh,dC=cv-dc;
-    if(B){dis=Math.min(dH,Pb,soc*0.96);soc-=dis/0.96;}else if(res){dis=Math.min(dH+dC,bank);bank-=dis;}
-    const im=dH+dC-dis;imp+=im;exp+=e;lost+=l;cons+=hm+cv;ev+=dis;
-    out.push({pv:p,mai:hm,car:cv,b:ch-dis,soc:B?soc/U:null,bank:res?bank:null,imp:im,exp:e,lost:l});
-  });
-  return{out,auto:cons>0?1-imp/cons:0,imp,exp,lost,ev,cons,fin:B?soc/U:res?bank:null};
+    const dH=hm-dh,dC=cv-dc;if(B){dis=Math.min(dH,Pb,soc*0.96);soc-=dis/0.96;}else if(res){dis=Math.min(dH+dC,bank);bank-=dis;}
+    const im=dH+dC-dis;imp+=im;exp+=e;lost+=l;cons+=hm+cv;
+    out.push({pv:p,mai:hm,car:cv,b:ch-dis,soc:B?soc/U:null,bank:res?bank:null,imp:im,exp:e,lost:l});});
+  return{out,auto:cons>0?1-imp/cons:0,imp,exp,lost,cons,fin:B?soc/U:res?bank:null};
 }
 
-/* ---------------- graphiques (SVG faits main) ---------------- */
-function svgEl(tag,a,p){return el(tag,a,p);}
-function axeY(svg,W,top,h,max,unit,left){const step=niceStep(max/3);for(let v=0;v<=max+1e-9;v+=step){const y=top+h-h*v/max;
-  svgEl('line',{x1:left,x2:W,y1:y,y2:y,class:v?'gl':'base'},svg);const t=svgEl('text',{x:left-4,y:y+3.5,'text-anchor':'end',class:'ax'},svg);t.textContent=nf(v,step<1?1:0)+(v===0?'':'');}
-  const u=svgEl('text',{x:left-4,y:top-6,'text-anchor':'end',class:'ax'},svg);u.textContent=unit;}
-function niceStep(x){const p=Math.pow(10,Math.floor(Math.log10(x||1))),m=x/p;return (m<=1?1:m<=2?2:m<=2.5?2.5:m<=5?5:10)*p;}
+/* ================= navigation ================= */
+const PAGES={home:'Prévision soleil',jour:'Heure par heure',voit:'Voiture',batt:'Batteries',futur:'Future installation',bilan:'Bilan 2026',fiab:'Prévision fiable ?'};
+let PAGE='home';
+function go(p,push=true){PAGE=p;Object.keys(PAGES).forEach(k=>$('pg-'+k).hidden=k!==p);$('ttl').textContent=PAGES[p];$('back').hidden=p==='home';
+  if(push){try{history.pushState({p},'');}catch(e){}}window.scrollTo(0,0);rendre();}
+addEventListener('popstate',e=>go(e.state&&e.state.p||'home',false));
+$('back').onclick=()=>{if(history.state&&history.state.p&&history.state.p!=='home')history.back();else go('home',false);};
+try{history.replaceState({p:'home'},'');}catch(e){}
+
+function rendre(){
+  ({home:pHome,jour:pJour,voit:pVoit,batt:pBatt,futur:pFutur,bilan:pBilan,fiab:pFiab})[PAGE]();
+}
+
+/* ================= ACCUEIL ================= */
+function pHome(){
+  const m=$('meta');m.innerHTML=`<i class="dot ${client&&client.connected?'ok':''}"></i><span>${PREV?`Météo du ${PREV.at.toLocaleDateString('fr-BE',{weekday:'short',day:'numeric'})} à ${PREV.at.getHours()}\u00a0h${pad(PREV.at.getMinutes())}`:'Prévision en cours de chargement'} · ${INST[ST.inst]}${ST.batt!=='0'?' · '+(ST.batt==='res'?'réserve réseau':ST.batt+'\u00a0kWh'):''}</span>`;
+  $('bannerI').innerHTML=ST.inst!=='actuelle'?`<div class="banner"><span>Simulation : <b>${INST[ST.inst]}</b></span><button id="binst">Revenir à l'actuelle</button></div>`:'';
+  if($('binst'))$('binst').onclick=()=>{ST.inst='actuelle';save();calculer();rendre();};
+  const D=$('days3');D.innerHTML='';
+  if(!DAYS.length){$('conseils').innerHTML='<h2>Mes conseils</h2><div class="tip3"><span>'+(PREV?'Pas de prévision pour les prochains jours.':'Impossible de lire la météo pour le moment.')+'</span></div>';menu();return;}
+  DAYS.forEach((b,j)=>{const e=document.createElement('button');e.className='dc';e.type='button';
+    e.innerHTML=`<div class="n">${nomJour(b.day,true)}</div><span class="ic">${IC[b.icon].replace('stroke="currentColor"','stroke="var(--sun)"')}</span><div class="v">${nf(b.pv,b.pv<10?1:0)}</div><div class="u">kWh de soleil</div><span class="q q${b.q}">${b.qt}</span>`;
+    e.onclick=()=>{JIDX=j;hIdx=b.peak;go('jour');};D.appendChild(e);});
+  /* conseils */
+  const inst=ST.inst,best=DAYS.reduce((a,b)=>b.pv>a.pv?b:a,DAYS[0]),C=$('conseils');C.innerHTML='<h2>Mes conseils</h2>';
+  const tip=(ic,cls,html,small,on)=>{const e=document.createElement('div');e.className='tip3'+(on?' link':'');e.innerHTML=`<span class="bubble ${cls}">${IC[ic]}</span><div>${html}${small?`<small>${small}</small>`:''}</div>`;if(on)e.onclick=on;C.appendChild(e);};
+  const mach=DAYS.find(b=>b.mach);
+  if(mach)tip('wash','b-sun',`Machines (lessive, vaisselle, boiler) : <b>${nomJour(mach.day)} entre ${hh(H[mach.mach[0]].hour)} et ${hh(H[mach.mach[1]].hour+1)}</b>`,'Le soleil couvrira leur consommation.',()=>{JIDX=DAYS.indexOf(mach);hIdx=mach.mach[0];go('jour');});
+  else tip('wash','b-sun',best.pv>0.3?`Le plus de soleil : <b>${nomJour(best.day)} vers ${hh(H[best.peak].hour)}</b>`:'<b>Presque pas de soleil</b> ces prochains jours',best.pv>0.3?`Mais pas assez pour couvrir une machine (${kw(H[best.peak].pv[inst])} au mieux) : l'heure ne change presque rien.`:"L'heure de tes machines ne change rien.",()=>{JIDX=DAYS.indexOf(best);hIdx=best.peak;go('jour');});
+  const P=PLAN;
+  if(P.need<0.1)tip('car','b-car','Voiture : <b>rien à charger</b>',`Elle est déjà à ${ST.vobj} %.`,()=>go('voit'));
+  else if(P.sol>0.5){const first=P.src.findIndex(s=>s==='sol');tip('car','b-car',`Voiture : <b>branche-la ${nomJour(H[first].day)} vers ${hh(H[first].hour)}</b>`,`${nfk(P.sol)} au soleil sur ${nfk(P.need)}${P.nuit>0.1?`, le reste la nuit`:''}.`,()=>go('voit'));}
+  else tip('car','b-car',`Voiture : <b>charge-la la nuit</b>`,`Pas assez de surplus pour ${nfk(P.need)} (${ST.vsoc} → ${ST.vobj} %). Touche pour changer.`,()=>go('voit'));
+  if(ST.batt!=='0'){const S=SIM[ST.batt];let mx=0,mi=0;S.out.forEach((o,i)=>{const v=o.soc??o.bank;if(v>mx){mx=v;mi=i;}});
+    const isR=ST.batt==='res';
+    tip('batt','b-bat',isR?(mx>0.5?`Réserve du réseau : <b>+${nfk(mx)}</b> d'ici ${nomJour(H[mi].day)}`:'Réserve du réseau : <b>reste vide</b>'):(mx>0.97?`Batterie ${ST.batt}\u00a0kWh : <b>pleine ${nomJour(H[mi].day)} vers ${hh(H[mi].hour)}</b>`:mx>0.05?`Batterie ${ST.batt}\u00a0kWh : <b>monterait à ${nf(mx*100)} %</b> ${nomJour(H[mi].day)}`:`Batterie ${ST.batt}\u00a0kWh : <b>resterait vide</b>`),
+      `Autonomie sur ces jours : ${nf(S.auto*100)} % (${nf(SIM['0'].auto*100)} % sans batterie).`,()=>go('batt'));}
+  menu();
+}
+function menu(){
+  const M=$('menu');M.innerHTML='';
+  const row=(ic,cls,t,s,p)=>{const e=document.createElement('button');e.type='button';e.className='mi';e.innerHTML=`<span class="bubble ${cls}">${IC[ic]}</span><span class="t"><b>${t}</b><span>${s}</span></span>${IC.chev}`;e.onclick=()=>go(p);M.appendChild(e);};
+  const S=SIM[ST.batt],P=PLAN;
+  row('clock','b-sun','Heure par heure','La courbe et le schéma animé','jour');
+  row('car','b-car','Voiture',P?(P.need<0.1?'Rien à charger':`${ST.vsoc} → ${ST.vobj} % · ${nfk(P.need)} à charger`):'—','voit');
+  row('batt','b-bat','Batteries',S?`${ST.batt==='0'?'Aucune':ST.batt==='res'?'Réserve réseau':ST.batt+'\u00a0kWh'} · ${nf(S.auto*100)} % d'autonomie ces jours-ci`:'Comparer les tailles','batt');
+  const tA=DAYS.reduce((a,b)=>a+H.slice(b.i0,b.i1+1).reduce((x,o)=>x+o.pv.actuelle,0),0),tD=DAYS.reduce((a,b)=>a+H.slice(b.i0,b.i1+1).reduce((x,o)=>x+o.pv['2030'],0),0);
+  row('panel','b-grid','Future installation',tA>0.1?`Panneaux neufs : ×${nf(tD/tA,1)} de soleil ces jours-ci`:'Panneaux neufs et Deye','futur');
+  let bil='Production et consommation';if(PRIV.mois&&HIST){const s=i=>PRIV.mois.reduce((a,m)=>a+(m?m[i]:0),0);const b=s(0)-s(3);bil=`Compteur ${b>=0?'+':'−'}${nf(Math.abs(b))}\u00a0kWh au 17/12`;}
+  row('chart','b-ink','Bilan 2026',bil,'bilan');
+  row('target','b-ink','Prévision fiable ?',CAL?`Écart moyen ${nf(CAL.ecart_journalier.median*100)} % sur une journée (2026)`:'Prévu comparé au réel','fiab');
+}
+
+/* ================= HEURE PAR HEURE ================= */
+function pJour(){
+  if(!DAYS.length)return;
+  const C=$('jchips');C.innerHTML='';DAYS.forEach((b,j)=>{const e=document.createElement('button');e.textContent=nomJour(b.day,true);e.setAttribute('aria-pressed',String(j===JIDX));e.onclick=()=>{JIDX=j;hIdx=DAYS[j].peak;pJour();};C.appendChild(e);});
+  const b=DAYS[JIDX],inst=ST.inst;if(hIdx<b.i0||hIdx>b.i1)hIdx=b.peak;
+  const carS=PLAN.car.slice(b.i0,b.i1+1).reduce((a,c,j)=>a+(PLAN.src[b.i0+j]==='sol'?c:0),0);
+  $('jkpi').innerHTML=`<div class="k"><span>Soleil prévu</span><b>${nf(b.pv,1)}</b><small>kWh · ${b.qt.toLowerCase()}</small></div><div class="k"><span>Maison</span><b>${nf(b.mai,1)}</b><small>kWh (hors voiture)</small></div><div class="k"><span>Pic</span><b>${nf(H[b.peak].pv[inst],1)}</b><small>kW vers ${hh(H[b.peak].hour)}</small></div>`;
+  $('jlead').innerHTML=b.pv<0.3?`<b>Presque pas de soleil ${nomJour(b.day)}.</b> La maison vivra sur le réseau${ST.batt!=='0'&&SIM[ST.batt].out.slice(b.i0,b.i1+1).some(o=>(o.soc??0)>0.05||(o.bank??0)>0.2)?' et la batterie':''}.`:
+    `Le meilleur moment : <b>de ${hh(H[b.w[0]].hour)} à ${hh(H[b.w[1]].hour+1)}</b>.${b.sur>0.2?` Le soleil dépasse la consommation de la maison de ${nfk(b.sur)} sur la journée.`:' Le soleil ne dépasse pas la consommation de la maison.'}${carS>0.1?` La voiture peut prendre ${nfk(carS)} au soleil.`:''}`;
+  courbeJour(b);
+  const sl=$('hsl');sl.min=b.i0;sl.max=b.i1;sl.value=hIdx;heure();
+}
+function svgEl(t,a,p){return el(t,a,p);}
+function niceStep(x){const p=Math.pow(10,Math.floor(Math.log10(x||1))),m=x/p;return(m<=1?1:m<=2?2:m<=2.5?2.5:m<=5?5:10)*p;}
 function niceMax(x){const s=niceStep(x/3);return Math.max(s,Math.ceil(x/s)*s);}
+function axeY(svg,W,top,h,max,unit,left){const st=niceStep(max/3);for(let v=0;v<=max+1e-9;v+=st){const y=top+h-h*v/max;svgEl('line',{x1:left,x2:W,y1:y,y2:y,class:v?'gl':'base'},svg);const t=svgEl('text',{x:left-5,y:y+3.5,'text-anchor':'end',class:'ax'},svg);t.textContent=nf(v,st<1?1:0);}
+  const u=svgEl('text',{x:left-5,y:top-6,'text-anchor':'end',class:'ax'},svg);u.textContent=unit;}
 function survol(box,svg,W,left,n,xOf,html,onpick){
   const tip=document.createElement('div');tip.className='tip';tip.hidden=true;box.appendChild(tip);
   const cross=svgEl('line',{class:'base',y1:0,y2:svg.getAttribute('height'),opacity:0},svg);
-  const pick=ev=>{const r=svg.getBoundingClientRect(),x=(ev.touches?ev.touches[0].clientX:ev.clientX)-r.left;let i=Math.round((x*W/r.width-left)/((W-left)/n)-0.5);i=Math.max(0,Math.min(n-1,i));return i;};
-  const show=ev=>{const i=pick(ev);const x=xOf(i);cross.setAttribute('x1',x);cross.setAttribute('x2',x);cross.setAttribute('opacity',1);
-    tip.innerHTML=html(i);tip.hidden=false;const r=svg.getBoundingClientRect(),px=x*r.width/W;tip.style.left=Math.min(Math.max(0,px-tip.offsetWidth/2),r.width-tip.offsetWidth)+'px';tip.style.top='-6px';tip.style.transform='translateY(-100%)';};
-  svg.addEventListener('pointermove',show);svg.addEventListener('pointerdown',ev=>{show(ev);if(onpick)onpick(pick(ev));});
-  svg.addEventListener('pointerleave',()=>{tip.hidden=true;cross.setAttribute('opacity',0);});
+  const pick=ev=>{const r=svg.getBoundingClientRect(),x=ev.clientX-r.left;return Math.max(0,Math.min(n-1,Math.round((x*W/r.width-left)/((W-left)/n)-0.5)));};
+  const show=ev=>{const i=pick(ev),x=xOf(i);cross.setAttribute('x1',x);cross.setAttribute('x2',x);cross.setAttribute('opacity',1);tip.innerHTML=html(i);tip.hidden=false;
+    const r=svg.getBoundingClientRect(),px=x*r.width/W;tip.style.left=Math.min(Math.max(0,px-tip.offsetWidth/2),r.width-tip.offsetWidth)+'px';tip.style.top='-6px';tip.style.transform='translateY(-100%)';};
+  svg.addEventListener('pointermove',show);svg.addEventListener('pointerdown',ev=>{show(ev);if(onpick)onpick(pick(ev));});svg.addEventListener('pointerleave',()=>{tip.hidden=true;cross.setAttribute('opacity',0);});
 }
-function graph72(){
-  const box=$('c72');box.innerHTML='';if(!H.length)return;
-  const inst=ST.inst,S=SIM[ST.batt],W=Math.max(300,box.clientWidth||600),Hh=206,top=14,left=30,bot=38,ph=Hh-top-bot,n=H.length,cw=(W-left)/n;
-  const svg=svgEl('svg',{viewBox:`0 0 ${W} ${Hh}`,width:W,height:Hh,role:'img','aria-label':'Production et consommation prévues sur 72 heures'},box);
-  const max=niceMax(Math.max(1,...H.map(o=>Math.max(o.pv[inst],o.mai))));
-  axeY(svg,W,top,ph,max,'kW',left);
-  const X=i=>left+cw*(i+0.5),Y=v=>top+ph-ph*v/max;
-  H.forEach((o,i)=>{if(o.hour===0||i===0){const x=left+cw*i;if(i)svgEl('line',{x1:x,x2:x,y1:top,y2:top+ph+14,class:'gl'},svg);
-    const nx=H.findIndex((q,j)=>j>i&&q.hour===0),seg=(nx<0?n:nx)-i;if(seg*cw<64&&i===0)return;
-    const t=svgEl('text',{x:x+4,y:Hh-4,class:'ax'},svg);t.textContent=jourTxt(o.d,H[0].d);}});
-  /* voiture : bande sous le graphique (rose = au soleil, bleu = la nuit sur le réseau) */
-  const yv=top+ph+5;svgEl('rect',{x:left,y:yv,width:W-left,height:8,rx:2,fill:css('--hair'),opacity:.6},svg);
-  H.forEach((o,i)=>{const c=PLAN.car[i];if(c>0.05)svgEl('rect',{x:left+cw*i,y:yv,width:Math.max(1.5,cw),height:8,fill:css(PLAN.src[i]==='sol'?'--car':'--grid')},svg);});
-  const tv=svgEl('text',{x:left-4,y:yv+7,'text-anchor':'end',class:'ax'},svg);tv.textContent='VE';
-  /* production : aire orange */
-  let d=`M${X(0)},${Y(0)}`;H.forEach((o,i)=>d+=` L${X(i)},${Y(o.pv[inst])}`);d+=` L${X(n-1)},${Y(0)} Z`;
-  svgEl('path',{d,fill:css('--sun'),opacity:.18},svg);
-  let l='';H.forEach((o,i)=>l+=`${i?'L':'M'}${X(i)},${Y(o.pv[inst])}`);svgEl('path',{d:l,fill:'none',stroke:css('--sun'),'stroke-width':2,'stroke-linejoin':'round'},svg);
-  let m='';H.forEach((o,i)=>m+=`${i?'L':'M'}${X(i)},${Y(o.mai)}`);svgEl('path',{d:m,fill:'none',stroke:css('--ink2'),'stroke-width':2,'stroke-linejoin':'round'},svg);
-  const mark=svgEl('line',{x1:X(hIdx),x2:X(hIdx),y1:top,y2:top+ph,stroke:css('--ink'),'stroke-width':1.5,'stroke-dasharray':'3 3'},svg);mark.id='mark72';
-  survol(box,svg,W,left,n,X,i=>{const o=H[i],c=PLAN.car[i];return `<b>${jourTxt(o.d,H[0].d)} ${hTxt(o.d)}</b><br>Soleil <b>${kw(o.pv[inst])}</b><br>Maison <b>${kw(o.mai)}</b>${c>0.05?`<br>Voiture <b>${kw(c)}</b> ${PLAN.src[i]==='sol'?'au soleil':'réseau'}`:''}${o.c!=null?`<br>Nuages ${nf(o.c)} %`:''}`;},i=>{hIdx=i;$('hsl').value=i;heure();});
-  $('leg72').innerHTML=`<span><i style="background:var(--sun)"></i>Soleil prévu (${INST[inst].lab.toLowerCase()})</span><span><i style="background:var(--ink2)"></i>Maison (profil ${PRIV.profil?'2026':'type'})</span><span><i class="sq" style="background:var(--car)"></i>VE au soleil</span><span><i class="sq" style="background:var(--grid)"></i>VE la nuit</span>`;
-  /* batterie */
-  const bb=$('cbat');bb.innerHTML='';
-  if(!S||(S.out[0].soc==null&&S.out[0].bank==null))return;
-  const isRes=S.out[0].bank!=null,Hb=88,phb=Hb-top-8,svb=svgEl('svg',{viewBox:`0 0 ${W} ${Hb}`,width:W,height:Hb,role:'img','aria-label':'Charge de la batterie simulée'},bb);
-  const vals=S.out.map(o=>isRes?o.bank:o.soc*100),mb=isRes?niceMax(Math.max(1,...vals)):100;
-  axeY(svb,W,top,phb,mb,isRes?'kWh':'%',left);
-  const Yb=v=>top+phb-phb*v/mb;let p='';vals.forEach((v,i)=>p+=`${i?'L':'M'}${X(i)},${Yb(v)}`);
-  svgEl('path',{d:p,fill:'none',stroke:css('--batt'),'stroke-width':2},svb);
-  const t=svgEl('text',{x:W,y:top-4,'text-anchor':'end',class:'ax'},svb);t.textContent=isRes?'Réserve du réseau (solde)':`Batterie ${ST.batt} kWh simulée (charge)`;
-  survol(bb,svb,W,left,n,X,i=>`<b>${jourTxt(H[i].d,H[0].d)} ${hTxt(H[i].d)}</b><br>${isRes?'Solde':'Charge'} <b>${isRes?nfk(vals[i]):nf(vals[i])+' %'}</b>`,i=>{hIdx=i;$('hsl').value=i;heure();});
-}
-function barres(boxId,cats,series,unit,tipf){
-  const box=$(boxId);box.innerHTML='';const W=Math.max(300,box.clientWidth||600),Hh=200,top=14,left=36,bot=20,ph=Hh-top-bot,n=cats.length,cw=(W-left)/n;
-  const svg=svgEl('svg',{viewBox:`0 0 ${W} ${Hh}`,width:W,height:Hh,role:'img'},box);
-  const groups=[...new Set(series.map(s=>s.g))],gw=Math.min(22,(cw-6)/groups.length);
-  const tot=(i,g)=>series.filter(s=>s.g===g).reduce((a,s)=>a+(s.v[i]||0),0);
-  const max=niceMax(Math.max(1,...cats.flatMap((_,i)=>groups.map(g=>tot(i,g)))));
-  axeY(svg,W,top,ph,max,unit,left);const Y=v=>top+ph-ph*v/max;
-  cats.forEach((c,i)=>{const x0=left+cw*i+(cw-gw*groups.length-2*(groups.length-1))/2;
-    groups.forEach((g,gi)=>{let acc=0;series.filter(s=>s.g===g).forEach(s=>{const v=s.v[i]||0;if(v<=0)return;const y1=Y(acc+v),y0=Y(acc);
-      svgEl('rect',{x:x0+gi*(gw+2),y:y1+(acc>0?1:0),width:gw,height:Math.max(0.5,y0-y1-(acc>0?1:0)),rx:acc>0?0:2,fill:s.c,opacity:s.o??1},svg);acc+=v;});});
-    const t=svgEl('text',{x:left+cw*(i+0.5),y:Hh-5,'text-anchor':'middle',class:'ax'},svg);t.textContent=c;});
-  survol(box,svg,W,left,n,i=>left+cw*(i+0.5),tipf);
-}
-
-/* ---------------- onglet 72 h ---------------- */
-function tout(){
-  boutons();construire();
-  if(!H.length){$('strat').innerHTML='<li>'+(PREV?'Prévision indisponible pour les heures à venir.':'Impossible de lire la prévision météo pour le moment (connexion ?).')+'</li>';return;}
-  PLAN=planVoiture(ST.inst);SIM={};BK.forEach(([k])=>{if(!(k==='res'&&ST.inst==='2030'))SIM[k]=simuler(ST.inst,k,PLAN.car);});
-  hIdx=Math.min(hIdx,H.length-1);$('hsl').max=H.length-1;
-  jours();strategie();graph72();voiture();scenarios();heure();bilan();fiab();
-  const M=CAL&&CAL.modele;
-  $('src72').innerHTML=`Météo : ${PREV.src}, calculée pour ton toit (35°, orienté 200°). Modèle calé sur ta production 2026${M?` (écart médian sur une journée : ${nf(CAL.ecart_journalier.median*100)} %)`:''}. Consommation de la maison : ${PRIV.profil?'ton profil horaire moyen du mois, mesuré en 2026':'profil type (connecte-toi pour utiliser ton profil 2026)'}.`;
-}
-function jours(){
-  const c=$('days');c.innerHTML='';const inst=ST.inst,by={};
-  H.forEach((o,i)=>{(by[o.day]=by[o.day]||{d:o.d,pv:0,mai:0,sur:0,i0:i,best:null,car:0,h:0});const b=by[o.day];b.pv+=o.pv[inst];b.mai+=o.mai;b.sur+=Math.max(0,o.pv[inst]-o.mai);b.car+=PLAN.src[i]==='sol'?PLAN.car[i]:0;b.h++;
-    if(!b.best||o.pv[inst]>H[b.best].pv[inst])b.best=i;});
-  const maxpv=Math.max(1,...Object.values(by).map(b=>b.pv));
-  Object.values(by).forEach(b=>{if(b.h<3)return;const e=document.createElement('div');e.className='day';
-    const cov=b.mai>0?Math.min(1,(b.pv-b.sur)/b.mai):0,bh=H[b.best];
-    e.innerHTML=`<div class="d1">${jourTxt(b.d,H[0].d)}${b.h<24?` <span style="font-weight:400">(dès ${hTxt(H[b.i0].d)})</span>`:''}</div><div class="d2">${nf(b.pv,1)} <small>kWh de soleil</small></div>
-      <div class="d3">${b.sur>0.1?`Surplus ${nfk(b.sur)}`:'Pas de surplus'}${bh&&bh.pv[inst]>0.3?` · pic ${kw(bh.pv[inst])} vers ${hTxt(bh.d)}`:''}${b.car>0.1?`<br>Voiture : ${nfk(b.car)} au soleil`:''}</div><div class="bar"><i style="width:${Math.round(100*b.pv/maxpv)}%"></i></div>`;
-    e.onclick=()=>{hIdx=bh&&bh.pv[inst]>0.05?b.best:b.i0;$('hsl').value=hIdx;heure();$('hsl').scrollIntoView({behavior:'smooth',block:'center'});};
-    c.appendChild(e);});
-}
-function strategie(){
-  const inst=ST.inst,tot=H.reduce((a,o)=>a+o.pv[inst],0),sur=H.reduce((a,o)=>a+Math.max(0,o.pv[inst]-o.mai),0),S=SIM[ST.batt]||SIM['0'];
-  const best=[...H.keys()].sort((a,b)=>H[b].pv[inst]-H[a].pv[inst])[0],bo=H[best];
-  const parts=[];
-  parts.push(`<b>${nfk(tot)}</b> de soleil prévus sur 72 h, pour ${nfk(H.reduce((a,o,i)=>a+o.mai+PLAN.car[i],0))} consommés.`);
-  if(bo&&bo.pv[inst]>0.3)parts.push(`Meilleur moment : <b>${jourTxt(bo.d,H[0].d).toLowerCase()} vers ${hTxt(bo.d)}</b> (${kw(bo.pv[inst])}) : lance lave-linge, lave-vaisselle ou boiler à ce moment-là.`);
-  if(PLAN.need>0.1)parts.push(PLAN.sol>0.5?`Voiture : le soleil peut donner <b>${nfk(PLAN.sol)}</b> sur ${nfk(PLAN.need)}${PLAN.nuit>0.1?`, le reste (${nfk(PLAN.nuit)}) la nuit`:''}.`:`Voiture : pas assez de surplus pour la charger au soleil, ${nfk(PLAN.need)} à prendre la nuit.`);
-  if(sur<0.5)parts.push(`Presque pas de surplus : ${ST.batt==='0'?'une batterie':'la batterie'} ne se remplirait pas.`);
-  parts.push(`Autonomie sur ces 72 h : <b>${nf(S.auto*100)} %</b>${ST.batt!=='0'?` avec ${ST.batt==='res'?'la réserve du réseau':ST.batt+'\u00a0kWh'} (${nf(SIM['0'].auto*100)} % sans)`:''}.`);
-  $('strat').innerHTML=parts.map(x=>`<li>${x}</li>`).join('');
-}
-function voiture(){
-  $('vsoc').value=ST.vsoc;$('vobj').value=ST.vobj;$('vsocO').textContent=ST.vsoc+' %';$('vobjO').textContent=ST.vobj+' %';
-  const p=$('pres');p.innerHTML='';[...new Set(H.map(o=>o.day))].forEach(d=>{const dd=new Date(d+'T12:00');if(H.filter(o=>o.day===d&&o.hour>=8&&o.hour<18).length<2)return;
-    const l=document.createElement('label');const c=document.createElement('input');c.type='checkbox';c.checked=presente(d);c.onchange=()=>{ST.pres[d]=c.checked;save();tout();};
-    l.append(c,document.createTextNode(jourTxt(dd,H[0].d)));p.appendChild(l);});
-  const ul=$('plan');ul.innerHTML='';const li=(tag,cls,txt)=>{const e=document.createElement('li');e.innerHTML=`<span class="tag ${cls}">${tag}</span><span>${txt}</span>`;ul.appendChild(e);};
-  if(PLAN.need<0.1){li('OK','sol','Rien à charger : la voiture est déjà à son objectif.');return;}
-  /* regroupe les heures consécutives */
-  const blocs=[];PLAN.car.forEach((c,i)=>{if(c<=0.05)return;const s=PLAN.src[i]==='sol'?'sol':'nuit',last=blocs[blocs.length-1];
-    if(last&&last.s===s&&last.j===i-1){last.j=i;last.e+=c;}else blocs.push({s,i,j:i,e:c});});
-  blocs.forEach(b=>{const a=H[b.i].d,z=new Date(H[b.j].d);z.setHours(z.getHours()+1);
-    li(b.s==='sol'?'Soleil':'Nuit',b.s,`<b>${jourTxt(a,H[0].d)} ${hTxt(a)} – ${hTxt(z)}</b> : ${nfk(b.e)}${b.s==='sol'?' (brancher avant)':' sur le réseau'}`);});
-  if(PLAN.manque>0.1)li('Manque','nuit',`${nfk(PLAN.manque)} ne tiennent pas dans les 72 h.`);
-  const reg=ST.inst==='2030'?"Après 2030, chaque kWh pris au soleil plutôt que la nuit est un kWh qui n'est pas acheté.":"Avec ton compteur qui tourne à l'envers, charger au soleil ou la nuit coûte pareil : ça ne joue que sur l'autonomie.";
-  li('Info','nuit',`Besoin : ${nfk(PLAN.need)} (${ST.vsoc} → ${ST.vobj} % de 75 kWh). ${reg}`);
-}
-function scenarios(){
-  const tb=$('scen');tb.innerHTML='';const z=ST.inst==='2030';
-  $('thExp').innerHTML=z?'Perdu<br>(&gt; 5 kW)':'Envoyé<br>au réseau';
-  $('scSub').textContent=`${INST[ST.inst].long[0].toUpperCase()+INST[ST.inst].long.slice(1)}. Voiture selon le plan ci-dessus. Batteries au départ : ${Object.keys(LIVE.soc).length?'état actuel des batteries virtuelles':'vides'}.`;
-  BK.forEach(([k,t])=>{const S=SIM[k];if(!S)return;const tr=document.createElement('tr');tr.className='clk'+(k===ST.batt?' sel':'');tr.onclick=()=>{ST.batt=k;save();tout();};
-    const fin=S.fin==null?'–':k==='res'?nfk(S.fin):nf(S.fin*100)+' %';
-    [k==='0'?'aucune':k==='res'?'Réseau':t+' kWh',nf(S.auto*100)+' %',nfk(S.imp,0),nfk(z?S.lost:S.exp,0),fin].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td);});tb.appendChild(tr);});
+function courbeJour(b){
+  const box=$('jchart');box.innerHTML='';const inst=ST.inst,idx=[];for(let i=b.i0;i<=b.i1;i++)idx.push(i);
+  const W=Math.max(300,box.clientWidth||600),Hh=200,top=16,left=30,bot=36,ph=Hh-top-bot,n=idx.length,cw=(W-left)/n;
+  const svg=svgEl('svg',{viewBox:`0 0 ${W} ${Hh}`,width:W,height:Hh,role:'img','aria-label':'Soleil et consommation prévus heure par heure'},box);
+  const max=niceMax(Math.max(1,...idx.map(i=>Math.max(H[i].pv[inst],H[i].mai))));axeY(svg,W,top,ph,max,'kW',left);
+  const X=j=>left+cw*(j+0.5),Y=v=>top+ph-ph*v/max;
+  /* créneau conseillé */
+  if(b.pv>0.3)svgEl('rect',{x:left+cw*(b.w[0]-b.i0),y:top,width:cw*(b.w[1]-b.w[0]+1),height:ph,fill:css('--sun'),opacity:.08},svg);
+  let d=`M${X(0)},${Y(0)}`;idx.forEach((i,j)=>d+=` L${X(j)},${Y(H[i].pv[inst])}`);d+=` L${X(n-1)},${Y(0)} Z`;svgEl('path',{d,fill:css('--sun'),opacity:.2},svg);
+  let l='';idx.forEach((i,j)=>l+=`${j?'L':'M'}${X(j)},${Y(H[i].pv[inst])}`);svgEl('path',{d:l,fill:'none',stroke:css('--sun'),'stroke-width':2.5,'stroke-linejoin':'round'},svg);
+  let m='';idx.forEach((i,j)=>m+=`${j?'L':'M'}${X(j)},${Y(H[i].mai)}`);svgEl('path',{d:m,fill:'none',stroke:css('--ink2'),'stroke-width':2,'stroke-linejoin':'round'},svg);
+  idx.forEach((i,j)=>{if(H[i].hour%3===0){const t=svgEl('text',{x:X(j),y:top+ph+14,'text-anchor':'middle',class:'ax'},svg);t.textContent=hh(H[i].hour);}});
+  const yv=top+ph+21;svgEl('rect',{x:left,y:yv,width:W-left,height:8,rx:2,fill:css('--hair'),opacity:.7},svg);
+  idx.forEach((i,j)=>{const c=PLAN.car[i];if(c>0.05)svgEl('rect',{x:left+cw*j,y:yv,width:Math.max(1.5,cw),height:8,fill:css(PLAN.src[i]==='sol'?'--car':'--grid')},svg);});
+  const tv=svgEl('text',{x:left-5,y:yv+7.5,'text-anchor':'end',class:'ax'},svg);tv.textContent='VE';
+  const mk=svgEl('line',{y1:top,y2:top+ph,stroke:css('--ink'),'stroke-width':1.5,'stroke-dasharray':'3 3'},svg);mk.id='mk';
+  survol(box,svg,W,left,n,X,j=>{const o=H[idx[j]],c=PLAN.car[idx[j]];return `<b>${hh(o.hour)}</b><br>Soleil <b>${kw(o.pv[inst])}</b><br>Maison <b>${kw(o.mai)}</b>${c>0.05?`<br>Voiture <b>${kw(c)}</b> ${PLAN.src[idx[j]]==='sol'?'au soleil':'réseau'}`:''}${o.c!=null?`<br>Nuages ${nf(o.c)} %`:''}`;},j=>{hIdx=idx[j];$('hsl').value=hIdx;heure();});
+  $('jleg').innerHTML='<span><i style="background:var(--sun)"></i>Soleil prévu</span><span><i style="background:var(--ink2)"></i>Maison</span><span><i class="sq" style="background:var(--car)"></i>Voiture au soleil</span><span><i class="sq" style="background:var(--grid)"></i>Voiture la nuit</span>';
 }
 function heure(){
-  if(!H.length)return;const o=H[hIdx],S=SIM[ST.batt],r=S.out[hIdx],bk=ST.batt;
-  $('hlab').textContent=`${jourTxt(o.d,H[0].d)} ${hTxt(o.d)}`;
-  const isRes=r.bank!=null;
+  if(!H.length||!SIM[ST.batt])return;const o=H[hIdx],r=SIM[ST.batt].out[hIdx],bk=ST.batt,isRes=r.bank!=null;
+  $('hlab').textContent=hh(o.hour);
   afficher({pv:r.pv,maison:r.mai,voiture:r.car,batterie:bk==='0'?0:r.b,soc:bk!=='0'&&!isRes?r.soc:undefined,res:isRes?r.bank:undefined,batCar:isRes,sim:bk!=='0',cut:r.lost});
-  $('sch').classList.toggle('nobatt',bk==='0');
-  $('t-blab').textContent=bk==='0'?'Batterie':isRes?'Réserve du réseau':`${bk} kWh (simulée)`;
-  const m=$('mark72');if(m){const box=$('c72').querySelector('svg'),W=+box.getAttribute('width'),cw=(W-30)/H.length,x=30+cw*(hIdx+0.5);m.setAttribute('x1',x);m.setAttribute('x2',x);}
+  $('sch').classList.toggle('nobatt',bk==='0');$('t-blab').textContent=bk==='0'?'Batterie':isRes?'Réserve du réseau':`${bk} kWh (simulée)`;
+  const mk=$('mk');if(mk){const b=DAYS[JIDX],svg=$('jchart').querySelector('svg'),W=+svg.getAttribute('width'),cw=(W-30)/(b.i1-b.i0+1),x=30+cw*(hIdx-b.i0+0.5);mk.setAttribute('x1',x);mk.setAttribute('x2',x);}
 }
 let playT=0;
 $('hsl').addEventListener('input',()=>{hIdx=+$('hsl').value;heure();});
 $('play').addEventListener('click',()=>{if(playT){clearInterval(playT);playT=0;$('play').textContent='▶';return;}$('play').textContent='❚❚';
-  playT=setInterval(()=>{hIdx=(hIdx+1)%H.length;$('hsl').value=hIdx;heure();},900);});
-['vsoc','vobj'].forEach(id=>$(id).addEventListener('input',()=>{ST[id]=+$(id).value;if(ST.vobj<ST.vsoc&&id==='vsoc')ST.vobj=ST.vsoc;save();tout();}));
+  playT=setInterval(()=>{const b=DAYS[JIDX];hIdx=hIdx>=b.i1?b.i0:hIdx+1;$('hsl').value=hIdx;heure();},800);});
 
-/* ---------------- onglet bilan 2026 ---------------- */
+/* ================= VOITURE ================= */
+function pVoit(){
+  $('vsoc').value=ST.vsoc;$('vobj').value=ST.vobj;$('vsocO').textContent=ST.vsoc+' %';$('vobjO').textContent=ST.vobj+' %';
+  const P=PLAN;if(!P)return;
+  $('vlead').innerHTML=P.need<0.1?'<b>Rien à charger :</b> la voiture est déjà à son objectif.':P.sol>0.5?`<b>${nfk(P.sol)} au soleil</b> sur les ${nfk(P.need)} à charger${P.nuit>0.1?`, et ${nfk(P.nuit)} la nuit`:''}.`:`<b>Pas assez de soleil pour la voiture.</b> Les ${nfk(P.need)} viendront du réseau, la nuit.`;
+  const V=$('vpres');V.innerHTML='';DAYS.forEach(b=>{if(H.slice(b.i0,b.i1+1).filter(o=>o.hour>=8&&o.hour<18).length<2)return;
+    const l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.checked=presente(b.day);c.onchange=()=>{ST.pres[b.day]=c.checked;save();calculer();pVoit();};
+    l.append(document.createTextNode(nomJour(b.day,true)),c);V.appendChild(l);});
+  const ul=$('vplan');ul.innerHTML='';const blocs=[];
+  P.car.forEach((c,i)=>{if(c<=0.05)return;const s=P.src[i],last=blocs[blocs.length-1];if(last&&last.s===s&&last.j===i-1){last.j=i;last.e+=c;}else blocs.push({s,i,j:i,e:c});});
+  if(!blocs.length){ul.innerHTML='<li>Rien à charger.</li>';}
+  blocs.forEach(b=>{const li=document.createElement('li');li.innerHTML=`<span class="when">${nomJour(H[b.i].day,true)}<br>${hh(H[b.i].hour)} – ${hh(H[b.j].hour+1)}</span><span style="flex:1">${nfk(b.e)}</span><span class="pill ${b.s}">${b.s==='sol'?'Soleil':'Nuit, réseau'}</span>`;ul.appendChild(li);});
+  if(P.manque>0.1){const li=document.createElement('li');li.innerHTML=`<span style="flex:1">${nfk(P.manque)} ne tiennent pas dans ces jours.</span>`;ul.appendChild(li);}
+  $('vnote').textContent=`Batterie de 75 kWh, charge à partir de 1,4 kW de surplus (6 A) jusqu'à 7,4 kW. ${ST.inst==='2030'?"Après 2030, chaque kWh pris au soleil est un kWh que tu n'achètes pas.":"Avec ton compteur qui tourne à l'envers, charger au soleil ou la nuit coûte pareil : ça ne joue que sur l'autonomie."}`;
+}
+['vsoc','vobj'].forEach(id=>$(id).addEventListener('input',()=>{ST[id]=+$(id).value;if(id==='vsoc'&&ST.vobj<ST.vsoc)ST.vobj=ST.vsoc;save();calculer();pVoit();}));
+
+/* ================= BATTERIES ================= */
+function pBatt(){
+  const C=$('bchips');C.innerHTML='';BK.forEach(([k,t])=>{const e=document.createElement('button');e.textContent=t;e.setAttribute('aria-pressed',String(k===ST.batt));if(k==='res'&&ST.inst==='2030')e.disabled=true;
+    e.onclick=()=>{ST.batt=k;save();calculer();pBatt();};C.appendChild(e);});
+  const z=ST.inst==='2030';$('bth').innerHTML=z?'Perdu':'Envoyé';$('bsec').textContent=`Les ${DAYS.length} prochains jours`+(ST.inst!=='actuelle'?` · ${INST[ST.inst].toLowerCase()}`:'');
+  const tb=$('btab');tb.innerHTML='';BK.forEach(([k,t])=>{const S=SIM[k];if(!S)return;const tr=document.createElement('tr');tr.className='clk'+(k===ST.batt?' sel':'');tr.onclick=()=>{ST.batt=k;save();calculer();pBatt();};
+    [k==='0'?'aucune':k==='res'?'Réseau':t+' kWh',nf(S.auto*100)+' %',nfk(S.imp,0),nfk(z?S.lost:S.exp,0),S.fin==null?'–':k==='res'?nfk(S.fin,0):nf(S.fin*100)+' %'].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td);});tb.appendChild(tr);});
+  const A=$('bann');A.innerHTML='';[['aucune','31 %','39 %','0'],['5 kWh','47 %','58 %','5'],['10 kWh','53 %','66 %','10'],['16 kWh','55 %','69 %','16'],['32 kWh','57 %','70,5 %','32'],['Réseau','75 %','fin','res']].forEach(r=>{const tr=document.createElement('tr');if(r[3]===ST.batt)tr.className='sel';tr.innerHTML=r.slice(0,3).map(x=>`<td>${x}</td>`).join('');A.appendChild(tr);});
+}
+
+/* ================= FUTURE INSTALLATION ================= */
 const MOIS=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
-function bilan(){
-  if(!HIST)return;
-  const pvM=Array(12).fill(0);HIST.pv.forEach((v,k)=>{if(v==null)return;const d=new Date(2026,0,1,k);pvM[d.getMonth()]+=v;});
-  const pvT=pvM.reduce((a,b)=>a+b,0),K=$('kpis');K.innerHTML='';
-  const kpi=(l,v,s)=>{const e=document.createElement('div');e.className='kpi';e.innerHTML=`<span>${l}</span><b>${v}</b>${s?`<small>${s}</small>`:''}`;K.appendChild(e);};
-  kpi('Production 2026',nfk(pvT,0),`jusqu'au ${HIST.fin_mesures.slice(8,10)}/${HIST.fin_mesures.slice(5,7)} · ${nf(pvT/HIST.installation.kwc,0)} kWh par kWc`);
-  const P=PRIV.mois;
-  if(P){const s=i=>P.reduce((a,m)=>a+(m?m[i]:0),0),co=s(3),ac=s(4),en=s(5),vo=s(2);
-    kpi('Consommation',nfk(co,0),`dont voiture ${nfk(vo,0)} (depuis août)`);
-    kpi('Autonomie',nf(100*(1-ac/co))+' %','soleil consommé sur place, heure par heure');
-    kpi('Compteur annuel',`${co>pvT?'−':'+'}${nfk(Math.abs(co-pvT),0)}`,co>pvT?`il manque ${nf(100*(co-pvT)/co)} % : c'est ce que tu paies`:'tu produis plus que tu ne consommes');
-    $('privNote').hidden=true;
-  }else{$('privNote').hidden=false;$('privNote').textContent='La consommation (maison, voiture, achat, envoi) arrive seulement par ta connexion MQTT protégée, jamais par GitHub. Connecte-toi via ⚙ pour la voir ici.';}
-  const ser=[{g:'p',c:css('--sun'),v:pvM}];
-  if(P){ser.push({g:'c',c:css('--ink2'),v:P.map(m=>m?m[1]:0),o:.75},{g:'c',c:css('--car'),v:P.map(m=>m?m[2]:0)});}
-  $('legM').innerHTML=`<span><i class="sq" style="background:var(--sun)"></i>Production</span>${P?'<span><i class="sq" style="background:var(--ink2);opacity:.75"></i>Maison</span><span><i class="sq" style="background:var(--car)"></i>Voiture</span>':''}`;
-  barres('cmois',MOIS.map(m=>m[0].toUpperCase()),ser,'kWh',i=>{let t=`<b>${MOIS[i]} 2026</b><br>Production <b>${nfk(pvM[i],0)}</b>`;if(P&&P[i]){const m=P[i];t+=`<br>Maison <b>${nfk(m[1],0)}</b>${m[2]?`<br>Voiture <b>${nfk(m[2],0)}</b>`:''}<br>Autonomie <b>${nf(100*(1-m[4]/m[3]))} %</b>`+(m[6]<27?`<br><span style="color:var(--ink2)">${nf(m[6],1)} jours mesurés</span>`:'');}return t;});
-  /* avant / après */
-  if(CAL){const A=CAL.mois_modele,mm=CAL.mois_mesure;
-    $('legAA').innerHTML=`<span><i class="sq" style="background:var(--axis)"></i>Mesuré 2026 (actuel)</span><span><i class="sq" style="background:var(--sun);opacity:.55"></i>Panneaux neufs + SMA</span><span><i class="sq" style="background:var(--sun)"></i>Panneaux neufs + Deye</span>`;
-    barres('caa',MOIS.map(m=>m[0].toUpperCase()),[{g:'a',c:css('--axis'),v:mm},{g:'b',c:css('--sun'),v:A.panneaux_sma,o:.55},{g:'c',c:css('--sun'),v:A.deye_2030}],'kWh',
-      i=>`<b>${MOIS[i]}</b><br>Mesuré <b>${nfk(mm[i],0)}</b><br>Neufs + SMA <b>${nfk(A.panneaux_sma[i],0)}</b><br>Neufs + Deye <b>${nfk(A.deye_2030[i],0)}</b>`);
-    const sm=a=>a.reduce((x,y)=>x+y,0),t=$('aa');t.innerHTML='';
-    [['Mesuré (actuel, 4,9 kWc)',sm(mm),4.9],['Panneaux neufs + SMA 4,6 kW',sm(A.panneaux_sma),10.185],['Panneaux neufs + Deye 10 kW',sm(A.deye_2030),10.185]].forEach(([l,v,k])=>{const tr=document.createElement('tr');tr.innerHTML=`<td>${l}</td><td>${nfk(v,0)}</td><td>${nf(v/k,0)}</td>`;t.appendChild(tr);});
-    const tr=document.createElement('tr');tr.innerHTML=`<td colspan="3" style="text-align:left;color:var(--ink2);font-size:12.5px">Garder le SMA avec les nouveaux panneaux ferait perdre environ <b>${nfk(sm(A.deye_2030)-sm(A.panneaux_sma),0)}</b> par an (${nf(100*(1-sm(A.panneaux_sma)/sm(A.deye_2030)))} %).</td>`;t.appendChild(tr);}
-  const B=$('ban');B.innerHTML='';
-  [['aucune','31 %','39 %'],['5 kWh','47 %','58 %'],['10 kWh','53 %','66 %'],['16 kWh','55 %','69 %'],['32 kWh','57 %','70,5 %'],['Réseau','75 %','fin de la compensation']].forEach(r=>{const tr=document.createElement('tr');tr.innerHTML=r.map(x=>`<td>${x}</td>`).join('');B.appendChild(tr);});
+function barres(boxId,cats,series,unit,tipf){
+  const box=$(boxId);box.innerHTML='';const W=Math.max(300,box.clientWidth||600),Hh=190,top=16,left=38,bot=20,ph=Hh-top-bot,n=cats.length,cw=(W-left)/n;
+  const svg=svgEl('svg',{viewBox:`0 0 ${W} ${Hh}`,width:W,height:Hh,role:'img'},box);
+  const groups=[...new Set(series.map(s=>s.g))],gw=Math.min(20,(cw-4)/groups.length-1.5);
+  const tot=(i,g)=>series.filter(s=>s.g===g).reduce((a,s)=>a+(s.v[i]||0),0);
+  const max=niceMax(Math.max(1,...cats.flatMap((_,i)=>groups.map(g=>tot(i,g)))));axeY(svg,W,top,ph,max,unit,left);const Y=v=>top+ph-ph*v/max;
+  cats.forEach((c,i)=>{const x0=left+cw*i+(cw-(gw+2)*groups.length+2)/2;
+    groups.forEach((g,gi)=>{let acc=0;series.filter(s=>s.g===g).forEach(s=>{const v=s.v[i]||0;if(v<=0)return;const y1=Y(acc+v),y0=Y(acc);
+      svgEl('rect',{x:x0+gi*(gw+2),y:y1+(acc>0?1:0),width:gw,height:Math.max(.5,y0-y1-(acc>0?1:0)),rx:acc>0?0:2,fill:s.c,opacity:s.o??1},svg);acc+=v;});});
+    const t=svgEl('text',{x:left+cw*(i+0.5),y:Hh-5,'text-anchor':'middle',class:'ax'},svg);t.textContent=c;});
+  survol(box,svg,W,left,n,i=>left+cw*(i+0.5),tipf);
+}
+function pFutur(){
+  const tb=$('ftab');tb.innerHTML='';let tA=0,tS=0,tD=0;
+  DAYS.forEach(b=>{const s=k=>H.slice(b.i0,b.i1+1).reduce((a,o)=>a+o.pv[k],0),a=s('actuelle'),m=s('sma'),dd=s('2030');tA+=a;tS+=m;tD+=dd;
+    const tr=document.createElement('tr');tr.innerHTML=`<td>${nomJour(b.day,true)}</td><td>${nf(a,1)}</td><td>${nf(m,1)}</td><td><b>${nf(dd,1)}</b></td>`;tb.appendChild(tr);});
+  $('flead').innerHTML=tA>0.1?`Avec les 21 panneaux de 485 Wc, tu aurais <b>${nf(tD/tA,1)} fois plus de soleil</b> ces jours-ci (${nfk(tD)} au lieu de ${nfk(tA)}).`:'Les nouveaux panneaux comparés à l\'installation actuelle.';
+  const C=$('finst');C.innerHTML='';INSTL.forEach(k=>{const e=document.createElement('button');e.textContent={actuelle:'Actuelle',sma:'Neufs + SMA',2030:'Objectif 2030'}[k];e.setAttribute('aria-pressed',String(k===ST.inst));e.onclick=()=>{ST.inst=k;save();calculer();pFutur();};C.appendChild(e);});
+  if(!CAL)return;const A=CAL.mois_modele,mm=CAL.mois_mesure;
+  $('fleg').innerHTML='<span><i class="sq" style="background:var(--axis)"></i>Mesuré 2026</span><span><i class="sq" style="background:var(--sun);opacity:.5"></i>Neufs + SMA</span><span><i class="sq" style="background:var(--sun)"></i>Neufs + Deye</span>';
+  barres('fchart',MOIS.map(m=>m[0].toUpperCase()),[{g:'a',c:css('--axis'),v:mm},{g:'b',c:css('--sun'),v:A.panneaux_sma,o:.5},{g:'c',c:css('--sun'),v:A.deye_2030}],'kWh',i=>`<b>${MOIS[i]}</b><br>Mesuré <b>${nfk(mm[i],0)}</b><br>Neufs + SMA <b>${nfk(A.panneaux_sma[i],0)}</b><br>Neufs + Deye <b>${nfk(A.deye_2030[i],0)}</b>`);
+  const s=a=>a.reduce((x,y)=>x+y,0),F=$('fann');
+  F.innerHTML=`<tr><td>Mesuré 2026 (actuel)</td><td>${nfk(s(mm),0)}</td></tr><tr><td>Neufs + SMA 4,6 kW</td><td>${nfk(s(A.panneaux_sma),0)}</td></tr><tr><td>Neufs + Deye 10 kW</td><td><b>${nfk(s(A.deye_2030),0)}</b></td></tr>
+   <tr><td colspan="2" style="text-align:left;color:var(--ink2);font-size:13px;line-height:1.4">Garder le SMA avec les nouveaux panneaux ferait perdre environ <b>${nfk(s(A.deye_2030)-s(A.panneaux_sma),0)} par an</b> (${nf(100*(1-s(A.panneaux_sma)/s(A.deye_2030)))} %) : il plafonne à 4,6 kW.</td></tr>`;
 }
 
-/* ---------------- onglet prévu / réel ---------------- */
-function fiab(){
-  const D={};const add=(day,f,v)=>{(D[day]=D[day]||{})[f]=(D[day][f]||0)+v;};
-  /* 1. mesures 2026 + météo archivée (prévision du jour même) */
+/* ================= BILAN 2026 ================= */
+function pBilan(){
+  if(!HIST)return;const pvM=Array(12).fill(0),y0=new Date(2026,0,1);HIST.pv.forEach((v,k)=>{if(v!=null)pvM[new Date(y0.getTime()+k*36e5).getMonth()]+=v;});
+  const pvT=pvM.reduce((a,b)=>a+b,0),K=$('bkpi'),P=PRIV.mois;
+  const kp=(l,v,s)=>`<div class="k"><span>${l}</span><b>${v}</b>${s?`<small>${s}</small>`:''}</div>`;
+  let h=kp('Produit',nfk(pvT,0),`${nf(pvT/4.9,0)} kWh par kWc`);
+  if(P){const s=i=>P.reduce((a,m)=>a+(m?m[i]:0),0),co=s(3),ac=s(4),vo=s(2),b=pvT-co;
+    h+=kp('Consommé',nfk(co,0),`dont voiture ${nf(vo)}`)+kp('Autonomie',nf(100*(1-ac/co))+' %','soleil consommé sur place')+kp('Compteur',`<span class="${b>=0?'pos':'neg'}">${b>=0?'+':'−'}${nf(Math.abs(b))}</span>`,b<0?'kWh à payer (négatif)':'kWh en positif');
+    $('mpriv').hidden=true;}else{$('mpriv').hidden=false;$('mpriv').textContent='La consommation arrive seulement par ta connexion MQTT protégée (jamais par GitHub). Connecte-toi avec ⚙ pour la voir.';}
+  K.innerHTML=h;
+  const ser=[{g:'p',c:css('--sun'),v:pvM}];if(P)ser.push({g:'c',c:css('--ink2'),v:P.map(m=>m?m[1]:0),o:.75},{g:'c',c:css('--car'),v:P.map(m=>m?m[2]:0)});
+  $('mleg').innerHTML=`<span><i class="sq" style="background:var(--sun)"></i>Produit</span>${P?'<span><i class="sq" style="background:var(--ink2);opacity:.75"></i>Maison</span><span><i class="sq" style="background:var(--car)"></i>Voiture</span>':''}`;
+  barres('mchart',MOIS.map(m=>m[0].toUpperCase()),ser,'kWh',i=>{let t=`<b>${MOIS[i]}</b><br>Produit <b>${nfk(pvM[i],0)}</b>`;if(P&&P[i]){const m=P[i];t+=`<br>Consommé <b>${nfk(m[3],0)}</b><br>Bilan <b>${m[0]-m[3]>=0?'+':'−'}${nfk(Math.abs(m[0]-m[3]),0)}</b>`;}return t;});
+}
+
+/* ================= FIABILITÉ ================= */
+function pFiab(){
+  const D={},add=(day,f,v)=>{(D[day]=D[day]||{hr:{}})[f]=(D[day][f]||0)+v;};
   if(CAL&&CAL.recent&&HIST){const R=CAL.recent,d0=new Date(R.debut),y0=new Date(2026,0,1);
-    R.g.forEach((g,i)=>{const d=new Date(d0);d.setHours(d.getHours()+i);const k=Math.round((d-y0)/36e5);const r=HIST.pv[k];if(g==null||r==null)return;
-      const day=dayOf(d);add(day,'p0',modele(g,R.t[i],d.getMonth(),'actuelle'));add(day,'r',r);(D[day].hr=D[day].hr||{})[d.getHours()]={p0:modele(g,R.t[i],d.getMonth(),'actuelle'),r};});}
-  /* 2. suivi GitHub (veille, jour même, production relevée) */
-  if(SUIVI){Object.entries(SUIVI.heures).forEach(([k,e])=>{const d=new Date(k),day=dayOf(d),mo=d.getMonth();
-    if(e.g1!=null)add(day,'p1',modele(e.g1,e.t1,mo,'actuelle'));
-    if(e.r!=null){if(!D[day]||D[day].hr==null||!D[day].hr[d.getHours()]){add(day,'rs',e.r);}}
-    if(e.g0!=null&&!(D[day]&&D[day].hr&&D[day].hr[d.getHours()]))add(day,'p0s',modele(e.g0,e.t0,mo,'actuelle'));
-    const hh=((D[day]=D[day]||{}).hr=D[day].hr||{});const x=hh[d.getHours()]||(hh[d.getHours()]={});if(e.g0!=null&&x.p0==null)x.p0=modele(e.g0,e.t0,mo,'actuelle');if(e.g1!=null)x.p1=modele(e.g1,e.t1,mo,'actuelle');if(e.r!=null&&x.r==null)x.r=e.r;});
-    Object.entries(SUIVI.jours||{}).forEach(([day,v])=>{(D[day]=D[day]||{}).rj=v;});}
-  const today=dayOf(new Date());if(LIVE.pvj!=null)(D[today]=D[today]||{}).rj=LIVE.pvj;const rows=Object.keys(D).sort().reverse().filter(d=>d<=today).slice(0,21);
-  const tb=$('fjours');tb.innerHTML='';const errs=[];
-  rows.forEach(day=>{const x=D[day],p0=(x.p0||0)+(x.p0s||0),r=x.rj??((x.r||0)+(x.rs||0)),hasR=x.rj!=null||x.r!=null||x.rs!=null,p1=x.p1;
-    const ref=p1??p0,ec=hasR&&r>0.3&&ref>0?(ref-r)/r:null;if(ec!=null&&day<today)errs.push(Math.abs(ec));
-    const d=new Date(day+'T12:00'),tr=document.createElement('tr');
-    tr.innerHTML=`<td>${day===today?"Aujourd'hui":`${JOURS[d.getDay()]} ${d.getDate()}/${d.getMonth()+1}`}</td><td>${p1!=null?nf(p1,1):'–'}</td><td>${p0>0||x.p0!=null?nf(p0,1):'–'}</td><td>${hasR?nf(r,1):'–'}</td><td>${ec==null?'–':(ec>0?'+':'')+nf(ec*100)+' %'}</td>`;tb.appendChild(tr);});
-  errs.sort((a,b)=>a-b);const K=$('fkpi');K.innerHTML='';
-  const k=(l,v,s)=>{const e=document.createElement('div');e.className='kpi';e.innerHTML=`<span>${l}</span><b>${v}</b>${s?`<small>${s}</small>`:''}`;K.appendChild(e);};
-  if(errs.length)k('Écart médian',nf(errs[Math.floor(errs.length/2)]*100)+' %',`sur ${errs.length} jours, prévision comparée à la production mesurée`);
-  if(CAL)k('Modèle','R² '+nf(CAL.modele.r2,2),`calé sur ${CAL.ecart_journalier.jours} jours de 2026`);
-  $('fiabSub').textContent="Production de l'installation actuelle (kWh) : ce que la météo annonçait, comparé à ce que ton compteur a mesuré. Les jours jusqu'au 17/12 viennent des archives météo ; ensuite, la prévision est relevée chaque demi-heure.";
-  const noR=!SUIVI||!(SUIVI.releves&&SUIVI.releves.length);
-  $('fiabWarn').hidden=!noR;$('fiabWarn').innerHTML=noR?"La production mesurée après le 17/12 n'est pas encore relevée : il manque l'accès en lecture au serveur MQTT dans les réglages GitHub (secrets EMQX_HOTE, EMQX_UTILISATEUR et EMQX_MOT_DE_PASSE).":'';
-  /* graphique horaire des 3 derniers jours qui ont des mesures */
-  const jd=rows.filter(d=>D[d].hr&&Object.values(D[d].hr).some(x=>x.r!=null)).slice(0,3).reverse(),pts=[];
-  jd.forEach(day=>{for(let h=0;h<24;h++){const x=D[day].hr[h]||{};pts.push({day,h,p:x.p1??x.p0??null,r:x.r??null});}});
-  const box=$('cfiab');box.innerHTML='';if(!pts.length)return;
-  const W=Math.max(300,box.clientWidth||600),Hh=170,top=14,left=30,bot=20,ph=Hh-top-bot,n=pts.length,cw=(W-left)/n;
-  const svg=svgEl('svg',{viewBox:`0 0 ${W} ${Hh}`,width:W,height:Hh,role:'img','aria-label':'Production prévue et mesurée'},box);
-  const max=niceMax(Math.max(0.5,...pts.map(p=>Math.max(p.p||0,p.r||0))));axeY(svg,W,top,ph,max,'kW',left);
+    R.g.forEach((g,i)=>{const d=new Date(d0.getTime()+i*36e5),k=Math.round((d-y0)/36e5),r=HIST.pv[k];if(g==null||r==null)return;const day=dayOf(d),p=modele(g,R.t[i],d.getMonth(),'actuelle');
+      add(day,'p',p);add(day,'r',r);D[day].hr[d.getHours()]={p,r};});}
+  if(SUIVI){Object.entries(SUIVI.heures).forEach(([k,e])=>{const d=new Date(k),day=dayOf(d),h=d.getHours();if(D[day]&&D[day].hr[h]&&D[day].hr[h].r!=null&&e.r==null)return;
+      const g=e.g1??e.g0,t=e.g1!=null?e.t1:e.t0;if(g==null&&e.r==null)return;(D[day]=D[day]||{hr:{}});const x=D[day].hr[h]||(D[day].hr[h]={});
+      if(g!=null&&x.p==null){x.p=modele(g,t,d.getMonth(),'actuelle');add(day,'p',x.p);}if(e.r!=null&&x.r==null){x.r=e.r;add(day,'r',e.r);}});
+    Object.entries(SUIVI.jours||{}).forEach(([day,v])=>{(D[day]=D[day]||{hr:{}}).rj=v;});}
+  const today=dayOf(new Date());if(LIVE.pvj!=null)(D[today]=D[today]||{hr:{}}).rj=LIVE.pvj;
+  const rows=Object.keys(D).sort().reverse().filter(d=>d<=today).slice(0,21),tb=$('fjours');tb.innerHTML='';const errs=[];
+  rows.forEach(day=>{const x=D[day],r=x.rj??x.r,ok=r!=null,p=x.p,ec=ok&&r>0.3&&p>0?(p-r)/r:null;if(ec!=null&&day<today)errs.push(Math.abs(ec));
+    const d=new Date(day+'T12:00'),tr=document.createElement('tr');tr.innerHTML=`<td>${day===today?"Aujourd'hui":`${JC[d.getDay()]} ${d.getDate()}/${d.getMonth()+1}`}</td><td>${p!=null?nf(p,1):'–'}</td><td>${ok?nf(r,1):'–'}</td><td>${day===today?'en cours':ec==null?'–':(ec>0?'+':'')+nf(ec*100)+' %'}</td>`;tb.appendChild(tr);});
+  errs.sort((a,b)=>a-b);const med=errs.length?errs[Math.floor(errs.length/2)]:null;
+  const an=CAL?CAL.ecart_journalier.median:null;
+  $('flead2').innerHTML=`Sur toute l'année 2026, la prévision d'une journée se trompe en moyenne de <b>${an==null?'–':nf(an*100)+' %'}</b>.${med!=null?` Ces dernières semaines : <b>${nf(med*100)} %</b>, car en hiver les toutes petites productions donnent vite de grands pourcentages.`:''}`;
+  $('fkpi').innerHTML=`<div class="k"><span>Sur l'année 2026</span><b>${an==null?'–':nf(an*100)+' %'}</b><small>écart moyen sur une journée</small></div><div class="k"><span>Ces ${errs.length} derniers jours</span><b>${med==null?'–':nf(med*100)+' %'}</b><small>hiver : petites productions</small></div>`;
+  const noR=!SUIVI||!(SUIVI.releves&&SUIVI.releves.length);$('fwarn').hidden=!noR;$('fwarn').textContent=noR?"La production après le 17/12 n'est pas encore relevée : il manque le mot de passe de page-lecture dans les secrets GitHub (EMQX_MOT_DE_PASSE).":'';
+  const jd=rows.filter(d=>Object.values(D[d].hr).some(x=>x.r!=null)).slice(0,3).reverse(),pts=[];jd.forEach(day=>{for(let h=0;h<24;h++){const x=D[day].hr[h]||{};pts.push({day,h,p:x.p??null,r:x.r??null});}});
+  const box=$('fchart2');box.innerHTML='';if(!pts.length)return;
+  const W=Math.max(300,box.clientWidth||600),Hh=160,top=16,left=30,bot=20,ph=Hh-top-bot,n=pts.length,cw=(W-left)/n;
+  const svg=svgEl('svg',{viewBox:`0 0 ${W} ${Hh}`,width:W,height:Hh,role:'img'},box);const max=niceMax(Math.max(.5,...pts.map(p=>Math.max(p.p||0,p.r||0))));axeY(svg,W,top,ph,max,'kW',left);
   const X=i=>left+cw*(i+0.5),Y=v=>top+ph-ph*v/max;
-  jd.forEach((day,j)=>{const x=left+cw*24*j;if(j)svgEl('line',{x1:x,x2:x,y1:top,y2:top+ph,class:'gl'},svg);const d=new Date(day+'T12:00');const t=svgEl('text',{x:x+4,y:Hh-5,class:'ax'},svg);t.textContent=`${JOURS[d.getDay()]} ${d.getDate()}/${d.getMonth()+1}`;});
-  const line=(f,attrs)=>{let d='',on=false;pts.forEach((p,i)=>{if(p[f]==null){on=false;return;}d+=`${on?'L':'M'}${X(i)},${Y(p[f])}`;on=true;});svgEl('path',Object.assign({d,fill:'none','stroke-width':2,'stroke-linejoin':'round'},attrs),svg);};
+  jd.forEach((day,j)=>{const x=left+cw*24*j;if(j)svgEl('line',{x1:x,x2:x,y1:top,y2:top+ph,class:'gl'},svg);const d=new Date(day+'T12:00');const t=svgEl('text',{x:x+4,y:Hh-5,class:'ax'},svg);t.textContent=`${JC[d.getDay()]} ${d.getDate()}/${d.getMonth()+1}`;});
+  const line=(f,a)=>{let d='',on=false;pts.forEach((p,i)=>{if(p[f]==null){on=false;return;}d+=`${on?'L':'M'}${X(i)},${Y(p[f])}`;on=true;});svgEl('path',Object.assign({d,fill:'none','stroke-width':2,'stroke-linejoin':'round'},a),svg);};
   line('p',{stroke:css('--sun'),'stroke-dasharray':'5 4'});line('r',{stroke:css('--ink')});
-  $('legF').innerHTML='<span><i style="background:var(--sun)"></i>Prévu (pointillé)</span><span><i style="background:var(--ink)"></i>Mesuré</span>';
-  survol(box,svg,W,left,n,X,i=>{const p=pts[i],d=new Date(p.day+'T12:00');return `<b>${JOURS[d.getDay()]} ${d.getDate()}/${d.getMonth()+1} ${p.h}\u00a0h</b><br>Prévu <b>${p.p==null?'–':kw(p.p)}</b><br>Mesuré <b>${p.r==null?'–':kw(p.r)}</b>`;});
+  $('fleg2').innerHTML='<span><i style="background:var(--sun)"></i>Prévu (pointillé)</span><span><i style="background:var(--ink)"></i>Mesuré</span>';
+  survol(box,svg,W,left,n,X,i=>{const p=pts[i],d=new Date(p.day+'T12:00');return `<b>${JC[d.getDay()]} ${d.getDate()}/${d.getMonth()+1} ${p.h}\u00a0h</b><br>Prévu <b>${p.p==null?'–':kw(p.p)}</b><br>Mesuré <b>${p.r==null?'–':kw(p.r)}</b>`;});
 }
 
-/* ---------------- onglets ---------------- */
-document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{
-  document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',String(x===b)));
-  ['72','bilan','fiab'].forEach(t=>$('p-'+t).hidden=t!==b.dataset.t);LS('energie-prevision-onglet',b.dataset.t);
-  if(b.dataset.t==='bilan')bilan();if(b.dataset.t==='fiab')fiab();if(b.dataset.t==='72')graph72();}));
-{const t=LS('energie-prevision-onglet');if(t&&t!=='72'){const b=document.querySelector(`.tabs button[data-t="${t}"]`);if(b)setTimeout(()=>b.click(),0);}}
-
-/* ---------------- MQTT (consommation privée, batteries virtuelles) ---------------- */
+/* ================= MQTT ================= */
 const KEY='energie-mqtt';
 function loadCfg(){const q=new URLSearchParams(location.hash.slice(1));if(q.get('v')==='tuile')document.body.classList.add('tuile');
-  let st=LS(KEY);const c=Object.assign({host:'',user:'',pass:'',pre:'maison/energie'},st||{});
-  for(const [k,f] of [['h','host'],['u','user'],['p','pass'],['t','pre']]){const v=q.get(k);if(v)c[f]=v;}return c.host?c:null;}
+  const c=Object.assign({host:'',user:'',pass:'',pre:'maison/energie'},LS(KEY)||{});for(const [k,f] of [['h','host'],['u','user'],['p','pass'],['t','pre']]){const v=q.get(k);if(v)c[f]=v;}return c.host?c:null;}
 let cfg=loadCfg(),client=null,rt=0;
-function status(cls,txt){const s=$('status');s.className=cls;$('statusTxt').textContent=txt;}
 const kvp=s=>{const o={};s.split(';').forEach(p=>{const i=p.indexOf('=');if(i>0)o[p.slice(0,i).trim()]=p.slice(i+1);});return o;};
 const num=x=>{const v=parseFloat(String(x).replace(',','.'));return isFinite(v)?v:null;};
 function connect(){
-  if(client){try{client.end(true);}catch(e){}client=null;}
-  if(!cfg||!cfg.host||!cfg.pass){status('err','Non connecté');return;}
+  if(client){try{client.end(true);}catch(e){}client=null;}if(!cfg||!cfg.host||!cfg.pass)return;
   let url;if(/^wss?:\/\/.+:\d+/.test(cfg.host))url=cfg.host;else{const h=cfg.host.replace(/^wss?:\/\//,'').replace(/\/.*$/,'');const m=h.match(/^(.*?)(?::(\d+))?$/);url=`wss://${m[1]}:${m[2]||'8084'}/mqtt`;}
   client=mqtt.connect(url,{username:cfg.user,password:cfg.pass,clientId:'prev-'+Math.random().toString(16).slice(2,10),reconnectPeriod:8000,connectTimeout:12000,clean:true,protocolVersion:4});
-  client.on('connect',()=>{status('ok','Connecté');client.subscribe(cfg.pre.replace(/\/$/,'')+'/#',{qos:0});});
+  client.on('connect',()=>{client.subscribe(cfg.pre.replace(/\/$/,'')+'/#',{qos:0});if(PAGE==='home')pHome();});
   client.on('message',(topic,msg)=>{const k=topic.split('/').pop(),o=kvp(msg.toString());
-    if(k==='bilan2026'){PRIV.mois=Array.from({length:12},(_,i)=>o['m'+(i+1)]?o['m'+(i+1)].split(',').map(Number):null);
-      PRIV.profil=Array.from({length:12},(_,i)=>o['p'+(i+1)]?o['p'+(i+1)].split(',').map(x=>x===''?null:Number(x)):null);}
-    else if(k==='batt_a'){LIVE.soc['5']=num(o.b);LIVE.soc['10']=num(o.f);}
-    else if(k==='batt_b'){LIVE.soc['16']=num(o.b);LIVE.soc['32']=num(o.f);}
-    else if(k==='batt_c'){LIVE.res=num(o.b);}
-    else if(k==='etat'){const v=num(o.pvj);if(v==null||v===LIVE.pvj)return;LIVE.pvj=v;if(!$('p-fiab').hidden)fiab();return;}
-    else return;
-    clearTimeout(rt);rt=setTimeout(tout,400);});
-  client.on('error',e=>status('err','Erreur : '+(e&&e.message||e)));
-  client.on('offline',()=>status('err','Hors ligne, nouvel essai…'));
+    if(k==='bilan2026'){PRIV.mois=Array.from({length:12},(_,i)=>o['m'+(i+1)]?o['m'+(i+1)].split(',').map(Number):null);PRIV.profil=Array.from({length:12},(_,i)=>o['p'+(i+1)]?o['p'+(i+1)].split(',').map(x=>x===''?null:Number(x)):null);}
+    else if(k==='batt_a'){LIVE.soc['5']=num(o.b);LIVE.soc['10']=num(o.f);}else if(k==='batt_b'){LIVE.soc['16']=num(o.b);LIVE.soc['32']=num(o.f);}
+    else if(k==='batt_c')LIVE.res=num(o.b);else if(k==='etat'){const v=num(o.pvj);if(v==null||v===LIVE.pvj)return;LIVE.pvj=v;if(PAGE==='fiab')pFiab();return;}else return;
+    clearTimeout(rt);rt=setTimeout(()=>{calculer();rendre();},500);});
 }
 const openCfg=()=>{const c=cfg||{};$('c-host').value=c.host||'';$('c-user').value=c.user||'';$('c-pass').value=c.pass||'';$('c-pre').value=c.pre||'maison/energie';$('dlg').showModal();};
-$('cfg').addEventListener('click',openCfg);$('cfgT').addEventListener('click',openCfg);
+$('cfg').addEventListener('click',openCfg);
 $('dlg').addEventListener('close',()=>{if($('dlg').returnValue!=='ok')return;cfg={host:$('c-host').value.trim(),user:$('c-user').value.trim(),pass:$('c-pass').value,pre:$('c-pre').value.trim()||'maison/energie'};LS(KEY,cfg);connect();});
 
-/* ---------------- thème : sombre du coucher au lever du soleil ---------------- */
+/* ================= thème : sombre du coucher au lever du soleil ================= */
 const THK='energie-theme-force',qTh=new URLSearchParams(location.hash.slice(1)).get('theme');
-function theme(){const r=document.documentElement,avant=r.dataset.theme;let th;
-  if(qTh==='dark'||qTh==='light')th=qTh;else{th=etatSoleil(new Date()).nuit?'dark':'light';const f=LS(THK);if(f&&Date.now()<f.jusqua)th=f.th;}
-  r.dataset.theme=th;if(avant&&avant!==th&&H.length)tout();}
-$('theme').addEventListener('click',()=>{const th=document.documentElement.dataset.theme==='dark'?'light':'dark';LS(THK,{th,jusqua:etatSoleil(new Date()).fin.valueOf()});theme();tout();});
+function theme(){const r=document.documentElement,av=r.dataset.theme;let th;if(qTh==='dark'||qTh==='light')th=qTh;else{th=etatSoleil(new Date()).nuit?'dark':'light';const f=LS(THK);if(f&&Date.now()<f.jusqua)th=f.th;}
+  r.dataset.theme=th;if(av&&av!==th&&H.length)rendre();}
+$('theme').addEventListener('click',()=>{const th=document.documentElement.dataset.theme==='dark'?'light':'dark';LS(THK,{th,jusqua:etatSoleil(new Date()).fin.valueOf()});theme();rendre();});
 theme();setInterval(theme,60000);
 
-/* ---------------- démarrage ---------------- */
+/* ================= démarrage ================= */
 {const yB=430,yM=Math.round(78+0.51*(yB-78)),G=geo(yM,yB);$('sch').setAttribute('viewBox',`0 0 420 ${yB+75}`);
-  for(const k in G.n)$('n-'+k).setAttribute('transform',`translate(${G.n[k][0]},${G.n[k][1]})`);
-  for(const k in G.d){paths[k].setAttribute('d',G.d[k]);paths[k]._L=paths[k].getTotalLength();}}
+  for(const k in G.n)$('n-'+k).setAttribute('transform',`translate(${G.n[k][0]},${G.n[k][1]})`);for(const k in G.d){paths[k].setAttribute('d',G.d[k]);paths[k]._L=paths[k].getTotalLength();}}
 let last=performance.now();
 function frame(now){
   const dt=Math.min(0.1,(now-last)/1000);last=now;
@@ -816,9 +873,8 @@ function frame(now){
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-let rz=0;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(H.length){graph72();bilan();fiab();heure();}},250);});
-status('','Chargement…');connect();charger();setInterval(charger,30*60*1000);
-if(!cfg||!cfg.pass)status('err','Non connecté');
+let rz=0;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(rendre,250);});
+connect();charger();setInterval(charger,30*60*1000);
 })();
 </script>
 </body>
