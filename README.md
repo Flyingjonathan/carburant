@@ -29,3 +29,7 @@ Même principe pour la Super 95 (E10), dans 26 pompes entre Dalhem et Henri-Chap
 - `outils/reperage.py` : outil ponctuel (lancé à la main depuis GitHub Actions) pour lister les stations d'une commune.
 
 Adresse du fichier pour bOS : https://raw.githubusercontent.com/Flyingjonathan/carburant/main/prix_troc.json
+
+## Énergie maison en direct
+
+Le dossier `energie/` contient une page de suivi électrique de la maison en temps réel, alimentée par bOS via MQTT. Aucun identifiant n'est stocké dans le dépôt. Voir `energie/LISEZMOI.md`.

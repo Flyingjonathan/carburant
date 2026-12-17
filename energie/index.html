@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Énergie maison · en direct</title>
+<style>
+:root{color-scheme:light;
+ --page:#f3f3f1;--surf:#ffffff;--surf2:#f6f6f4;--ink:#191919;--ink2:#5f5f5f;--hair:#e3e3e0;--axis:#c9c9c5;
+ --sun:#f47230;--grid:#257de0;--batt:#00b894;--exp:#6a4ce2;--gas:#ec4647;--car:#ee7fac;--auto:#008a17;--line:#d9d9d5;--focus:#257de0}
+:root[data-theme="dark"]{color-scheme:dark;
+ --page:#111111;--surf:#191919;--surf2:#202020;--ink:#efefef;--ink2:#a3a3a3;--hair:#2c2c2c;--axis:#3d3d3d;
+ --sun:#e76624;--grid:#338ced;--batt:#00a888;--exp:#9887ef;--gas:#eb6263;--car:#e24d8b;--auto:#0aac23;--line:#333333;--focus:#338ced}
+@media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])){color-scheme:dark;
+ --page:#111111;--surf:#191919;--surf2:#202020;--ink:#efefef;--ink2:#a3a3a3;--hair:#2c2c2c;--axis:#3d3d3d;
+ --sun:#e76624;--grid:#338ced;--batt:#00a888;--exp:#9887ef;--gas:#eb6263;--car:#e24d8b;--auto:#0aac23;--line:#333333;--focus:#338ced}}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--page);color:var(--ink)}
+body{font:15px/1.5 Inter,"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.wrap{max-width:1120px;margin:auto;padding:0 max(12px,3vw)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>
+.card{background:var(--surf);border:1px solid var(--hair);border-radius:14px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:6px 0 10px}
+.seg{display:flex;flex-wrap:wrap;gap:4px}
+.seg button{border:1px solid var(--hair);background:var(--surf);border-radius:999px;padding:5px 12px;cursor:pointer;font-size:14px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--surf);border-color:var(--ink)}
+.ctl label{font-size:14px;color:var(--ink2);display:flex;gap:6px;align-items:center}
+.ctl input[type=date],.ctl select{border:1px solid var(--hair);background:var(--surf);border-radius:8px;padding:4px 6px}
+#fverdict{font-size:clamp(16px,2.2vw,19px);margin:4px 0 0;min-height:2.6em}
+#fverdict b{font-weight:650}
+.fgrid{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:14px;align-items:start}
+@media (max-width:820px){.fgrid{grid-template-columns:1fr}}
+#sch{display:block;width:100%;height:auto;max-height:72vh;margin:auto}
+.flow{fill:none;stroke:var(--line);stroke-width:2;stroke-linecap:round}
+.flow.on{stroke-width:2.4;opacity:.55}
+.ringbg{fill:var(--surf);stroke:var(--line);stroke-width:3}
+.ring{fill:none;stroke-width:3.5;stroke-linecap:butt}
+.n-lab{font-size:13px;fill:var(--ink2);text-anchor:middle;font-weight:500}
+.n-val{font-size:17px;fill:var(--ink);text-anchor:middle;font-weight:700}
+.n-sub{font-size:11.5px;fill:var(--ink2);text-anchor:middle}
+.n-sm{font-size:13px;fill:var(--ink);text-anchor:middle;font-weight:600}
+.ico{fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.click{cursor:pointer}
+.click:hover .ringbg{fill:var(--surf2)}
+.side{padding:14px 16px}
+.side h3{margin:0 0 6px;font-size:14px;color:var(--ink2);font-weight:600}
+.kv{display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:14px}
+.kv span:nth-child(even){font-weight:650;text-align:right;font-variant-numeric:tabular-nums}
+.key{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.note{font-size:13px;color:var(--ink2)}
+</style>
+<style>
+header.top{padding-top:16px;padding-bottom:4px}
+#status{font-size:14px;color:var(--ink2);display:flex;align-items:center;gap:8px}
+#status i{width:9px;height:9px;border-radius:50%;background:var(--axis);display:inline-block}
+#status.ok i{background:var(--auto)} #status.old i{background:#f2a600} #status.err i{background:var(--gas)}
+dialog{border:1px solid var(--hair);border-radius:14px;background:var(--surf);color:var(--ink);max-width:420px;width:calc(100% - 24px)}
+dialog label{display:block;font-size:14px;margin:10px 0 3px;color:var(--ink2)}
+dialog input{width:100%;border:1px solid var(--hair);background:var(--surf2);border-radius:8px;padding:7px 9px;font:inherit;color:inherit}
+.btns{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+.btns button{border:1px solid var(--hair);background:var(--surf);border-radius:8px;padding:7px 14px;cursor:pointer}
+.btns button.pri{background:var(--ink);color:var(--surf);border-color:var(--ink)}
+/* mode tuile (affichage dans bOS) : #...&v=tuile */
+body.tuile header.top,body.tuile aside{display:none}
+body.tuile .fgrid{grid-template-columns:1fr}
+body.tuile #fverdict{font-size:15px;min-height:0;margin:6px 0 0}
+body.tuile .card{border:0;background:transparent}
+body.tuile #sch{max-height:calc(100vh - 44px)}
+body.tuile .wrap{padding:0 6px}
+</style>
+</head>
+<body>
+<header class="top wrap">
+  <div class="bar">
+    <h1>Énergie · en direct</h1>
+    <div style="display:flex;gap:8px;align-items:center">
+      <span id="status"><i></i><span id="statusTxt">Connexion…</span></span>
+      <button class="ghost" id="cfg">Réglages</button>
+      <button class="ghost" id="theme" aria-label="Changer le thème clair ou sombre">Thème</button>
+    </div>
+  </div>
+</header>
+<section id="v-flux" class="wrap">
+  <p id="fverdict" aria-live="polite"></p>
+  <div class="fgrid" style="margin-top:8px">
+    <div class="card" style="padding:6px 6px 0">
+<svg id="sch" viewBox="0 0 420 420" role="img" aria-label="Schéma des flux d'énergie entre le soleil, le réseau, la maison, la batterie et la voiture">
+  <path id="f-sh" class="flow" d="M222,121 C222,180 262,203 306,203"/>
+  <path id="f-sg" class="flow" d="M198,121 C198,180 158,203 114,203"/>
+  <path id="f-sb" class="flow" d="M210,122 L210,301"/>
+  <path id="f-gh" class="flow" d="M114,215 L306,215"/>
+  <path id="f-gb" class="flow" d="M114,227 C158,227 198,250 198,302"/>
+  <path id="f-bh" class="flow" d="M222,302 C222,250 262,227 306,227"/>
+  <path id="f-hv" class="flow" d="M350,259 L350,301"/>
+  <g id="dots"></g>
+
+  <g id="n-auto" transform="translate(70,78)">
+    <text class="n-lab" y="-52">Autonomie</text>
+    <circle class="ringbg" r="44"/>
+    <circle id="autoArc" class="ring" r="44" stroke="var(--auto)" transform="rotate(-90)" stroke-dasharray="0 276.46"/>
+    <path class="ico" stroke="var(--auto)" transform="translate(-10,-33) scale(.85)" d="M5 19C5 9 11 5 19 5C19 13 15 19 5 19ZM5 19L13 11"/>
+    <text id="t-auto" class="n-val" y="9">–</text>
+    <text id="t-auto2" class="n-sub" y="26">sans réseau</text>
+  </g>
+  <g id="n-sun" transform="translate(210,78)">
+    <text class="n-lab" y="-52">Soleil</text>
+    <circle class="ringbg" r="44"/><circle class="ring" r="44" stroke="var(--sun)"/>
+    <g class="ico" stroke="var(--sun)" transform="translate(-10,-35) scale(.85)"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g>
+    <text id="t-sun" class="n-val" y="9">–</text>
+    <text id="t-sun2" class="n-sub" y="26"></text>
+  </g>
+  <g id="n-grid" transform="translate(70,215)">
+    <circle class="ringbg" r="44"/><circle id="gridRing" class="ring" r="44" stroke="var(--grid)"/>
+    <path class="ico" stroke="var(--grid)" transform="translate(-10,-37) scale(.85)" d="M8 22L12 3l4 19M9.3 15.5h5.4M10.4 10h3.2M5 7h14"/>
+    <text id="t-gin" class="n-sm" y="3" style="fill:var(--ink)">← 0 kW</text>
+    <text id="t-gout" class="n-sm" y="22" style="fill:var(--ink)">→ 0 kW</text>
+    <text class="n-lab" y="62">Réseau</text>
+  </g>
+  <g id="n-home" transform="translate(350,215)">
+    <circle class="ringbg" r="44"/>
+    <circle id="hr-sun" class="ring" r="44" stroke="var(--sun)" transform="rotate(-90)"/>
+    <circle id="hr-bat" class="ring" r="44" stroke="var(--batt)" transform="rotate(-90)"/>
+    <circle id="hr-grid" class="ring" r="44" stroke="var(--grid)" transform="rotate(-90)"/>
+    <path class="ico" stroke="var(--ink2)" transform="translate(-10,-36) scale(.85)" d="M4 11l8-7 8 7v9H4zM10 20v-5h4v5"/>
+    <text id="t-home" class="n-val" y="9">–</text>
+    <text id="t-home2" class="n-sub" y="26">hors voiture</text>
+  </g>
+  <g id="n-batt" transform="translate(210,345)">
+    <circle class="ringbg" r="44"/><circle id="battRing" class="ring" r="44" stroke="var(--batt)"/>
+    <g transform="translate(-20,-33)">
+      <rect x="0" y="2" width="11" height="17" rx="2" fill="none" stroke="var(--batt)" stroke-width="1.8"/>
+      <rect x="3.5" y="0" width="4" height="2" fill="var(--batt)"/>
+      <rect id="battFill" x="2" y="17" width="7" height="0" fill="var(--batt)"/>
+      <text id="t-soc" x="17" y="15" style="font-size:13px;font-weight:700;fill:var(--ink)">–</text>
+    </g>
+    <text id="t-bin" class="n-sm" y="8">↓ 0 kW</text>
+    <text id="t-bout" class="n-sm" y="26">↑ 0 kW</text>
+    <text class="n-lab" y="62">Batterie</text>
+  </g>
+  <g id="n-car" transform="translate(350,345)">
+    <circle class="ringbg" r="44"/><circle class="ring" r="44" stroke="var(--car)"/>
+    <g class="ico" stroke="var(--car)" transform="translate(-11,-35) scale(.9)"><path d="M4 16h16v-3.5l-2.2-4.5H6.2L4 12.5z"/><circle cx="8" cy="17.5" r="1.6"/><circle cx="16" cy="17.5" r="1.6"/></g>
+    <text id="t-car" class="n-val" y="9">–</text>
+    <text id="t-car2" class="n-sub" y="26"></text>
+    <text class="n-lab" y="62">Voiture</text>
+  </g>
+</svg>
+    </div>
+    <aside class="card side">
+      <h3 id="sideTitle">Maintenant</h3>
+      <div class="kv" id="sideKv"></div>
+      <p class="note" id="sideNote" style="margin:10px 0 0"></p>
+      <p class="note" style="margin:10px 0 0"><span class="key" style="background:var(--sun)"></span>soleil <span class="key" style="background:var(--batt);margin-left:8px"></span>batterie <span class="key" style="background:var(--grid);margin-left:8px"></span>réseau<br>Les points suivent le courant ; plus ils vont vite, plus la puissance est forte.</p>
+    </aside>
+  </div>
+</section>
+
+<dialog id="dlg">
+  <form method="dialog" id="cfgForm">
+    <h2 style="margin:0 0 4px;font-size:18px">Connexion au serveur MQTT</h2>
+    <p class="note" style="margin:0">Stocké seulement sur cet appareil. Utilise l'identifiant en <b>lecture seule</b>.</p>
+    <label for="c-host">Adresse du cluster HiveMQ</label><input id="c-host" placeholder="xxxxxxxx.s1.eu.hivemq.cloud" autocomplete="off">
+    <label for="c-user">Utilisateur</label><input id="c-user" autocomplete="username">
+    <label for="c-pass">Mot de passe</label><input id="c-pass" type="password" autocomplete="current-password">
+    <label for="c-pre">Préfixe des topics</label><input id="c-pre" value="maison/energie">
+    <div class="btns"><button value="cancel">Annuler</button><button value="ok" class="pri">Connecter</button></div>
+  </form>
+</dialog>
+
+<script src="mqtt.min.js"></script>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const nf=(x,d=0)=>new Intl.NumberFormat('fr-BE',{maximumFractionDigits:d,minimumFractionDigits:d}).format(x);
+const kw=x=>nf(Math.abs(x)<0.05?0:x,1)+' kW';
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const NS='http://www.w3.org/2000/svg';
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+/* ---------- schéma de flux ---------- */
+const FL={sh:'--sun',sg:'--exp',sb:'--sun',gh:'--grid',gb:'--grid',bh:'--batt',hv:'--car'};
+const paths={},pools={},phase={},power={};
+for(const k in FL){paths[k]=$('f-'+k);pools[k]=[];phase[k]=0;power[k]=0;const L=paths[k].getTotalLength();paths[k]._L=L;
+  for(let i=0;i<8;i++){pools[k].push(el('circle',{r:3.3,opacity:0},$('dots')));}}
+const C=2*Math.PI*44;
+function setArc(id,frac,start){const e=$(id);e.setAttribute('stroke-dasharray',`${Math.max(0,frac*C)} ${C}`);e.setAttribute('stroke-dashoffset',-start*C);}
+function setFlows(f){
+  power.sh=f.sh||0;power.sg=f.sg||0;power.sb=f.sb||0;power.gh=f.gh||0;power.gb=f.gb||0;power.bh=f.bh||0;power.hv=f.car||0;
+  for(const k in FL){paths[k].classList.toggle('on',power[k]>0.03);paths[k].style.stroke=power[k]>0.03?css(FL[k]):'';}
+  $('t-sun').textContent=kw(f.pv||0);$('t-sun2').textContent=f.cut>0.05?`dont ${nf(f.cut,1)} kW perdus`:(f.pv>0.05?'production':'nuit');
+  const imp=(f.gh||0)+(f.gb||0),exp=f.sg||0;
+  $('t-gin').textContent='← '+kw(imp);$('t-gout').textContent='→ '+kw(exp);
+  $('t-gin').style.fill=imp>0.05?css('--grid'):'';$('t-gout').style.fill=exp>0.05?css('--exp'):'';
+  $('gridRing').setAttribute('stroke',exp>imp?css('--exp'):css('--grid'));
+  const home=(f.home||0);$('t-home').textContent=kw(home);
+  const tot=(f.sh||0)+(f.bh||0)+(f.gh||0);let s=0;
+  [['hr-sun',f.sh],['hr-bat',f.bh],['hr-grid',f.gh]].forEach(([id,v])=>{const fr=tot>0.01?(v||0)/tot:0;setArc(id,fr,s);s+=fr;});
+  const auto=tot>0.01?((f.sh||0)+(f.bh||0))/tot:1;
+  $('t-auto').textContent=nf(auto*100)+' %';setArc('autoArc',auto,0);$('t-auto2').textContent=f.autoDay!=null?`jour : ${nf(f.autoDay*100)} %`:'sans réseau';
+  const hasB=f.soc!=null&&!isNaN(f.soc);
+  $('t-soc').textContent=hasB?nf(f.soc*100)+' %':'—';$('battFill').setAttribute('height',hasB?15*f.soc:0);$('battFill').setAttribute('y',hasB?17-15*f.soc:17);
+  $('t-bin').textContent='↓ '+kw((f.sb||0)+(f.gb||0));$('t-bout').textContent='↑ '+kw(f.bh||0);
+  $('n-batt').style.opacity=hasB?1:.55;
+  $('t-car').textContent=kw(f.car||0);$('t-car2').textContent=(f.car||0)<0.05?'en attente':f.carSun>0.05?'au soleil':'sur le réseau';
+  // phrase
+  const parts=[];
+  if((f.pv||0)>0.05&&auto>0.97)parts.push((f.bh||0)>0.05?`Le soleil et la batterie couvrent <b>toute la maison</b>`:`Le soleil couvre <b>toute la maison</b>`);
+  else if(auto>0.97&&(f.bh||0)>0.05)parts.push(`La <b>batterie</b> alimente seule la maison, le réseau ne sert à rien`);
+  else if(tot>0.05)parts.push(`La maison tire <b>${kw(f.gh||0)}</b> du réseau (${nf(100-auto*100)} % de ce qu'elle consomme)`);
+  if(auto<=0.97&&(f.bh||0)>0.05)parts.push(`la batterie fournit le reste (${kw(f.bh)})`);
+  if((f.sb||0)>0.05)parts.push(`la batterie se recharge (+${kw(f.sb)})`);
+  if((f.car||0)>0.05)parts.push(`la voiture charge ${f.carSun>0.05?'au soleil':'sur le réseau'} (${kw(f.car)})`);
+  if(exp>0.05)parts.push(`et ${kw(exp)} partent sur le réseau`);
+  if((f.cut||0)>0.05)parts.push(`${kw(f.cut)} sont perdus faute de place`);
+  $('fverdict').innerHTML=parts.length?parts.join(', ').replace(/^./,c=>c.toUpperCase())+'.':'Tout est calme.';
+  const kv=$('sideKv');kv.innerHTML='';const add=(a,b)=>{const x=document.createElement('span');x.textContent=a;const y=document.createElement('span');y.textContent=b;kv.append(x,y);};
+  add('Production solaire',kw(f.pv||0));add('Maison (hors voiture)',kw(home));add('Voiture',kw(f.car||0));add('Achat réseau',kw(imp));add('Vers le réseau',kw(exp));
+  if(hasB)add('Batterie',nf(f.soc*100)+' %');
+  if(f.day){add('— sur la journée —','');add('Produit',nf(f.day.pv,1)+' kWh');add('Consommé',nf(f.day.cons,1)+' kWh');add('Acheté',nf(f.day.imp,1)+' kWh');}
+}
+/* API pour le futur branchement temps réel (bOS) : afficher({pv, maison, voiture, batterie (+charge / −décharge), soc (0–1)}) en kW */
+function afficher(o){
+  const pv=o.pv||0,home=o.maison||0,car=o.voiture||0,b=o.batterie||0,need=home+car;
+  const bc=Math.max(0,b),bd=Math.max(0,-b);
+  const sh=Math.min(pv,need),sb=Math.min(pv-sh,bc),gb=bc-sb,bh=Math.min(bd,need-sh),gh=Math.max(0,need-sh-bh),sg=Math.max(0,pv-sh-sb);
+  setFlows({pv,home,car,sh,sb,sg,gh,gb,bh,soc:o.soc,carSun:car>0&&pv-sh>=0?Math.min(car,pv):0});
+}
+window.afficher=afficher;
+
+/* ---------- réglages : fragment d'URL (#h=…&u=…&p=…&t=…&v=tuile) ou mémoire de l'appareil ---------- */
+const KEY='energie-mqtt';
+function loadCfg(){
+  const q=new URLSearchParams(location.hash.slice(1));
+  if(q.get('v')==='tuile')document.body.classList.add('tuile');
+  if(q.get('h'))return {host:q.get('h'),user:q.get('u')||'',pass:q.get('p')||'',pre:q.get('t')||'maison/energie',fromUrl:true};
+  try{return JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){return null;}
+}
+let cfg=loadCfg(), client=null;
+const S={pv:null,house:null,ve:null,batt:null,soc:null,t:0};
+function status(cls,txt){const s=$('status');s.className=cls;$('statusTxt').textContent=txt;}
+function num(buf){let t=buf.toString().trim();try{const j=JSON.parse(t);if(typeof j==='number')return j;if(j&&typeof j==='object'){for(const k of['value','Value','val'])if(k in j)return +String(j[k]).replace(',','.');}}catch(e){}return parseFloat(t.replace(',','.'));}
+function render(){
+  if(S.pv==null&&S.house==null)return;
+  const pv=Math.max(0,(S.pv||0)/1000), ve=Math.max(0,(S.ve||0)/1000), house=Math.max(0,(S.house||0)/1000);
+  const maison=Math.max(0,house-ve);
+  const o={pv,maison,voiture:ve};
+  if(S.batt!=null)o.batterie=S.batt/1000;
+  if(S.soc!=null)o.soc=S.soc>1.5?S.soc/100:S.soc;
+  afficher(o);
+}
+let rT=0;const schedule=()=>{clearTimeout(rT);rT=setTimeout(render,150);};
+function connect(){
+  if(client){try{client.end(true);}catch(e){}client=null;}
+  if(!cfg||!cfg.host){status('err','Pas encore réglé');$('sideNote').textContent='Clique sur « Réglages » pour entrer l\'adresse du serveur et l\'identifiant en lecture seule.';return;}
+  status('','Connexion…');
+  const url=/^wss?:\/\/.+:\d+/.test(cfg.host)?cfg.host:`wss://${cfg.host.replace(/^wss?:\/\//,'').replace(/[:/].*$/,'')}:8884/mqtt`;
+  client=mqtt.connect(url,{username:cfg.user,password:cfg.pass,clientId:'page-'+Math.random().toString(16).slice(2,10),reconnectPeriod:5000,connectTimeout:12000,clean:true,protocolVersion:4});
+  client.on('connect',()=>{status('ok','Connecté, en attente des mesures');client.subscribe(cfg.pre.replace(/\/$/,'')+'/#',{qos:0});});
+  client.on('message',(topic,msg)=>{
+    const k=topic.split('/').pop();
+    if(k==='etat'){const kv={};msg.toString().split(/[;&]/).forEach(p=>{const i=p.indexOf('=');if(i>0)kv[p.slice(0,i).trim()]=parseFloat(p.slice(i+1).replace(/\s/g,'').replace(',','.'));});
+      if(isFinite(kv.pv))S.pv=kv.pv;if(isFinite(kv.maison))S.house=kv.maison;if(isFinite(kv.ve))S.ve=kv.ve;if(isFinite(kv.batterie))S.batt=kv.batterie;if(isFinite(kv.soc))S.soc=kv.soc;
+      S.t=Date.now();schedule();return;}
+    const v=num(msg);if(!isFinite(v))return;
+    if(k==='pv_w')S.pv=v;else if(k==='maison_w')S.house=v;else if(k==='ve_w')S.ve=v;else if(k==='batterie_w')S.batt=v;else if(k==='soc_pct')S.soc=v;else return;
+    S.t=Date.now();schedule();
+  });
+  client.on('error',e=>status('err','Erreur : '+(e&&e.message||e)));
+  client.on('offline',()=>status('err','Hors ligne, nouvel essai…'));
+  client.on('close',()=>{if(!$('status').classList.contains('err'))status('err','Déconnecté, nouvel essai…');});
+}
+setInterval(()=>{
+  if(!S.t||!client||!client.connected)return;
+  const a=Math.round((Date.now()-S.t)/1000);
+  if(a<90)status('ok',a<5?'En direct':`En direct · il y a ${a} s`);
+  else status('old',`Pas de nouvelle mesure depuis ${a<3600?Math.round(a/60)+' min':Math.round(a/3600)+' h'}`);
+},1000);
+$('cfg').addEventListener('click',()=>{const c=cfg||{};$('c-host').value=c.host||'';$('c-user').value=c.user||'';$('c-pass').value=c.pass||'';$('c-pre').value=c.pre||'maison/energie';$('dlg').showModal();});
+$('dlg').addEventListener('close',()=>{if($('dlg').returnValue!=='ok')return;
+  cfg={host:$('c-host').value.trim(),user:$('c-user').value.trim(),pass:$('c-pass').value,pre:$('c-pre').value.trim()||'maison/energie'};
+  try{localStorage.setItem(KEY,JSON.stringify(cfg));}catch(e){}connect();});
+$('theme').addEventListener('click',()=>{const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.dataset.theme=dark?'light':'dark';try{localStorage.setItem('energie-theme',r.dataset.theme);}catch(e){}render();});
+try{const th=localStorage.getItem('energie-theme');if(th)document.documentElement.dataset.theme=th;}catch(e){}
+{const q=new URLSearchParams(location.hash.slice(1));const th=q.get('theme');if(th==='dark'||th==='light')document.documentElement.dataset.theme=th;}
+
+let last=performance.now();
+function frame(now){
+  const dt=Math.min(0.1,(now-last)/1000);last=now;
+  for(const k in FL){const p=power[k],pool=pools[k],L=paths[k]._L;
+    if(p<0.03){pool.forEach(c=>c.setAttribute('opacity',0));continue;}
+    const n=Math.max(2,Math.min(8,Math.round(2+p*1.1))),sp=Math.min(170,28+26*p);phase[k]=(phase[k]+sp*dt)%L;
+    const col=css(FL[k]);
+    for(let j=0;j<8;j++){const c=pool[j];if(j>=n){c.setAttribute('opacity',0);continue;}const pt=paths[k].getPointAtLength((phase[k]+j*L/n)%L);c.setAttribute('cx',pt.x);c.setAttribute('cy',pt.y);c.setAttribute('fill',col);c.setAttribute('opacity',1);}
+  }
+  requestAnimationFrame(frame);
+}
+setFlows({});$('fverdict').textContent='En attente des premières mesures…';
+connect();requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
