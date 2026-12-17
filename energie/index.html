@@ -86,14 +86,18 @@ body.tuile #cfgT{display:block}
 /* pas de batterie : on masque son rond et ses liaisons */
 svg.nobatt #n-batt,svg.nobatt #f-sb,svg.nobatt #f-gb,svg.nobatt #f-bh{display:none}
 /* batterie : barre de choix sous le schéma + page de simulation */
-.bbar{display:flex;align-items:center;gap:6px 8px;margin:8px 0 2px;flex-wrap:wrap}
+.bbar{margin:10px 0 2px}
+.bhd{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .blab{font-size:13px;color:var(--ink2);font-weight:600}
-.bbar .seg,#bchips2{gap:4px;flex-wrap:nowrap}
+.segw{display:grid;grid-template-columns:1.5fr repeat(4,minmax(0,1fr)) 1.5fr;gap:4px;margin-top:5px;max-width:560px}
+.segw button{border:1px solid var(--hair);background:var(--surf);border-radius:999px;padding:6px 0;font-size:14px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;min-height:34px}
+.segw button[aria-pressed="true"]{background:var(--ink);color:var(--surf);border-color:var(--ink);font-weight:600}
+#bchips2{gap:4px;flex-wrap:nowrap}
 .seg button.b{padding:3px 10px;font-size:13px}
-.det{border:1px solid var(--hair);background:var(--surf2);border-radius:999px;padding:3px 11px;font-size:13px;cursor:pointer;margin-left:auto;white-space:nowrap}
+.det{border:0;background:none;padding:4px 2px;font-size:13.5px;cursor:pointer;white-space:nowrap;color:var(--grid);font-weight:600}
 #v-sim{padding-top:10px;padding-bottom:16px}
 .simtop{display:flex;align-items:center;gap:10px;margin:0 0 10px}
-.simtop .det{margin-left:0}
+.simtop .det{margin-left:0;border:1px solid var(--hair);background:var(--surf2);border-radius:999px;padding:4px 12px;color:var(--ink)}
 .simtop h2{margin:0;font-size:17px}
 #v-sim h3{font-size:13px;color:var(--ink2);font-weight:600;margin:14px 0 4px}
 #bjour{margin:10px 0 0;font-size:14px;line-height:1.4}
@@ -113,10 +117,9 @@ body.tuile .fgrid{flex:1 1 auto;min-height:0}
 body.tuile .jour{gap:4px;margin:4px 0 0}
 body.tuile .jour div{padding:4px 7px}
 body.tuile .jour span{font-size:11px;white-space:nowrap}
-body.tuile .bbar{flex:0 0 auto;flex-wrap:nowrap;margin:6px 0 0;gap:5px}
-body.tuile .blab{font-size:12px}
-body.tuile .seg button.b{padding:2px 9px;font-size:12.5px}
-body.tuile .det{font-size:12.5px;padding:2px 9px}
+body.tuile .bbar{flex:0 0 auto;margin:6px 0 0}
+body.tuile .segw{max-width:none}
+body.tuile .segw button{font-size:13px;padding:5px 0;min-height:32px}
 body.tuile #v-sim{height:100vh;overflow:auto;padding:8px 10px 12px;max-width:none;background:var(--surf)}
 body.tuile .btab{font-size:13px}
 .sm{display:none}body.tuile .sm{display:inline}body.tuile .lg{display:none}
@@ -182,9 +185,9 @@ body.tuile .btab{font-size:13px}
   <g id="n-batt" transform="translate(210,345)">
     <circle class="ringbg" r="44"/><circle id="battRing" class="ring" r="44" stroke="var(--batt)"/>
     <g transform="translate(-20,-33)">
-      <rect x="0" y="2" width="11" height="17" rx="2" fill="none" stroke="var(--batt)" stroke-width="1.8"/>
+      <g id="battIco"><rect x="0" y="2" width="11" height="17" rx="2" fill="none" stroke="var(--batt)" stroke-width="1.8"/>
       <rect x="3.5" y="0" width="4" height="2" fill="var(--batt)"/>
-      <rect id="battFill" x="2" y="17" width="7" height="0" fill="var(--batt)"/>
+      <rect id="battFill" x="2" y="17" width="7" height="0" fill="var(--batt)"/></g>
       <text id="t-soc" x="17" y="15" style="font-size:13px;font-weight:700;fill:var(--ink)">–</text>
     </g>
     <text id="t-bin" class="n-sm" y="8">↓ 0 kW</text>
@@ -214,9 +217,8 @@ body.tuile .btab{font-size:13px}
     <div><span>Soleil<span class="lg"> / conso.</span><span class="sm">/conso</span></span><b id="j-cov">–</b></div>
   </div>
   <div id="bbar" class="bbar">
-    <span class="blab">Batterie</span>
-    <div class="seg" id="bchips" role="group" aria-label="Batterie simulée affichée sur le schéma"></div>
-    <button type="button" id="bdet" class="det">Détail ›</button>
+    <div class="bhd"><span class="blab">Batterie simulée</span><button type="button" id="bdet" class="det">Détail ›</button></div>
+    <div class="segw" id="bchips" role="group" aria-label="Batterie simulée affichée sur le schéma"></div>
   </div>
 </section>
 
@@ -278,7 +280,8 @@ function setFlows(f){
   const tot=(f.sh||0)+(f.bh||0)+(f.gh||0),auto=tot>0.01?((f.sh||0)+(f.bh||0))/tot:1;
   $('t-auto').textContent=nf(auto*100)+' %';setArc('autoArc',auto,0);$('t-auto2').textContent=f.autoDay!=null?`jour : ${nf(f.autoDay*100)} %`:'sans réseau';
   const isRes=f.res!=null,hasB=isRes||(f.soc!=null&&!isNaN(f.soc)),fill=isRes?(f.res>0.02?1:0):f.soc;
-  $('t-soc').textContent=isRes?nf(f.res,f.res<10?1:0)+' kWh':hasB?nf(f.soc*100)+' %':'—';$('t-soc').style.fontSize=isRes&&f.res>=10?'11px':'';$('battFill').setAttribute('height',hasB?15*fill:0);$('battFill').setAttribute('y',hasB?17-15*fill:17);
+  $('t-soc').textContent=isRes?nf(f.res,f.res<10?1:0)+' kWh':hasB?nf(f.soc*100)+' %':'—';$('t-soc').style.fontSize=isRes?(f.res>=100?'11px':'12.5px'):'';
+  $('battIco').style.display=isRes?'none':'';$('t-soc').setAttribute('x',isRes?20:17);$('t-soc').setAttribute('text-anchor',isRes?'middle':'start');$('battFill').setAttribute('height',hasB?15*fill:0);$('battFill').setAttribute('y',hasB?17-15*fill:17);
   $('t-bin').textContent='↓ '+kw((f.sb||0)+(f.gb||0));$('t-bout').textContent='↑ '+kw(f.bh||0);
   $('n-batt').style.opacity=hasB?1:.55;
   const car=f.car||0,cs=Math.min(car,f.carSun||0),cb=Math.min(car-cs,f.carBat||0),cg=Math.max(0,car-cs-cb);
@@ -335,7 +338,7 @@ function loadCfg(){
 }
 let cfg=loadCfg(), client=null;
 const S={pv:null,house:null,ve:null,batt:null,soc:null,t:0,pvj:null,mj:null,vej:null};
-function chips(){for(const id of ['bchips','bchips2']){const c=$(id);c.innerHTML='';[['0','aucune'],...VB.map(b=>[b.k,b.k]),['res','réseau']].forEach(([k,t])=>{const b=document.createElement('button');b.type='button';b.className='b';b.textContent=t;b.title=k==='res'?'Le réseau comme batterie infinie (compensation)':k==='0'?'Sans batterie':t+' kWh';b.setAttribute('aria-pressed',String(k===bsel));b.onclick=()=>pick(k);c.appendChild(b);});}}
+function chips(){for(const id of ['bchips','bchips2']){const c=$(id);c.innerHTML='';[['0','aucune'],...VB.map(b=>[b.k,b.k]),['res','réseau']].forEach(([k,t])=>{const b=document.createElement('button');b.type='button';if(id==='bchips2')b.className='b';b.textContent=t;b.title=k==='res'?'Le réseau comme batterie infinie (compensation)':k==='0'?'Sans batterie':t+' kWh';b.setAttribute('aria-pressed',String(k===bsel));b.onclick=()=>pick(k);c.appendChild(b);});}}
 function pick(k){bsel=k;try{localStorage.setItem('energie-batt',k);}catch(e){}chips();render();btable();}
 /* objectif fin 2030 (simulation horaire sur 2026) : autonomie %, réseau évité kWh, perdu kWh au-delà de 5 kW d'injection */
 const F30={'0':[39,null,690],'5':[58,1280,680],'10':[66,1820,670],'16':[69,2010,660],'32':[70.5,2130,650]};
@@ -491,11 +494,14 @@ function geo(yM,yB){const r=v=>Math.round(v);
        hv:`M350,${yM+44} L350,${yB-44}`}};}
 function disposer(){
   let yB=430;const tuile=document.body.classList.contains('tuile');
-  if(tuile){const box=$('sch').parentElement.getBoundingClientRect();if(box.width>0)yB=Math.round(Math.min(600,Math.max(345,376*box.height/box.width-78)));}
+  const Z=tuile?1.15:1;   /* en tuile (téléphone) les ronds sont 15 % plus grands */
+  if(tuile){const box=$('sch').parentElement.getBoundingClientRect();if(box.width>0)yB=Math.round(Math.min(600,Math.max(345,396*box.height/box.width-84)));}
   if(String(yB)===layNow)return;layNow=String(yB);
   const yM=Math.round(78+0.51*(yB-78)),L=geo(yM,yB);
-  $('sch').setAttribute('viewBox',tuile?`22 6 376 ${yB+76}`:`0 0 420 ${yB+75}`);
-  for(const k in L.n)$('n-'+k).setAttribute('transform',`translate(${L.n[k][0]},${L.n[k][1]})`);
+  $('sch').setAttribute('viewBox',tuile?`12 2 396 ${yB+84}`:`0 0 420 ${yB+75}`);
+  const sc=Z>1?` scale(${Z})`:'';
+  for(const k in L.n)$('n-'+k).setAttribute('transform',`translate(${L.n[k][0]},${L.n[k][1]})${sc}`);
+  $('n-auto').setAttribute('transform',`translate(70,${Z>1?82:78})${sc}`);$('n-sun').setAttribute('transform',`translate(210,${Z>1?82:78})${sc}`);
   for(const k in L.d){paths[k].setAttribute('d',L.d[k]);paths[k]._L=paths[k].getTotalLength();phase[k]=0;}
 }
 disposer();addEventListener('resize',()=>{disposer();});
