@@ -72,11 +72,12 @@ dialog input{width:100%;border:1px solid var(--hair);background:var(--surf2);bor
 .jour b{font-size:15px;font-variant-numeric:tabular-nums}
 body.tuile .jour{flex:0 0 auto;margin:4px 0 2px}
 body.tuile .jour div{background:var(--surf2);border:0;padding:5px 7px}
+body.tuile .jour b{font-size:14px}
 /* mode tuile (affichage dans bOS) : #...&v=tuile */
 body.tuile{height:100vh;overflow:hidden;background:var(--surf)}
 body.tuile header.top,body.tuile aside{display:none}
 body.tuile #v-flux{display:flex;flex-direction:column;height:100vh;padding:6px 8px 4px;max-width:none}
-body.tuile #fverdict{font-size:clamp(12px,3.4vw,15px);line-height:1.35;min-height:0;margin:0 30px 0 2px;flex:0 0 auto}
+body.tuile #fverdict{font-size:clamp(13px,3.9vw,16px);line-height:1.35;min-height:2.7em;margin:0 30px 0 2px;flex:0 0 auto}
 body.tuile .fgrid{display:block;flex:1 1 auto;min-height:0;margin-top:2px!important}
 body.tuile .fgrid>.card{height:100%;padding:0;border:0;background:transparent}
 body.tuile #sch{width:100%;height:100%;max-height:none}
@@ -84,6 +85,24 @@ body.tuile #sch{width:100%;height:100%;max-height:none}
 body.tuile #cfgT{display:block}
 /* pas de batterie : on masque son rond et ses liaisons */
 svg.nobatt #n-batt,svg.nobatt #f-sb,svg.nobatt #f-gb,svg.nobatt #f-bh{display:none}
+/* batteries virtuelles */
+.bsim{margin:10px 0 4px;padding:10px 12px}
+.bhead{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;justify-content:space-between}
+.bhead h3{margin:0;font-size:14px;font-weight:650}
+.bsim .seg button{padding:3px 10px;font-size:13px}
+#bjour{margin:6px 0 4px;font-size:14px}
+#bjour b{font-variant-numeric:tabular-nums}
+.btab{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.btab th{font-weight:500;color:var(--ink2);font-size:11.5px;text-align:right;padding:2px 4px;line-height:1.2;vertical-align:bottom}
+.btab th:first-child,.btab td:first-child{text-align:left}
+.btab td{text-align:right;padding:4px 4px;border-top:1px solid var(--hair)}
+.btab tbody tr{cursor:pointer}
+.btab tr.sel td{background:color-mix(in srgb,var(--batt) 14%,transparent);font-weight:650}
+.btab tr.sel td:first-child{border-radius:6px 0 0 6px}.btab tr.sel td:last-child{border-radius:0 6px 6px 0}
+.bsim .note{margin:6px 0 0;font-size:12px;line-height:1.35}
+body.tuile .bsim{flex:0 0 auto;margin:4px 0 0;padding:6px 2px 2px;border:0;background:transparent}
+body.tuile .btab{font-size:13px}
+body.tuile #v-flux{gap:0}
 </style>
 </head>
 <body>
@@ -153,7 +172,7 @@ svg.nobatt #n-batt,svg.nobatt #f-sb,svg.nobatt #f-gb,svg.nobatt #f-bh{display:no
     </g>
     <text id="t-bin" class="n-sm" y="8">↓ 0 kW</text>
     <text id="t-bout" class="n-sm" y="26">↑ 0 kW</text>
-    <text class="n-lab" y="62">Batterie</text>
+    <text id="t-blab" class="n-lab" y="62">Batterie</text>
   </g>
   <g id="n-car" transform="translate(350,345)">
     <circle class="ringbg" r="44"/><circle class="ring" r="44" stroke="var(--car)"/>
@@ -176,6 +195,12 @@ svg.nobatt #n-batt,svg.nobatt #f-sb,svg.nobatt #f-gb,svg.nobatt #f-bh{display:no
     <div><span>Maison</span><b id="j-m">–</b></div>
     <div><span>Voiture</span><b id="j-v">–</b></div>
     <div><span>Soleil / conso.</span><b id="j-cov">–</b></div>
+  </div>
+  <div id="bsim" class="card bsim">
+    <div class="bhead"><h3>Batterie simulée</h3><div class="seg" id="bchips" role="group" aria-label="Batterie simulée affichée sur le schéma"></div></div>
+    <p id="bjour">En attente des données de simulation…</p>
+    <table class="btab"><thead><tr><th>Batterie</th><th>Charge</th><th>Réseau évité<br>aujourd'hui</th><th>Évité depuis<br>le 17/12</th><th>Autonomie<br>sur 1 an*</th></tr></thead><tbody id="btb"></tbody></table>
+    <p class="note">* Simulé sur tes mesures 2026, panneaux actuels : <b>31 %</b> sans batterie. La batterie virtuelle se charge avec ce qui part au réseau et n'alimente pas la voiture.</p>
   </div>
 </section>
 
@@ -204,7 +229,7 @@ function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const
 const FL={sh:'--sun',sg:'--exp',sb:'--sun',gh:'--grid',gb:'--grid',bh:'--batt',hv:'--car'};
 const paths={},pools={},phase={},power={};
 for(const k in FL){paths[k]=$('f-'+k);pools[k]=[];phase[k]=0;power[k]=0;const L=paths[k].getTotalLength();paths[k]._L=L;
-  for(let i=0;i<8;i++){pools[k].push(el('circle',{r:3.3,opacity:0},$('dots')));}}
+  for(let i=0;i<8;i++){pools[k].push(el('circle',{r:4.2,opacity:0},$('dots')));}}
 const C=2*Math.PI*44;
 function setArc(id,frac,start){const e=$(id);e.setAttribute('stroke-dasharray',`${Math.max(0,frac*C)} ${C}`);e.setAttribute('stroke-dashoffset',-start*C);}
 function setFlows(f){
@@ -216,9 +241,10 @@ function setFlows(f){
   $('t-gin').style.fill=imp>0.05?css('--grid'):'';$('t-gout').style.fill=exp>0.05?css('--exp'):'';
   $('gridRing').setAttribute('stroke',exp>imp?css('--exp'):css('--grid'));
   const home=(f.home||0);$('t-home').textContent=kw(home);
-  const tot=(f.sh||0)+(f.bh||0)+(f.gh||0);let s=0;
-  [['hr-sun',f.sh],['hr-bat',f.bh],['hr-grid',f.gh]].forEach(([id,v])=>{const fr=tot>0.01?(v||0)/tot:0;setArc(id,fr,s);s+=fr;});
-  const auto=tot>0.01?((f.sh||0)+(f.bh||0))/tot:1;
+  /* anneau de la maison : origine de ce que consomme la maison seule (sans la voiture) */
+  const cS=Math.min(f.car||0,f.carSun||0),hS=Math.max(0,(f.sh||0)-cS),hG=Math.max(0,(f.gh||0)-Math.max(0,(f.car||0)-cS)),htot=hS+(f.bh||0)+hG;let s=0;
+  [['hr-sun',hS],['hr-bat',f.bh],['hr-grid',hG]].forEach(([id,v])=>{const fr=htot>0.01?(v||0)/htot:0;setArc(id,fr,s);s+=fr;});
+  const tot=(f.sh||0)+(f.bh||0)+(f.gh||0),auto=tot>0.01?((f.sh||0)+(f.bh||0))/tot:1;
   $('t-auto').textContent=nf(auto*100)+' %';setArc('autoArc',auto,0);$('t-auto2').textContent=f.autoDay!=null?`jour : ${nf(f.autoDay*100)} %`:'sans réseau';
   const hasB=f.soc!=null&&!isNaN(f.soc);
   $('t-soc').textContent=hasB?nf(f.soc*100)+' %':'—';$('battFill').setAttribute('height',hasB?15*f.soc:0);$('battFill').setAttribute('y',hasB?17-15*f.soc:17);
@@ -227,15 +253,15 @@ function setFlows(f){
   const car=f.car||0,cs=Math.min(car,f.carSun||0),carTxt=car<0.05?'en attente':cs>=0.9*car?'au soleil':cs<=0.1*car?'sur le réseau':'en partie au soleil',carLab={'sur le réseau':'du réseau','en partie au soleil':'soleil + réseau'}[carTxt]||carTxt;
   $('t-car').textContent=kw(car);$('t-car2').textContent=carLab;$('t-car2').style.fontSize=carLab.length>12?'10px':'';
   // phrase
-  const parts=[];
+  const parts=[],BT=f.sim?'batterie simulée':'batterie';
   const gCar=Math.max(0,car-cs),gHome=Math.max(0,(f.gh||0)-gCar),bh=f.bh||0,pv=f.pv||0;
   if(home>0.05){
-    if(gHome<0.05)parts.push(pv<0.05&&bh>0.05?`La <b>batterie</b> alimente la maison`:bh>0.05?`Le soleil et la batterie couvrent <b>toute la maison</b>`:`Le soleil couvre <b>toute la maison</b>`);
+    if(gHome<0.05)parts.push(pv<0.05&&bh>0.05?`La <b>${BT}</b> alimente la maison`:bh>0.05?`Le soleil et la ${BT} couvrent <b>toute la maison</b>`:`Le soleil couvre <b>toute la maison</b>`);
     else if(pv<0.05&&bh<0.05)parts.push(`La maison tire <b>${kw(gHome)}</b> du réseau`);
-    else{const src=pv>0.05&&bh>0.05?'le soleil et la batterie font':pv>0.05?'le soleil fait':'la batterie fait';parts.push(`La maison tire <b>${kw(gHome)}</b> du réseau, ${src} le reste`);}
+    else{const src=pv>0.05&&bh>0.05?`le soleil et la ${BT} font`:pv>0.05?'le soleil fait':`la ${BT} fait`;parts.push(`La maison tire <b>${kw(gHome)}</b> du réseau, ${src} le reste`);}
   }
   if(car>0.05)parts.push(carTxt==='au soleil'?`la voiture charge <b>au soleil</b> (${kw(car)})`:carTxt==='sur le réseau'?`la voiture charge <b>sur le réseau</b> (${kw(car)})`:`la voiture charge (${kw(car)}, dont ${kw(cs)} de soleil)`);
-  if((f.sb||0)>0.05)parts.push(`la batterie se recharge (+${kw(f.sb)})`);
+  if((f.sb||0)>0.05)parts.push(`la ${BT} se recharge (+${kw(f.sb)})`);
   if(exp>0.05)parts.push(`${kw(exp)} partent sur le réseau`);
   if((f.cut||0)>0.05)parts.push(`${kw(f.cut)} sont perdus faute de place`);
   if(parts.length>1){const last=parts.pop();parts[parts.length-1]+=' et '+last;}
@@ -251,12 +277,17 @@ function afficher(o){
   const bc=Math.max(0,b),bd=Math.max(0,-b);
   const sunHome=Math.min(pv,home),sunCar=Math.min(car,pv-sunHome),sh=sunHome+sunCar;
   const sb=Math.min(pv-sh,bc),gb=bc-sb,bh=Math.min(bd,home-sunHome),gh=Math.max(0,need-sh-bh),sg=Math.max(0,pv-sh-sb);
-  setFlows({pv,home,car,sh,sb,sg,gh,gb,bh,soc:o.soc,carSun:sunCar});
+  setFlows({pv,home,car,sh,sb,sg,gh,gb,bh,soc:o.soc,carSun:sunCar,sim:o.sim,autoDay:o.autoDay});
 }
 window.afficher=afficher;
 
 /* ---------- réglages : fragment d'URL (#h=…&u=…&p=…&t=…&v=tuile) ou mémoire de l'appareil ---------- */
 const KEY='energie-mqtt';
+/* batteries virtuelles calculées par bOS chaque minute (Tasks\\Électricité\\Énergie en direct\\Batteries virtuelles) */
+const VB=[{k:'5',lab:'5 kWh',P:2.56,an:47,kwh:1120},{k:'10',lab:'10 kWh',P:5.12,an:53,kwh:1520},{k:'16',lab:'16 kWh',P:6,an:55,kwh:1650},{k:'32',lab:'32 kWh',P:6,an:57,kwh:1780}];
+const VD={};VB.forEach(b=>VD[b.k]={w:null,soc:null,ej:null,et:null});
+const BIL={impj:null,conj:null,impt:null,cont:null};
+let bsel='10';try{const x=localStorage.getItem('energie-batt');if(x&&(x==='0'||VD[x]))bsel=x;}catch(e){}
 function loadCfg(){
   const q=new URLSearchParams(location.hash.slice(1));
   if(q.get('v')==='tuile')document.body.classList.add('tuile');
@@ -267,6 +298,21 @@ function loadCfg(){
 }
 let cfg=loadCfg(), client=null;
 const S={pv:null,house:null,ve:null,batt:null,soc:null,t:0,pvj:null,mj:null,vej:null};
+function chips(){const c=$('bchips');c.innerHTML='';[['0','aucune'],...VB.map(b=>[b.k,b.k])].forEach(([k,t])=>{const b=document.createElement('button');b.type='button';b.textContent=t+(k==='32'?' kWh':'');b.setAttribute('aria-pressed',String(k===bsel));b.onclick=()=>pick(k);c.appendChild(b);});}
+function pick(k){bsel=k;try{localStorage.setItem('energie-batt',k);}catch(e){}chips();render();}
+function btable(){
+  const tb=$('btb');tb.innerHTML='';
+  VB.forEach(b=>{const d=VD[b.k],tr=document.createElement('tr');if(b.k===bsel)tr.className='sel';tr.onclick=()=>pick(b.k===bsel?'0':b.k);
+    const f=(v,dd)=>v==null?'–':nf(v,dd);
+    [b.lab,d.soc==null?'–':nf(d.soc)+' %',d.ej==null?'–':f(d.ej,1)+' kWh',d.et==null?'–':f(d.et,1)+' kWh',b.an+' %'].forEach(t=>{const td=document.createElement('td');td.textContent=t;tr.appendChild(td);});tb.appendChild(tr);});
+  const bj=$('bjour');
+  if(BIL.impj!=null&&BIL.conj>0.05){
+    const reel=Math.max(0,1-BIL.impj/BIL.conj);
+    if(bsel!=='0'&&VD[bsel].ej!=null){const avec=Math.max(0,1-Math.max(0,BIL.impj-VD[bsel].ej)/BIL.conj);
+      bj.innerHTML=`Aujourd'hui : <b>${nf(reel*100)} %</b> d'autonomie réelle, <b>${nf(avec*100)} %</b> avec ${VB.find(x=>x.k===bsel).lab.replace(' ','\u00a0')}.`;}
+    else bj.innerHTML=`Aujourd'hui : <b>${nf(reel*100)} %</b> d'autonomie réelle (${nf(BIL.impj,1)} kWh achetés sur ${nf(BIL.conj,1)}).`;
+  }else bj.textContent='Le compteur du jour démarre, la simulation tourne chaque minute dans bOS.';
+}
 function status(cls,txt){const s=$('status');s.className=cls;$('statusTxt').textContent=txt;}
 function num(buf){let t=buf.toString().trim();try{const j=JSON.parse(t);if(typeof j==='number')return j;if(j&&typeof j==='object'){for(const k of['value','Value','val'])if(k in j)return +String(j[k]).replace(',','.');}}catch(e){}return parseFloat(t.replace(',','.'));}
 function render(){
@@ -274,15 +320,25 @@ function render(){
   const pv=Math.max(0,(S.pv||0)/1000), ve=Math.max(0,(S.ve||0)/1000), house=Math.max(0,(S.house||0)/1000);
   const maison=Math.max(0,house-ve);
   const o={pv,maison,voiture:ve};
-  $('sch').classList.toggle('nobatt',S.batt==null&&S.soc==null);
   if(S.pvj!=null&&S.mj!=null){
     const vj=Math.max(0,S.vej||0),hj=Math.max(0,S.mj-vj),cov=S.mj>0.05?Math.min(999,S.pvj/S.mj*100):0;
     $('jour').hidden=false;
     $('j-pv').textContent=nf(S.pvj,1)+' kWh';$('j-m').textContent=nf(hj,1)+' kWh';$('j-v').textContent=nf(vj,1)+' kWh';
     $('j-cov').textContent=nf(cov)+' %';
   }
+  let sim=false;
   if(S.batt!=null)o.batterie=S.batt/1000;
   if(S.soc!=null)o.soc=S.soc>1.5?S.soc/100:S.soc;
+  else if(bsel!=='0'&&VD[bsel].soc!=null){
+    /* batterie virtuelle : état de charge calculé par bOS, puissance instantanée déduite des mesures du moment */
+    const b=VB.find(x=>x.k===bsel),soc=Math.min(1,Math.max(0,VD[bsel].soc/100)),exp=Math.max(0,pv-house),man=Math.max(0,maison-pv);
+    o.soc=soc;o.batterie=exp>0.03&&soc<0.995?Math.min(exp,b.P):man>0.03&&soc>0.005?-Math.min(man,b.P):0;sim=b.lab;
+  }
+  $('sch').classList.toggle('nobatt',o.soc==null);
+  $('t-blab').textContent=sim?`${sim} (simulée)`:'Batterie';
+  o.sim=!!sim;
+  if(BIL.impj!=null&&BIL.conj>0.05)o.autoDay=Math.max(0,1-Math.max(0,BIL.impj-(sim?VD[bsel].ej||0:0))/BIL.conj);
+  btable();
   afficher(o);
 }
 let rT=0;const schedule=()=>{clearTimeout(rT);rT=setTimeout(render,150);};
@@ -299,6 +355,12 @@ function connect(){
   client.on('connect',()=>{status('ok','Connecté, en attente des mesures');client.subscribe(cfg.pre.replace(/\/$/,'')+'/#',{qos:0});});
   client.on('message',(topic,msg)=>{
     const k=topic.split('/').pop();
+    if(k==='batt_a'||k==='batt_b'||k==='bilan'){const kv={};msg.toString().split(';').forEach(p=>{const i=p.indexOf('=');if(i>0)kv[p.slice(0,i).trim()]=parseFloat(p.slice(i+1).replace(/\s/g,'').replace(',','.'));});
+      const fin=x=>isFinite(x)?x:null;
+      if(k==='bilan'){for(const n in BIL)BIL[n]=fin(kv[n]);}
+      else{const [b1,b2]=k==='batt_a'?['5','10']:['16','32'];
+        Object.assign(VD[b1],{w:fin(kv.a),soc:fin(kv.b),ej:fin(kv.c),et:fin(kv.d)});Object.assign(VD[b2],{w:fin(kv.e),soc:fin(kv.f),ej:fin(kv.g),et:fin(kv.h)});}
+      schedule();return;}
     if(k==='etat'){const kv={};msg.toString().split(/[;&]/).forEach(p=>{const i=p.indexOf('=');if(i>0)kv[p.slice(0,i).trim()]=parseFloat(p.slice(i+1).replace(/\s/g,'').replace(',','.'));});
       if(isFinite(kv.pv))S.pv=kv.pv;if(isFinite(kv.maison))S.house=kv.maison;if(isFinite(kv.ve))S.ve=kv.ve;if(isFinite(kv.batterie))S.batt=kv.batterie;if(isFinite(kv.soc))S.soc=kv.soc;if(isFinite(kv.pvj))S.pvj=kv.pvj;if(isFinite(kv.maisonj))S.mj=kv.maisonj;if(isFinite(kv.vej))S.vej=kv.vej;
       S.t=Date.now();schedule();return;}
@@ -330,12 +392,15 @@ function frame(now){
   const dt=Math.min(0.1,(now-last)/1000);last=now;
   for(const k in FL){const p=power[k],pool=pools[k],L=paths[k]._L;
     if(p<0.03){pool.forEach(c=>c.setAttribute('opacity',0));continue;}
-    const n=Math.max(2,Math.min(8,Math.round(2+p*1.1))),sp=Math.min(170,28+26*p);phase[k]=(phase[k]+sp*dt)%L;
+    /* temps de parcours fixé par la puissance (1,3 à 3,4 s), pas par la longueur : les liaisons courtes (maison → voiture) restent lisibles */
+    const T=Math.max(1.3,3.4-0.3*p),sp=L/T,gap=Math.max(24,60-5*p),n=Math.max(1,Math.min(8,Math.round(L/gap)));phase[k]=(phase[k]+sp*dt)%L;
     const col=css(FL[k]);
     for(let j=0;j<8;j++){const c=pool[j];if(j>=n){c.setAttribute('opacity',0);continue;}const pt=paths[k].getPointAtLength((phase[k]+j*L/n)%L);c.setAttribute('cx',pt.x);c.setAttribute('cy',pt.y);c.setAttribute('fill',col);c.setAttribute('opacity',1);}
   }
   requestAnimationFrame(frame);
 }
+chips();btable();
+if(document.body.classList.contains('tuile'))$('sch').setAttribute('viewBox','22 6 376 406');
 $('sch').classList.add('nobatt');setFlows({});$('fverdict').textContent='En attente des premières mesures…';
 connect();requestAnimationFrame(frame);
 })();
