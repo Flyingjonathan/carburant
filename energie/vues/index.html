@@ -531,10 +531,12 @@ VUES.sante={t:'Santé de la maison',acc:['#3ddc84','#38d6c4'],topics:['v_sante',
   this.tN=S('text',{x:50,y:47,'text-anchor':'middle',class:'val',style:'font-size:8px'},svg);
   [['chaud','Chaudière'],['eau','Liaisons'],['vmc','VMC'],['gaz','Citerne'],['prix','Prix carburant'],['data','Données en direct']].forEach(([id,t])=>card(id,t,{}));},
  render(){
-  const a=g('v_sante','a'),b=n('v_sante','b'),c=n('v_sante','c'),d=g('v_sante','d'),e=n('v_sante','e'),f=n('v_sante','f'),gg=n('v_sante','g'),h=g('v_sante','h'),i=g('v_sante','i'),j=n('v_sante','j');
+  const a=g('v_sante','a'),b=n('v_sante','b'),c0=n('v_sante','c'),d=g('v_sante','d'),e=n('v_sante','e'),f0=n('v_sante','f'),g0=n('v_sante','g'),h=g('v_sante','h'),i=g('v_sante','i'),j=n('v_sante','j');
+  /* 0 = mesure pas encore reçue (juste après un redémarrage) : pas d'alerte */
+  const c=c0?c0:null,f=f0?f0:null,gg=g0?g0:null;
   const R=[];const set=(id,niv,val,txt)=>{const [col,lib]=NIV[niv];K[id].v.innerHTML=`<span style="color:${col}">${val}</span>`;sub(id,txt);K[id].c.style.borderColor=niv==='ok'?'':col;R.push(niv);};
   /* chaudière : défaut F., état S. anormal, pression */
-  if(c==null&&b==null)set('chaud','na','–','en attente');
+  if(c==null)set('chaud','na','–','mesure de pression pas encore reçue');
   else{const pr=c,etatAnormal=[40,46,76].includes(j);
     const niv=(b&&b!==0)||pr<1.0||pr>2.8?'bad':etatAnormal||pr<1.2||pr>2.5?'warn':'ok';
     set('chaud',niv,niv==='ok'?'OK':b?`F.${nf(b,0)}`:etatAnormal?`S.${nf(j,0)}`:nf(pr,2)+' bar',`pression <b>${nf(pr,2)} bar</b>${b?` · défaut F.${nf(b,0)}`:''}`);}
