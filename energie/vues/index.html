@@ -168,7 +168,8 @@ const ICON={
  vmc:'<circle cx="12" cy="12" r="2" fill="#fff"/><path d="M12 10c0-5 5-6 6-3-2 1-4 2-6 3zM14 12c5 0 6 5 3 6-1-2-2-4-3-6zM12 14c0 5-5 6-6 3 2-1 4-2 6-3zM10 12c-5 0-6-5-3-6 1 2 2 4 3 6z" fill="#fff"/>',
  ve:'<path d="M4 15l2-5c.4-1 1.2-1.6 2.3-1.6h7.4c1.1 0 1.9.6 2.3 1.6l2 5v3h-2a2 2 0 0 1-4 0H10a2 2 0 0 1-4 0H4z" fill="#fff"/><path d="M12 2l-2 4h3l-2 4" stroke="#fff" stroke-width="1.6" fill="none"/>',
  volets:'<rect x="5" y="3" width="14" height="18" rx="1.5" fill="none" stroke="#fff" stroke-width="2"/><path d="M5 7h14M5 10h14M5 13h14" stroke="#fff" stroke-width="1.6"/>',
- climat:'<path d="M3 11 12 4l9 7v9H3z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v6" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17" r="2" fill="#fff"/>'};
+ climat:'<path d="M3 11 12 4l9 7v9H3z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v6" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17" r="2" fill="#fff"/>',
+ sante:'<path d="M12 21s-7.5-4.6-9.3-9.4C1.5 8.3 3.7 4.5 7.3 4.5c2 0 3.6 1.2 4.7 2.8 1.1-1.6 2.7-2.8 4.7-2.8 3.6 0 5.8 3.8 4.6 7.1C19.5 16.4 12 21 12 21z" fill="#fff"/><path d="M5 12h4l1.5-3 3 6 1.5-3h4" stroke="#e0435a" stroke-width="1.6" fill="none" stroke-linejoin="round"/>'};
 /* ------------------------------------------------------------------ données */
 const V={};let T=0;const g=(tp,k)=>V[tp]?.[k];const n=(tp,k)=>num(g(tp,k));
 /* ------------------------------------------------------------------ les vues */
@@ -386,7 +387,7 @@ VUES.clim={t:'Climatisation',acc:['#5ab4ff','#38d6c4'],topics:['v_clim'],
   this.air.setAttribute('class',sw===1&&on?'swing':'');this.led.style.opacity=on?1:.15;this.led.setAttribute('fill',mc);
   countSvg(this.tS,d,1,'°');countSvg(this.tC,b,1,'°');this.tS.style.fill=tcol(d);
   K.mode.v.innerHTML=`<span style="color:${mc}">${mt}</span>`;sub('mode',!on?'unité à l’arrêt':d!=null&&b!=null?(Math.abs(d-b)<.3?'salon à la consigne':d<b?`il manque <b>${nf(b-d,1)} °C</b>`:`<b>${nf(d-b,1)} °C</b> au-dessus`):'');
-  count(K.ext.v,e,1,'°C');count(K.pac.v,c,1,'°C');sub('pac','consigne envoyée');
+  count(K.ext.v,e,1,'°C');const cp=c!=null&&c>5&&c<35?c:null;count(K.pac.v,cp,1,'°C');sub('pac',cp==null?'pas de consigne (clim arrêtée)':'consigne envoyée');
   K.fan.v.textContent=FAN[f]||'–';sub('fan',on?'en marche':'unité à l’arrêt');
   K.opt.v.innerHTML=[eco===1?'<span class="chip good">Éco</span>':'',pw===1?'<span class="chip warn">Powerful</span>':'',sw===1?'<span class="chip on">Oscillation</span>':''].join(' ')||'<span class="chip">aucune</span>';
   $('st').textContent=on?`${mt} · ventilation ${String(FAN[f]||'').toLowerCase()}`:'Clim à l’arrêt';
@@ -504,6 +505,46 @@ VUES.climat={t:'Chauffage & clim',acc:['#ff8a3d','#5ab4ff'],topics:['v_climat'],
   count(K.ecart.v,a!=null&&e!=null?a-e:null,1,'°C');sub('ecart','salon – dehors');
   $('st').textContent=a!=null?`Salon ${nf(a,1)} °C · dehors ${nf(e,1)} °C`:'en attente des mesures';
  }};
+
+/* ===== SANTÉ DE LA MAISON ===== */
+const NIV={ok:['#3ddc84','OK'],warn:['#ffb347','À surveiller'],bad:['#ff5a5a','Alerte'],na:['#6b7a94','—']};
+function ageReleve(t){/* « 16/12/2026 16:40 » -> heures écoulées */const m=String(t||'').match(/(\d{2})\/(\d{2})\/(\d{4})\s+(\d{1,2}):(\d{2})/);if(!m)return null;
+  return(Date.now()-new Date(+m[3],+m[2]-1,+m[1],+m[4],+m[5]).getTime())/3.6e6;}
+VUES.sante={t:'Santé de la maison',acc:['#3ddc84','#38d6c4'],topics:['v_sante','etat'],
+ build(svg){
+  this.ring=S('circle',{cx:50,cy:44,r:30,fill:'none',stroke:'#3ddc84','stroke-width':3,opacity:.25,class:'glow'},svg);
+  S('circle',{cx:50,cy:44,r:24,fill:'rgba(255,255,255,.05)',stroke:'rgba(255,255,255,.15)','stroke-width':.6},svg);
+  this.heart=S('path',{d:'M50 60s-13-8-16-16c-2-6 2-12 8-12 4 0 6.5 2.2 8 5 1.5-2.8 4-5 8-5 6 0 10 6 8 12-3 8-16 16-16 16z',fill:'#3ddc84',class:'flk',style:'animation-duration:1.1s'},svg);
+  this.pulse=S('path',{d:'M8 86 H34 l4-8 6 14 5-10 3 4 H92',fill:'none',stroke:'#3ddc84','stroke-width':1.2,'stroke-dasharray':'4 3',class:'flow',style:'animation-duration:1.4s'},svg);
+  this.tN=S('text',{x:50,y:47,'text-anchor':'middle',class:'val',style:'font-size:8px'},svg);
+  [['chaud','Chaudière'],['eau','Liaisons'],['vmc','VMC'],['gaz','Citerne'],['prix','Prix carburant'],['data','Données en direct']].forEach(([id,t])=>card(id,t,{}));},
+ render(){
+  const a=g('v_sante','a'),b=n('v_sante','b'),c=n('v_sante','c'),d=g('v_sante','d'),e=n('v_sante','e'),f=n('v_sante','f'),gg=n('v_sante','g'),h=g('v_sante','h'),i=g('v_sante','i'),j=n('v_sante','j');
+  const R=[];const set=(id,niv,val,txt)=>{const [col,lib]=NIV[niv];K[id].v.innerHTML=`<span style="color:${col}">${val}</span>`;sub(id,txt);K[id].c.style.borderColor=niv==='ok'?'':col;R.push(niv);};
+  /* chaudière : défaut F., état S. anormal, pression */
+  if(c==null&&b==null)set('chaud','na','–','en attente');
+  else{const pr=c,etatAnormal=[40,46,76].includes(j);
+    const niv=(b&&b!==0)||pr<1.0||pr>2.8?'bad':etatAnormal||pr<1.2||pr>2.5?'warn':'ok';
+    set('chaud',niv,niv==='ok'?'OK':b?`F.${nf(b,0)}`:etatAnormal?`S.${nf(j,0)}`:nf(pr,2)+' bar',`pression <b>${nf(pr,2)} bar</b>${b?` · défaut F.${nf(b,0)}`:''}`);}
+  /* liaisons KNX + eBUS */
+  if(a==null&&i==null)set('eau','na','–','en attente');
+  else{const ko=[!vrai(i)&&'KNX',!vrai(a)&&'eBUS'].filter(Boolean);set('eau',ko.length?'bad':'ok',ko.length?'Coupé':'OK',ko.length?`<b>${ko.join(' + ')}</b> ne répond plus`:'KNX et eBUS connectés');}
+  /* VMC */
+  if(e==null&&d==null)set('vmc','na','–','en attente');
+  else{const er=vrai(d),niv=er||(e!=null&&e<=0)?'bad':e!=null&&e<15?'warn':'ok';set('vmc',niv,er?'Alarme':niv==='ok'?'OK':nf(e,0)+' j',`filtres : <b>${nf(e,0)} jours</b>${er?' · erreur active':''}`);}
+  /* citerne + pile sonde */
+  if(f==null)set('gaz','na','–','en attente');
+  else{const niv=f<15||(gg!=null&&gg<3.3)?'bad':f<25||(gg!=null&&gg<3.5)?'warn':'ok';set('gaz',niv,nf(f,0)+' %',gg!=null?`pile sonde <b>${nf(gg,2)} V</b>`:'');}
+  /* prix carburant : âge du relevé */
+  const ag=ageReleve(h);if(ag==null)set('prix','na','–','relevé inconnu');
+  else set('prix',ag>54?'bad':ag>30?'warn':'ok',ag<1?'à jour':ag<48?`${nf(ag,0)} h`:`${nf(ag/24,0)} j`,`relevé du <b>${String(h).replace(/\s+\d{1,2}:\d{2}$/,'')}</b>`);
+  /* fraîcheur des données en direct */
+  const age=T?(Date.now()-T)/1000:null;set('data',age==null?'bad':age<180?'ok':age<900?'warn':'bad',age==null?'Aucune':age<180?'OK':nf(age/60,0)+' min',age==null?'pas de connexion au serveur MQTT':'dernière mesure il y a '+(age<60?nf(age,0)+' s':nf(age/60,0)+' min'));
+  const nb=R.filter(x=>x==='bad').length,nw=R.filter(x=>x==='warn').length,col=nb?'#ff5a5a':nw?'#ffb347':'#3ddc84';
+  [this.heart,this.pulse].forEach(x=>x.setAttribute(x===this.heart?'fill':'stroke',col));this.ring.setAttribute('stroke',col);
+  this.tN.textContent=nb+nw?String(nb+nw):'✓';this.heart.style.animationDuration=nb?'.5s':'1.1s';
+  $('st').textContent=nb?`${nb} alerte${nb>1?'s':''}${nw?` · ${nw} point${nw>1?'s':''} à surveiller`:''}`:nw?`${nw} point${nw>1?'s':''} à surveiller`:'Tout va bien';
+ }};
 /* ------------------------------------------------------------------ démarrage */
 const VV=VUES[VUE]||VUES.elec;
 document.documentElement.style.setProperty('--acc',VV.acc[0]);document.documentElement.style.setProperty('--acc2',VV.acc[1]);
@@ -543,8 +584,9 @@ if(DEMO){Object.assign(V,{
   v_vmc:{a:'18.6',b:'21.3',c:'6.1',d:'8.4',e:'54',f:'82',g:'False',h:'64',i:'False',j:'Adaptative'},
   v_ve:{a:'15.8',b:'234',c:'16',d:'True',e:'True',f:'12',g:'11.6',h:'186',i:'342',j:'7420'},
   v_volets:{a:'0',b:'100',c:'40',d:'2350',e:'True',f:'False',g:'24',h:'18',i:'30000',j:'8000'},
+  v_sante:{a:'True',b:'0',c:'1.62',d:'True',e:'12',f:'39.7',g:'3.6',h:'16/12/2026 16:40',i:'True',j:'31'},
   v_climat:{a:'20.6',b:'19.4',c:'18.7',d:'21.3',e:'5.4',f:'21.5',g:'Automatic',h:'Winter',i:'6',j:'True'}});
-  if(VUE==='ve')V.etat.ve='3680';}
+  if(VUE==='ve')V.etat.ve='3680';T=Date.now();}
 /* taille de la tuile : plus elle est basse, moins on affiche de cartes (les commandes bOS sont en dessous) */
 function taille(){const r=innerHeight/Math.max(1,innerWidth);document.body.classList.toggle('c0',r<.95);document.body.classList.toggle('c2',r>=.95&&r<1.3);}
 addEventListener('resize',taille);taille();
