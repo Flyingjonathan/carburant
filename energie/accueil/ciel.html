@@ -33,7 +33,7 @@ body{background:linear-gradient(180deg,var(--c0,#1b2b4a),var(--c1,#22406b) 55%,v
 .day .bar{height:calc(var(--u)*1.1);border-radius:9px;background:rgba(255,255,255,.12);margin:calc(var(--u)*.6) calc(var(--u)*1) 0;overflow:hidden}
 .day .bar i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,#ffb347,#f47230);transition:width 1.2s cubic-bezier(.3,.8,.3,1) .4s}
 /* icones animees */
-.rays{transform-origin:50% 50%;animation:spin 18s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.rays{transform-box:fill-box;transform-origin:50% 50%;animation:spin 18s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
 .cl{animation:drift 6s ease-in-out infinite alternate}@keyframes drift{to{transform:translateX(3px)}}
 .dr{animation:fall 1s linear infinite}.dr2{animation-delay:.33s}.dr3{animation-delay:.66s}@keyframes fall{0%{transform:translateY(-3px);opacity:0}30%{opacity:1}100%{transform:translateY(7px);opacity:0}}
 .fl{animation:snow 2.4s linear infinite}@keyframes snow{0%{transform:translate(0,-3px);opacity:0}30%{opacity:1}100%{transform:translate(2px,7px);opacity:0}}
@@ -65,7 +65,7 @@ function icone(c,jour,anim=true){
   const g=genre(c),A=anim?'':' style="animation:none"';
   const sol=(x,y,s)=>`<g transform="translate(${x},${y}) scale(${s})"><g class="rays"${A}>${[0,45,90,135,180,225,270,315].map(a=>`<line x1="0" y1="-15" x2="0" y2="-20" stroke="#ffd36b" stroke-width="3" stroke-linecap="round" transform="rotate(${a})"/>`).join('')}</g><circle r="10" fill="#ffd36b"/><circle r="10" fill="url(#sg)"/></g>`;
   const lune=(x,y,s)=>`<g transform="translate(${x},${y}) scale(${s})"><path d="M4 -12a12 12 0 1 0 8 19A10 10 0 0 1 4 -12z" fill="#e8edf6"/></g>`;
-  const nu=(x,y,s,col='#e9eef5')=>`<g class="cl"${A} transform="translate(${x},${y}) scale(${s})"><path d="M-14 8h29a8 8 0 0 0 1-16 12 12 0 0 0-23 3A7 7 0 0 0-14 8z" fill="${col}"/></g>`;
+  const nu=(x,y,s,col='#e9eef5')=>`<g transform="translate(${x},${y}) scale(${s})"><g class="cl"${A}><path d="M-14 8h29a8 8 0 0 0 1-16 12 12 0 0 0-23 3A7 7 0 0 0-14 8z" fill="${col}"/></g></g>`;
   const defs='<defs><radialGradient id="sg"><stop offset=".55" stop-color="#ffe9a8" stop-opacity="0"/><stop offset="1" stop-color="#ff9e45" stop-opacity=".55"/></radialGradient></defs>';
   let s=defs;
   if(g==='clair')s+=jour?sol(32,26,1):lune(30,26,1);
