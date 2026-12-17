@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Maison · en un coup d'œil</title>
+<style>
+:root{color-scheme:dark;--u:min(1vw,1vh);--ink:#fff;--ink2:rgba(255,255,255,.66);--card:rgba(255,255,255,.055);--line:rgba(255,255,255,.1);
+ --sun:#f47230;--warm:#ffb347;--cold:#5ab4ff;--ok:#3ddc84;--gas:#38c6b0;--lamp:#ffd36b}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:radial-gradient(120% 90% at 50% 0%,#1b2b4a 0%,#0f1a30 55%,#0b1426 100%);color:var(--ink);
+ font:calc(var(--u)*3.6)/1.25 Inter,"Segoe UI",Roboto,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none}
+.g{position:fixed;inset:0;padding:calc(var(--u)*2.6);display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr 1fr;gap:calc(var(--u)*2.2)}
+.c{position:relative;background:var(--card);border:1px solid var(--line);border-radius:calc(var(--u)*4.2);padding:calc(var(--u)*2.6) calc(var(--u)*3);overflow:hidden;
+ opacity:0;transform:translateY(8px) scale(.98);animation:in .6s cubic-bezier(.2,.8,.2,1) forwards}
+.c:nth-child(2){animation-delay:.06s}.c:nth-child(3){animation-delay:.12s}.c:nth-child(4){animation-delay:.18s}.c:nth-child(5){animation-delay:.24s}.c:nth-child(6){animation-delay:.3s}
+@keyframes in{to{opacity:1;transform:none}}
+.t{font-size:calc(var(--u)*3.1);color:var(--ink2);letter-spacing:.02em;text-transform:uppercase;font-weight:600}
+.big{font-size:calc(var(--u)*8);font-weight:650;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.big small{font-size:.5em;font-weight:500;color:var(--ink2);margin-left:.08em}
+.s{font-size:calc(var(--u)*3.2);color:var(--ink2);margin-top:calc(var(--u)*.8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.s b{color:var(--ink);font-weight:600}
+svg{display:block;overflow:visible}
+/* salon : jauge */
+#w1{display:flex;align-items:center;gap:calc(var(--u)*2)}
+#w1 .gz{height:100%;aspect-ratio:1.2;flex:none;position:relative;margin-left:calc(var(--u)*-1.2)}#w1 .gz svg{width:100%;height:100%}
+#w1 .gz .mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-top:6%}
+#w1 .gz .mid .big{font-size:calc(var(--u)*6.6)}#w1{padding:calc(var(--u)*1.6) calc(var(--u)*2.4)}
+#w1 .side{min-width:0;flex:1}#w1 .gz{width:60%;height:auto;aspect-ratio:auto}.kv{margin-top:calc(var(--u)*1.4)}.kv span{display:block;font-size:calc(var(--u)*2.8);color:var(--ink2)}.kv b{font-size:calc(var(--u)*4.4);font-weight:650;font-variant-numeric:tabular-nums}
+/* exterieur */
+.chip{display:inline-flex;align-items:center;gap:.3em;padding:.15em .5em;border-radius:99px;background:rgba(255,255,255,.07);font-size:calc(var(--u)*2.7);color:var(--ink2);margin:calc(var(--u)*1.2) calc(var(--u)*.6) 0 0;white-space:nowrap}
+.chip.on{background:rgba(90,180,255,.22);color:#fff}.chip.warn{background:rgba(255,179,71,.25);color:#fff}
+/* citerne */
+#tank{position:absolute;right:calc(var(--u)*2.2);top:calc(var(--u)*3.6);width:44%;}
+/* flamme */
+#flame{position:absolute;right:calc(var(--u)*3);top:calc(var(--u)*3);width:20%}
+#flame .f{transform-origin:50% 95%}
+.burn #flame .f1{animation:fl1 .9s ease-in-out infinite alternate}.burn #flame .f2{animation:fl2 .7s ease-in-out infinite alternate}
+@keyframes fl1{0%{transform:scale(1,1) skewX(0)}50%{transform:scale(.94,1.07) skewX(-3deg)}100%{transform:scale(1.04,.95) skewX(3deg)}}
+@keyframes fl2{0%{transform:scale(1,1)}100%{transform:scale(.9,1.12)}}
+.burn #flame{filter:drop-shadow(0 0 calc(var(--u)*2.5) rgba(255,140,40,.65))}
+/* lampes */
+#bulbs{position:absolute;right:calc(var(--u)*2.6);top:calc(var(--u)*3.2);display:grid;grid-template-columns:repeat(4,calc(var(--u)*3.4));gap:calc(var(--u)*1.3)}
+#bulbs i{aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.1);transition:background .5s,box-shadow .5s}
+#bulbs i.on{background:var(--lamp);box-shadow:0 0 calc(var(--u)*2) rgba(255,211,107,.8);animation:gl 2.4s ease-in-out infinite}
+@keyframes gl{50%{box-shadow:0 0 calc(var(--u)*3.4) rgba(255,211,107,.95)}}
+/* volets */
+#shut{position:absolute;right:calc(var(--u)*2.4);top:calc(var(--u)*2.8);display:flex;gap:calc(var(--u)*1.6)}
+#shut .v{width:calc(var(--u)*8);text-align:center;font-size:calc(var(--u)*2.5);color:var(--ink2)}
+#shut .win{position:relative;height:calc(var(--u)*9.5);border-radius:calc(var(--u)*1.2);background:linear-gradient(#ffd58a,#ff9e45);overflow:hidden;border:1px solid rgba(255,255,255,.25)}
+#shut .day .win{background:linear-gradient(#9fd0ff,#5ab4ff)}
+#shut .slats{position:absolute;left:0;right:0;top:0;background:repeating-linear-gradient(#4a5568 0 calc(var(--u)*1.1),#3a4252 calc(var(--u)*1.1) calc(var(--u)*1.4));transition:height 1.2s cubic-bezier(.3,.8,.3,1)}
+#live{position:fixed;right:calc(var(--u)*3.6);top:calc(var(--u)*3.2);width:calc(var(--u)*1.8);height:calc(var(--u)*1.8);border-radius:50%;background:#8a94a6}
+#live.ok{background:var(--ok);box-shadow:0 0 6px var(--ok)}#live.old{background:var(--warm)}
+#msg{position:fixed;left:0;right:0;bottom:0;padding:calc(var(--u)*3);text-align:center;font-size:calc(var(--u)*3.4);background:rgba(10,18,34,.9);display:none}
+#msg.on{display:block}
+dialog{border:0;border-radius:18px;padding:18px;width:min(92vw,360px);background:#16223a;color:#fff;font:15px/1.35 Inter,Roboto,sans-serif}
+dialog::backdrop{background:rgba(0,0,0,.55)}dialog p{font-size:13px;color:rgba(255,255,255,.75);margin:6px 0 10px}
+dialog label{display:block;font-size:12.5px;color:rgba(255,255,255,.75);margin:8px 0 3px}
+dialog input{width:100%;font:inherit;padding:9px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:#0d1626;color:#fff}
+dialog menu{display:flex;justify-content:flex-end;gap:8px;padding:0;margin-top:14px}
+dialog button{font:inherit;font-weight:600;padding:9px 14px;border-radius:10px;border:0;background:#2a3a5a;color:#fff}dialog button[value=ok]{background:#257de0}
+</style>
+</head>
+<body>
+<div class="g">
+  <div class="c" id="w1">
+    <div class="gz"><svg viewBox="0 0 120 104" id="gauge"></svg><div class="mid"><div class="big" id="ts">–</div><div class="s" id="tsl" style="margin-top:0">salon</div></div></div>
+    <div class="side"><div class="t">Dedans</div><div class="kv"><span>étage</span><b id="te">–</b></div><div class="kv"><span>humidité</span><b id="hu">–</b></div></div>
+  </div>
+  <div class="c" id="w2"><div class="t">Dehors</div><div class="big" id="tx" style="margin-top:calc(var(--u)*1.6)">–</div><div id="alerts"></div></div>
+  <div class="c" id="w3"><div class="t">Citerne</div><div class="big" id="gp" style="margin-top:calc(var(--u)*1.6)">–</div><div class="s" id="gl">–</div>
+    <svg id="tank" viewBox="0 0 100 56"></svg></div>
+  <div class="c" id="w4"><div class="t">Chauffage</div><div class="big" id="hm" style="font-size:calc(var(--u)*5.8);margin-top:calc(var(--u)*1.8)">–</div><div class="s" id="hb">–</div><div class="s">Clim <b id="clim">–</b></div>
+    <svg id="flame" viewBox="0 0 40 56"><path class="f f1" d="M20 2C23 13 34 18 34 33a14 14 0 0 1-28 0c0-8 5-12 7-19 3 5 2 9 5 11 0-9 2-16 2-23z" fill="url(#fg1)"/>
+      <path class="f f2" d="M20 24c2 6 8 9 8 16a8 8 0 0 1-16 0c0-5 4-7 5-11 1 3 3 4 3-5z" fill="url(#fg2)"/>
+      <defs><linearGradient id="fg1" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff5a1f" class="st"/><stop offset="1" stop-color="#ffb347" class="st"/></linearGradient>
+      <linearGradient id="fg2" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffd36b" class="st"/><stop offset="1" stop-color="#fff3c4" class="st"/></linearGradient></defs></svg></div>
+  <div class="c" id="w5"><div class="t">Lumières</div><div class="big" id="ln" style="margin-top:calc(var(--u)*1.6)">–</div><div class="s" id="lt">–</div><div id="bulbs"></div></div>
+  <div class="c" id="w6"><div class="t">Maison</div><div class="big" id="mg" style="font-size:calc(var(--u)*5.8);margin-top:calc(var(--u)*1.8)">–</div><div class="s" id="mv">volets</div>
+    <div id="shut"><div class="v"><div class="win"><div class="slats" id="s1"></div></div>P</div><div class="v"><div class="win"><div class="slats" id="s2"></div></div>R</div></div></div>
+</div>
+<div id="live"></div>
+<div id="msg">Touchez ici pour activer les valeurs en direct.</div>
+<dialog id="dlg"><form method="dialog"><b>Valeurs en direct</b><p>Même mot de passe que « Flux en direct » (utilisateur en lecture seule). Il reste sur ce téléphone.</p>
+  <label for="c-host">Serveur</label><input id="c-host" autocomplete="off"><label for="c-user">Utilisateur</label><input id="c-user" autocomplete="username">
+  <label for="c-pass">Mot de passe</label><input id="c-pass" type="password" autocomplete="current-password">
+  <menu><button value="no">Annuler</button><button value="ok">Enregistrer</button></menu></form></dialog>
+<script src="../mqtt.min.js"></script>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg',Q=new URLSearchParams(location.hash.slice(1)),DEMO=Q.has('demo');
+const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;};
+const nf=(x,d=1)=>new Intl.NumberFormat('fr-BE',{maximumFractionDigits:d,minimumFractionDigits:d}).format(x);
+const V={};let T=0;
+/* ---------- jauge du salon (14 à 28 °C) ---------- */
+const G=$('gauge'),A0=-220,A1=40,TMIN=14,TMAX=28;
+const pol=(a,r)=>[60+r*Math.cos(a*Math.PI/180),58+r*Math.sin(a*Math.PI/180)];
+const arc=(a,b,r)=>{const p=pol(a,r),q=pol(b,r);return `M${p[0].toFixed(2)},${p[1].toFixed(2)} A${r},${r} 0 ${b-a>180?1:0} 1 ${q[0].toFixed(2)},${q[1].toFixed(2)}`;};
+const gd=el('defs',{},G),lg=el('linearGradient',{id:'gg',x1:0,y1:0,x2:1,y2:0},gd);
+[['0','#5ab4ff'],['.45','#3ddc84'],['.75','#ffb347'],['1','#ff5a1f']].forEach(([o,c])=>el('stop',{offset:o,'stop-color':c},lg));
+el('path',{d:arc(A0,A1,46),fill:'none',stroke:'rgba(255,255,255,.1)','stroke-width':9,'stroke-linecap':'round'},G);
+const gArc=el('path',{d:arc(A0,A0+0.1,46),fill:'none',stroke:'url(#gg)','stroke-width':9,'stroke-linecap':'round'},G);
+const gDot=el('circle',{r:6.2,fill:'#fff',stroke:'rgba(0,0,0,.25)','stroke-width':1},G);
+const gCons=el('line',{stroke:'#fff','stroke-width':2,'stroke-linecap':'round',opacity:0},G);
+for(let t=TMIN;t<=TMAX;t+=2){const a=A0+(t-TMIN)/(TMAX-TMIN)*(A1-A0),p=pol(a,36),q=pol(a,33.5);el('line',{x1:p[0],y1:p[1],x2:q[0],y2:q[1],stroke:'rgba(255,255,255,.25)','stroke-width':1},G);}
+let gNow=null;
+function jauge(t){if(t==null)return;const tgt=Math.max(0,Math.min(1,(t-TMIN)/(TMAX-TMIN)));const from=gNow??0;const t0=performance.now();
+  const step=n=>{const k=Math.min(1,(n-t0)/1100),e=1-Math.pow(1-k,3),v=from+(tgt-from)*e,a=A0+v*(A1-A0);
+    gArc.setAttribute('d',arc(A0,Math.max(A0+0.1,a),46));const p=pol(a,46);gDot.setAttribute('cx',p[0]);gDot.setAttribute('cy',p[1]);if(k<1)requestAnimationFrame(step);else gNow=tgt;};requestAnimationFrame(step);}
+/* ---------- citerne : vague animée ---------- */
+const TK=$('tank'),td=el('defs',{},TK),cp=el('clipPath',{id:'tc'},td);el('rect',{x:4,y:6,width:92,height:44,rx:22},cp);
+el('rect',{x:4,y:6,width:92,height:44,rx:22,fill:'rgba(255,255,255,.06)',stroke:'rgba(255,255,255,.28)','stroke-width':1.4},TK);
+const wg=el('g',{'clip-path':'url(#tc)'},TK);
+const w1=el('path',{fill:'rgba(56,198,176,.55)'},wg),w2=el('path',{fill:'rgba(56,198,176,.9)'},wg);
+el('rect',{x:16,y:50,width:6,height:5,rx:1,fill:'rgba(255,255,255,.28)'},TK);el('rect',{x:78,y:50,width:6,height:5,rx:1,fill:'rgba(255,255,255,.28)'},TK);
+el('rect',{x:44,y:1,width:12,height:6,rx:2,fill:'rgba(255,255,255,.28)'},TK);
+let lvl=0,lvlT=0;
+function vague(ph,amp,y){let d=`M0,${y}`;for(let x=0;x<=100;x+=5)d+=` L${x},${(y+Math.sin((x/100)*Math.PI*2*1.5+ph)*amp).toFixed(2)}`;return d+' L100,60 L0,60 Z';}
+/* ---------- lampes ---------- */
+for(let i=0;i<12;i++)$('bulbs').appendChild(document.createElement('i'));
+/* ---------- lecture des valeurs ---------- */
+const num=v=>{if(v==null)return null;const x=parseFloat(String(v).replace(/\s/g,'').replace(',','.'));return isFinite(x)?x:null;};
+const vrai=v=>/^(true|vrai|on|oui|1)$/i.test(String(v||'').trim());
+const MG={0:'Absent',1:'Présent',2:'Nuit',absence:'Absent',presence:'Présent','présence':'Présent',sleep:'Nuit'};
+const MC={0:'Auto',1:'Manuel',2:'Vacances',3:'Arrêt',automatic:'Auto',manual:'Manuel',vacation:'Vacances',off:'Arrêt'};
+const CL={0:'arrêt',2:'auto',3:'froid',4:'déshumid.',5:'ventilation',6:'chauffage'};
+const txt=(map,v)=>{if(v==null||v==='')return'–';const n=num(v);if(n!=null&&map[n]!=null)return map[n];return map[String(v).trim().toLowerCase()]||String(v);};
+function rendre(){
+  const a=num(V.a),b=num(V.b),c=num(V.c),d=num(V.d),e=num(V.e),f=num(V.f),g=num(V.g),h=num(V.h),i=num(V.i),j=num(V.j);
+  $('ts').innerHTML=a!=null?nf(a,1)+'<small>°</small>':'–';jauge(a);
+  $('te').textContent=b!=null?nf(b,1)+'°':'–';$('hu').textContent=e!=null?nf(e,0)+' %':'–';
+  if(c!=null&&c>=15&&c<=24){const an=A0+Math.max(0,Math.min(1,(c-TMIN)/(TMAX-TMIN)))*(A1-A0),p=pol(an,53),q=pol(an,39);
+    gCons.setAttribute('x1',p[0]);gCons.setAttribute('y1',p[1]);gCons.setAttribute('x2',q[0]);gCons.setAttribute('y2',q[1]);gCons.setAttribute('opacity',.9);}else{gCons.setAttribute('opacity',0);}
+  $('clim').textContent=txt(CL,V.m);
+  $('tx').innerHTML=d!=null?nf(d,1)+'<small>°C</small>':'–';
+  const gel=vrai(V.o),pl=vrai(V.p);
+  $('alerts').innerHTML=`<span class="chip ${gel?'warn':''}">❄ ${gel?'gel':'pas de gel'}</span><span class="chip ${pl?'on':''}">☂ ${pl?'pluie':'sec'}</span>`;
+  $('gp').innerHTML=f!=null?nf(f,0)+'<small>%</small>':'–';
+  $('gl').innerHTML=(g!=null?`<b>${nf(g,0)} L</b>`:'')+(i!=null?` · auj. ${nf(i,1)} L`:'');
+  if(f!=null)lvlT=Math.max(0,Math.min(100,f));
+  const burn=vrai(V.n);document.body.classList.toggle('burn',burn);
+  $('flame').style.opacity=burn?1:.28;$('hm').textContent=txt(MC,V.l);$('hb').innerHTML=burn?'<b style="color:#ffb347">brûleur allumé</b>':'brûleur éteint';
+  $('ln').textContent=j!=null?(j===0?'Éteint':j):'–';$('lt').textContent=j==null?'':j===0?'partout':j===1?'pièce allumée':'pièces allumées';
+  [...$('bulbs').children].forEach((x,k)=>x.classList.toggle('on',j!=null&&k<j));
+  $('mg').textContent=txt(MG,V.k);
+  const r=num(V.r),s=num(V.s),jour=new Date().getHours()>=8&&new Date().getHours()<18;
+  document.querySelectorAll('#shut .v').forEach(x=>x.classList.toggle('day',jour));
+  $('s1').style.height=(r??0)+'%';$('s2').style.height=(s??0)+'%';
+  const moy=r!=null&&s!=null?(r+s)/2:null;$('mv').innerHTML=moy==null?'volets':moy>=95?'volets <b>fermés</b>':moy<=5?'volets <b>ouverts</b>':`volets <b>${nf(moy,0)} %</b>`;
+  if(vrai(V.t))$('mv').innerHTML+=' · <b>boost</b>';
+  const age=T?(Date.now()-T)/1000:1e9;$('live').className=DEMO||age<60?'ok':T?'old':'';
+}
+let ph=0,last=performance.now();
+function frame(t){const dt=Math.min(.1,(t-last)/1000);last=t;ph+=dt*2.2;lvl+=(lvlT-lvl)*Math.min(1,dt*1.5);
+  const y=6+44*(1-lvl/100);w1.setAttribute('d',vague(ph+1.3,1.6,y+.6));w2.setAttribute('d',vague(-ph*1.25,1.2,y+1.6));requestAnimationFrame(frame);}
+/* ---------- MQTT (même réglage que la page en direct) ---------- */
+const KEY='energie-mqtt';
+function cfgLoad(){let st=null;try{st=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){}const c=Object.assign({host:'',user:'',pass:'',pre:'maison/energie'},st||{});
+  for(const [k,f] of [['h','host'],['u','user'],['p','pass']]){const v=Q.get(k);if(v)c[f]=v;}return c;}
+let cfg=cfgLoad(),client=null;
+function connecter(){
+  if(DEMO)return;if(client){try{client.end(true);}catch(e){}client=null;}
+  if(!cfg.host||!cfg.pass||!window.mqtt){$('msg').classList.add('on');return;}$('msg').classList.remove('on');
+  const h=cfg.host.replace(/^wss?:\/\//,'').replace(/\/.*$/,''),m=h.match(/^(.*?)(?::(\d+))?$/),url=/^wss?:\/\/.+:\d+/.test(cfg.host)?cfg.host:`wss://${m[1]}:${m[2]||'8084'}/mqtt`;
+  client=mqtt.connect(url,{username:cfg.user,password:cfg.pass,clientId:'maison-'+Math.random().toString(16).slice(2,10),reconnectPeriod:5000,connectTimeout:12000,clean:true,protocolVersion:4});
+  const pre=(cfg.pre||'maison/energie').replace(/\/$/,'');
+  client.on('connect',()=>client.subscribe([pre+'/confort',pre+'/confort2'],{qos:0}));
+  client.on('message',(tp,msg)=>{msg.toString().split(';').forEach(p=>{const i=p.indexOf('=');if(i>0)V[p.slice(0,i).trim()]=p.slice(i+1).trim();});T=Date.now();rendre();});
+  client.on('error',e=>{if(/auth|not authorized|password/i.test(e&&e.message||''))$('msg').classList.add('on');});
+}
+$('msg').onclick=()=>{$('c-host').value=cfg.host||'';$('c-user').value=cfg.user||'';$('c-pass').value='';$('dlg').showModal();};
+$('dlg').addEventListener('close',()=>{if($('dlg').returnValue!=='ok')return;let st=null;try{st=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){}
+  cfg=Object.assign({pre:'maison/energie'},st||{},{host:$('c-host').value.trim(),user:$('c-user').value.trim(),pass:$('c-pass').value});try{localStorage.setItem(KEY,JSON.stringify(cfg));}catch(e){}connecter();});
+if(DEMO){Object.assign(V,{a:'21.15',b:'19.8',c:'20.5',d:'7.1',e:'58',f:'54.7',g:'1071.9',h:'38',i:'3.48',j:Q.get('j')??'3',k:'Presence',l:'AUTOMATIC',m:'0',n:Q.get('burn')??'True',o:'False',p:'True',q:'False',r:'100',s:'40',t:'False'});}
+rendre();requestAnimationFrame(frame);connecter();setInterval(rendre,15000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&client&&!client.connected)try{client.reconnect();}catch(e){}});
+})();
+</script>
+</body>
+</html>

@@ -19,6 +19,8 @@ depuis le 17/12, autonomie sur un an (repère calculé sur les mesures horaires 
 
 `energie/accueil/` : page d'accueil du thème GSM de bOS (tuile web du haut). Maison en 3D isométrique avec le ciel réel de Waremme (soleil, lune et sa phase, nuages, pluie, neige, brouillard selon Open-Meteo), flux animés à partir de `maison/energie/etat` (même identifiants en lecture seule que la page en direct, gardés sur l'appareil), production du jour et prévision du jour / du lendemain avec le modèle de `donnees/calage.json`. Adresse dans bOS : `…/energie/accueil/?v=1#v=tuile&h=<serveur>&u=page-lecture`. Démo : `#demo&t=2026-06-20T13:00&pv=4.1&house=1.3&code=1&cloud=10`.
 
+`energie/accueil/ciel.html` et `energie/accueil/maison.html` : page 2 de l'accueil GSM. Ciel : météo du moment (icône animée), courbe du jour (prévision solaire du toit, production réelle par heure depuis `suivi.json`, température), 5 jours avec kWh prévus. Maison : 6 cartes animées lues sur `maison/energie/confort` et `confort2` (messages bOS E7a/E7b, jamais sur GitHub) : salon/étage/humidité, dehors, citerne, chauffage et brûleur, lumières, présence et volets. Démo : `maison.html#demo`.
+
 `energie/prevision/` : prévision solaire sur 72 h pour le toit (35°, orienté 200°), calculée avec la météo Open-Meteo et un modèle
 calé sur la production 2026 (`energie/donnees/calage.json`, workflow « Énergie - calage du modèle solaire »). Onglets : 72 heures
 (installation actuelle, panneaux neufs, objectif 2030 ; batteries simulées ; quand charger la voiture), bilan 2026, prévu / réel.
