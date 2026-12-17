@@ -87,6 +87,9 @@ dialog button{font:inherit;font-weight:600;padding:9px 14px;border-radius:10px;b
 #gear{position:fixed;right:calc(var(--u)*2);bottom:calc(var(--u)*1.4);font-size:calc(var(--u)*3);color:var(--ink3);z-index:4;padding:4px}
 /* liseré de la vue web bOS (2 px gris en haut/à gauche, non réglable) : même trait à droite et en bas pour un cadre régulier */
 html.emb::after{content:"";position:fixed;left:0;top:0;right:2px;bottom:2px;border-right:2px solid #9a9a9a;border-bottom:2px solid #9a9a9a;pointer-events:none;z-index:2147483647}
+.k .h7{position:absolute;right:calc(var(--u)*2.2);top:calc(var(--u)*5.2);width:34%;height:calc(var(--u)*6.5);display:flex;align-items:flex-end;gap:2px}
+.k .h7 i{flex:1;border-radius:2px 2px 0 0;background:var(--c,var(--acc));opacity:.35;height:0;transition:height 1s cubic-bezier(.2,.8,.2,1)}.k .h7 i:last-child{opacity:.9}
+.k .h7 em{position:absolute;right:0;top:calc(var(--u)*-1.4);font:600 calc(var(--u)*2.1)/1 Inter,sans-serif;color:var(--ink3);font-style:normal}
 /* tuile réduite (commandes bOS en dessous) : moins de cartes */
 body.c2 #kpi .k:nth-child(n+3){display:none}body.c2 .k.w{grid-column:auto}
 body.c0{--u:min(1vw,1.05vh)}body.c0 #kpi{display:none}body.c0 #hero{min-height:0}body.c0 #app{grid-template-rows:auto 1fr}
@@ -144,6 +147,11 @@ function meter(id,pct,col){const k=K[id];if(!k||!k.m)return;const b=k.m.firstChi
 function sub(id,html){if(K[id]&&K[id].s)K[id].s.innerHTML=html;}
 function cmp(x,ref,unit,d=0,inv=false){if(x==null||ref==null||!ref)return'';const p=(x-ref)/Math.abs(ref)*100;if(Math.abs(p)<2)return`≈ ${unit}`;
   const cls=(p>0)!==inv?'up':'dn';return`<b class="${cls}">${p>0?'+':''}${nf(p,0)} %</b> ${unit}`;}
+/* mini-historique 7 jours (bOS : Tasks\Vues historique, a = hier ... g = il y a 7 jours) + aujourd'hui en dernier */
+function hist7(id,tp,auj){const k=K[id];if(!k)return;const v=['g','f','e','d','c','b','a'].map(x=>n(tp,x));if(v.every(x=>x==null||x===0))return;
+  let h=k.c.querySelector('.h7');if(!h){h=H('div','h7',k.c);for(let i=0;i<8;i++)H('i','',h);H('em','',h,'7 j');}
+  const all=[...v,auj??null],mx=Math.max(1e-9,...all.map(x=>x||0));
+  [...h.querySelectorAll('i')].forEach((b,i)=>{b.style.height=(all[i]?Math.max(4,all[i]/mx*100):0).toFixed(0)+'%';b.title=all[i]==null?'':nf(all[i],1);});}
 /* anneau animé */
 function ring(g,cx,cy,r,w,col){S('circle',{cx,cy,r,fill:'none',stroke:'rgba(255,255,255,.08)','stroke-width':w},g);
   const c=S('circle',{cx,cy,r,fill:'none',stroke:col,'stroke-width':w,'stroke-linecap':'round','stroke-dasharray':`0 ${2*Math.PI*r}`,transform:`rotate(-90 ${cx} ${cy})`,style:'transition:stroke-dasharray 1.4s cubic-bezier(.2,.8,.2,1)'},g);
@@ -175,7 +183,7 @@ const V={};let T=0;const g=(tp,k)=>V[tp]?.[k];const n=(tp,k)=>num(g(tp,k));
 /* ------------------------------------------------------------------ les vues */
 const VUES={};
 /* ===== ÉLECTRICITÉ ===== */
-VUES.elec={t:'Électricité',acc:['#ffc23d','#f47230'],topics:['etat','v_elec'],
+VUES.elec={t:'Électricité',acc:['#ffc23d','#f47230'],topics:['etat','v_elec','v_h_pv','v_h_maison'],
  build(svg){
   const d=S('defs',{},svg);
   const sg=S('radialGradient',{id:'sunG'},d);S('stop',{offset:0,'stop-color':'#fff6c8'},sg);S('stop',{offset:.5,'stop-color':'#ffc23d'},sg);S('stop',{offset:1,'stop-color':'#ffc23d','stop-opacity':0},sg);
@@ -218,6 +226,7 @@ VUES.elec={t:'Électricité',acc:['#ffc23d','#f47230'],topics:['etat','v_elec'],
   const a=n('v_elec','a'),b=n('v_elec','b'),c=n('v_elec','c'),dd=n('v_elec','d'),e=n('v_elec','e'),f=n('v_elec','f'),gg=n('v_elec','g'),hh=n('v_elec','h');
   count(K.pj.v,pvj,1,'kWh');bars('pj',[['auj.',pvj,'#ffc23d'],['hier',a,'rgba(255,194,61,.55)'],['moyenne',b,'rgba(255,194,61,.35)']],'',1);
   count(K.cj.v,hj,1,'kWh');bars('cj',[['auj.',hj,'#7cc4ff'],['hier',e,'rgba(124,196,255,.55)'],['moyenne',f,'rgba(124,196,255,.35)']],'',1);
+  hist7('pj','v_h_pv',pvj);hist7('cj','v_h_maison',hj);
   count(K.pm.v,c,0,'kWh');sub('pm',dd!=null?`mois dernier <b>${nf(dd,0)} kWh</b>`:'');meter('pm',dd?c/dd*100:null,'linear-gradient(90deg,#f47230,#ffc23d)');
   count(K.cm.v,gg,0,'kWh');sub('cm',hh!=null?`mois dernier <b>${nf(hh,0)} kWh</b>`:'');meter('cm',hh?gg/hh*100:null,'linear-gradient(90deg,#3f7fd8,#7cc4ff)');
   const bal=pvj!=null&&hj!=null?pvj-hj:null;count(K.bal.v,bal,1,'kWh');sub('bal',bal==null?'':bal>=0?'<b class="dn">surplus solaire</b>':'<b class="up">déficit, acheté au réseau</b>');
@@ -225,7 +234,7 @@ VUES.elec={t:'Électricité',acc:['#ffc23d','#f47230'],topics:['etat','v_elec'],
   $('st').textContent=pv!=null?(grid<0?`Envoi de ${kW(-grid)} au réseau`:`Achat de ${kW(grid)} au réseau`):'en attente des mesures';
  }};
 /* ===== EAU ===== */
-VUES.eau={t:'Eau',acc:['#3fa9ff','#38d6c4'],topics:['v_eau'],
+VUES.eau={t:'Eau',acc:['#3fa9ff','#38d6c4'],topics:['v_eau','v_h_eau'],
  build(svg){
   const d=S('defs',{},svg),cp=S('clipPath',{id:'dropC'},d);S('path',{d:'M50,8 C42,22 28,34 28,52 A22,22 0 0 0 72,52 C72,34 58,22 50,8 Z'},cp);
   S('path',{d:'M50,8 C42,22 28,34 28,52 A22,22 0 0 0 72,52 C72,34 58,22 50,8 Z',fill:'rgba(255,255,255,.05)',stroke:'rgba(255,255,255,.3)','stroke-width':1},svg);
@@ -246,13 +255,14 @@ VUES.eau={t:'Eau',acc:['#3fa9ff','#38d6c4'],topics:['v_eau'],
   const share=a?clamp((f||0)/a,0,1):0;const top=8+66*(1-lvl/100),hh=(74-top)*share;this.rainH.setAttribute('y',(74-hh).toFixed(1));this.rainH.setAttribute('height',hh.toFixed(1));
   this.rain.style.opacity=(f||0)>0?1:.15;this.share.textContent=a?`${nf(share*100,0)} % d'eau de pluie aujourd'hui`:'';
   count(K.tot.v,a,0,'L');bars('tot',[["aujourd'hui",a,'#3fa9ff'],['hier',b,'rgba(63,169,255,.55)'],['moy. / jour',c,'rgba(63,169,255,.35)']],'L');
+  hist7('tot','v_h_eau',a);
   count(K.vil.v,d,0,'L');sub('vil',e!=null?`hier <b>${nf(e,0)} L</b>`:'');count(K.plu.v,f,0,'L');sub('plu',gg!=null?`hier <b>${nf(gg,0)} L</b>`:'');
   count(K.mois.v,h,0,'L');sub('mois',i!=null?`ville <b>${nf(i,0)}</b> · pluie <b>${nf(j,0)}</b>`:'');meter('mois',h&&c?h/(c*new Date(new Date().getFullYear(),new Date().getMonth()+1,0).getDate())*100:null,'linear-gradient(90deg,#3f7fd8,#3fa9ff)');
   const ps=h?(j||0)/h*100:null;count(K.part.v,ps,0,'%');meter('part',ps,'linear-gradient(90deg,#1aa89a,#38d6c4)');sub('part','le reste vient du réseau');
   $('st').textContent=a!=null?`${nf(a,0)} L aujourd'hui · ${cmp(a,c,'vs moyenne').replace(/<[^>]+>/g,'')||'–'}`:'en attente des mesures';
  }};
 /* ===== GAZ ===== */
-VUES.gaz={t:'Gaz propane',acc:['#ff8a3d','#ff5a1f'],topics:['v_gaz','confort','confort2'],
+VUES.gaz={t:'Gaz propane',acc:['#ff8a3d','#ff5a1f'],topics:['v_gaz','confort','confort2','v_h_gaz'],
  build(svg){
   /* jauge d'efficacité 60-140 % */
   const cx=40,cy=56,R=30,A0=200,A1=340,mn=60,mx=140,pol=(a,r)=>[cx+r*Math.cos(a*Math.PI/180),cy+r*Math.sin(a*Math.PI/180)];
@@ -278,6 +288,7 @@ VUES.gaz={t:'Gaz propane',acc:['#ff8a3d','#ff5a1f'],topics:['v_gaz','confort','c
   const tk=n('confort','f'),L=n('confort','g'),au=n('confort','h'),li=n('confort','i'),burn=vrai(g('confort2','n'));
   this.nd.f(f||null);this.nd.g(gg||null);this.nd.h(h||null);countSvg(this.tEff,h,0,' %');this.wv(tk);countSvg(this.tTk,tk,0,' %');this.fl.style.opacity=burn?1:.18;
   count(K.cout.v,a,2,'€');sub('cout',li!=null?`<b>${nf(li,1)} L</b> brûlés`:'');
+  hist7('cout','v_h_gaz',li);
   count(K.hier.v,b,2,'€');sub('hier',d!=null?`<b>${nf(d,1)} L</b> · efficacité <b>${f?nf(f,0)+' %':'–'}</b>`:'');
   count(K.sais.v,c,0,'€');sub('sais',e!=null?`<b>${nf(e,0)} L</b> depuis le début de saison`:'');meter('sais',L!=null&&e!=null?e/(e+L)*100:null,'linear-gradient(90deg,#ff5a1f,#ff8a3d)');
   count(K.dj.v,i,1,'DJ');sub('dj',j!=null?`dehors <b>${nf(j,1)} °C</b> depuis minuit`:'');
@@ -422,7 +433,7 @@ VUES.vmc={t:'Ventilation',acc:['#38d6c4','#5ab4ff'],topics:['v_vmc'],
   $('st').textContent=r!=null?`Échangeur : ${nf(r,0)} % de chaleur récupérée`:'en attente des mesures';
  }};
 /* ===== VOITURE ===== */
-VUES.ve={t:'Voiture',acc:['#3ddc84','#1fae6a'],topics:['etat','v_ve'],
+VUES.ve={t:'Voiture',acc:['#3ddc84','#1fae6a'],topics:['etat','v_ve','v_h_voiture'],
  build(svg){
   /* borne */S('rect',{x:6,y:30,width:11,height:26,rx:2.5,fill:'#e9eef6'},svg);S('rect',{x:8.5,y:34,width:6,height:5,rx:1,fill:'#0d1626'},svg);
   this.bl=S('circle',{cx:11.5,cy:44,r:1.4,fill:'#3ddc84',class:'glow'},svg);S('rect',{x:10,y:56,width:3,height:16,fill:'#9aa6ba'},svg);
@@ -449,6 +460,7 @@ VUES.ve={t:'Voiture',acc:['#3ddc84','#1fae6a'],topics:['etat','v_ve'],
   this.sun.style.opacity=pvm?1:.15;this.tMode.textContent=pvm?'mode solaire : charge sur le surplus':'mode normal : charge complète';
   count(K.cour.v,a,1,'A');sub('cour',c!=null?`consigne <b>${nf(c,0)} A</b> · ${nf(b,0)} V`:'');meter('cour',c?a/c*100:null,'linear-gradient(90deg,#1fae6a,#3ddc84)');
   count(K.surp.v,f,0,'A');sub('surp',pvm?'charge pilotée par le soleil':'non utilisé (mode normal)');
+  hist7('jour','v_h_voiture',gg);
   count(K.jour.v,gg,1,'kWh');sub('jour',on?'<b>charge autorisée</b>':'charge arrêtée');
   count(K.mois.v,h,0,'kWh');bars('mois',[['ce mois',h,'#3ddc84'],['mois dernier',i,'rgba(61,220,132,.45)']],'kWh');
   count(K.tot.v,j,0,'kWh');sub('tot','depuis la mise en service de la borne');
@@ -584,6 +596,7 @@ if(DEMO){Object.assign(V,{
   v_vmc:{a:'18.6',b:'21.3',c:'6.1',d:'8.4',e:'54',f:'82',g:'False',h:'64',i:'False',j:'Adaptative'},
   v_ve:{a:'15.8',b:'234',c:'16',d:'True',e:'True',f:'12',g:'11.6',h:'186',i:'342',j:'7420'},
   v_volets:{a:'0',b:'100',c:'40',d:'2350',e:'True',f:'False',g:'24',h:'18',i:'30000',j:'8000'},
+  v_h_pv:{a:'7.2',b:'3.1',c:'9.8',d:'5.5',e:'1.2',f:'6.7',g:'8.1'},v_h_maison:{a:'15.3',b:'12.1',c:'14.8',d:'18.2',e:'13.3',f:'16.1',g:'12.9'},v_h_eau:{a:'188',b:'240',c:'176',d:'205',e:'260',f:'190',g:'150'},v_h_gaz:{a:'6.1',b:'5.4',c:'7.2',d:'6.6',e:'4.9',f:'5.8',g:'6.4'},v_h_voiture:{a:'0',b:'21',c:'11',d:'0',e:'32',f:'8',g:'0'},
   v_sante:{a:'True',b:'0',c:'1.62',d:'True',e:'12',f:'39.7',g:'3.6',h:'16/12/2026 16:40',i:'True',j:'31'},
   v_climat:{a:'20.6',b:'19.4',c:'18.7',d:'21.3',e:'5.4',f:'21.5',g:'Automatic',h:'Winter',i:'6',j:'True'}});
   if(VUE==='ve')V.etat.ve='3680';T=Date.now();}
