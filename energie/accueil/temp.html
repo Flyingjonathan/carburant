@@ -10,7 +10,7 @@
 *{box-sizing:border-box;margin:0}
 html,body{height:100%;overflow:hidden;background:radial-gradient(120% 90% at 50% 0%,#1b2b4a 0%,#0f1a30 55%,#0b1426 100%);color:var(--ink);
  font:calc(var(--u)*3.6)/1.25 Inter,"Segoe UI",Roboto,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none}
-.w{position:fixed;inset:0;padding:calc(var(--u)*2.6);display:grid;grid-template-rows:auto 1fr auto;gap:calc(var(--u)*2.2)}
+.w{position:fixed;inset:0;padding:calc(var(--u)*2.6);display:grid;grid-template-rows:1fr;gap:calc(var(--u)*2.2)}
 .chips{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--u)*2)}
 .c{background:var(--card);border:1px solid var(--line);border-radius:calc(var(--u)*4);padding:calc(var(--u)*2.2) calc(var(--u)*2.8);opacity:0;transform:translateY(6px);animation:in .55s cubic-bezier(.2,.8,.2,1) forwards}
 .c:nth-child(2){animation-delay:.07s}.c:nth-child(3){animation-delay:.14s}
@@ -37,16 +37,7 @@ html.emb::after{content:"";position:fixed;left:0;top:0;right:2px;bottom:2px;bord
 </head>
 <body>
 <div class="w">
-  <div class="chips">
-    <div class="c"><div class="t"><i style="background:#7cc4ff"></i>Dehors</div><div class="v" id="vd">–</div></div>
-    <div class="c"><div class="t"><i style="background:#ffb347"></i>Salon</div><div class="v" id="vs">–</div></div>
-    <div class="c"><div class="t"><i style="background:#ff8a65"></i>Étage</div><div class="v" id="ve">–</div></div>
-  </div>
   <div class="ch"><div class="h"><span><b>Dehors</b> · 24 h passées et 24 h à venir</span><span id="ec"></span></div><svg id="chart" preserveAspectRatio="none"></svg></div>
-  <div class="foot">
-    <div class="c"><div class="n">Aujourd'hui</div><div class="mm" id="mj">–</div></div>
-    <div class="c"><div class="n">Demain</div><div class="mm" id="md">–</div></div>
-  </div>
 </div>
 <script src="../mqtt.min.js"></script>
 <script>
@@ -60,7 +51,8 @@ const V={};let OM=null;
 function coul(t){const P=[[-8,[90,140,255]],[0,[90,180,255]],[8,[60,210,200]],[15,[61,220,132]],[22,[255,179,71]],[30,[255,90,31]]];
   if(t<=P[0][0])return`rgb(${P[0][1]})`;for(let i=1;i<P.length;i++)if(t<=P[i][0]){const [a,ca]=P[i-1],[b,cb]=P[i],k=(t-a)/(b-a);return`rgb(${ca.map((v,j)=>Math.round(v+(cb[j]-v)*k))})`;}return`rgb(${P[P.length-1][1]})`;}
 function graphique(){
-  if(!OM)return;const S=$('chart');S.innerHTML='';const W=S.clientWidth||300,H=S.clientHeight||120;S.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  if(!OM)return;const S=$('chart');const W=S.clientWidth,H=S.clientHeight;if(!(W>40&&H>30))return; /* tuile encore cachée */
+  S.innerHTML='';S.setAttribute('viewBox',`0 0 ${W} ${H}`);
   const now=Date.now(),t0=now-24*36e5,t1=now+24*36e5;
   const pts=OM.hourly.time.map((t,i)=>({x:new Date(t).getTime(),t:OM.hourly.temperature_2m[i]})).filter(p=>p.x>=t0-36e5&&p.x<=t1+36e5&&p.t!=null);
   if(pts.length<3)return;
@@ -102,10 +94,6 @@ function graphique(){
 }
 function rendre(){
   const a=num(V.a),b=num(V.b),dd=num(V.d)??(OM?OM.current.temperature_2m:null);
-  $('vd').innerHTML=dd!=null?nf(dd,1)+'<small>°</small>':'–';$('vs').innerHTML=a!=null?nf(a,1)+'<small>°</small>':'–';$('ve').innerHTML=b!=null?nf(b,1)+'<small>°</small>':'–';
-  if(OM){const d=OM.daily,i0=d.time.indexOf(new Date().toISOString().slice(0,10));const i=i0>=0?i0:1;
-    $('mj').innerHTML=`<span>${nf(d.temperature_2m_min[i],0)}°</span> / <em>${nf(d.temperature_2m_max[i],0)}°</em>`;
-    if(d.time[i+1])$('md').innerHTML=`<span>${nf(d.temperature_2m_min[i+1],0)}°</span> / <em>${nf(d.temperature_2m_max[i+1],0)}°</em>`;}
   graphique();
 }
 async function meteo(){
@@ -120,9 +108,10 @@ function connecter(){const cfg=cfgLoad();if(DEMO||!cfg.host||!cfg.pass||!window.
   const c=mqtt.connect(url,{username:cfg.user,password:cfg.pass,clientId:'temp-'+Math.random().toString(16).slice(2,10),reconnectPeriod:5000,connectTimeout:12000,clean:true,protocolVersion:4});
   c.on('connect',()=>c.subscribe((cfg.pre||'maison/energie').replace(/\/$/,'')+'/confort',{qos:0}));
   let last=0;c.on('message',(tp,msg)=>{msg.toString().split(';').forEach(p=>{const i=p.indexOf('=');if(i>0)V[p.slice(0,i).trim()]=p.slice(i+1).trim();});
-    if(Date.now()-last>60000){last=Date.now();rendre();}else{const a=num(V.a),b=num(V.b),dd=num(V.d);if(a!=null)$('vs').innerHTML=nf(a,1)+'<small>°</small>';if(b!=null)$('ve').innerHTML=nf(b,1)+'<small>°</small>';if(dd!=null)$('vd').innerHTML=nf(dd,1)+'<small>°</small>';}});}
+    if(Date.now()-last>60000){last=Date.now();rendre();}});}
 if(DEMO)Object.assign(V,{a:'21.7',b:'20.8',d:'9.8'});
 addEventListener('resize',()=>graphique());
+if(window.ResizeObserver){let rw=0,rh=0;new ResizeObserver(e=>{const r=e[0].contentRect;if(Math.abs(r.width-rw)>1||Math.abs(r.height-rh)>1){rw=r.width;rh=r.height;graphique();}}).observe($('chart'));}
 meteo();setInterval(meteo,30*60000);connecter();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)graphique();});
 })();

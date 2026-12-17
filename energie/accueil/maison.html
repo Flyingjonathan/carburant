@@ -11,7 +11,7 @@
 *{box-sizing:border-box;margin:0}
 html,body{height:100%;overflow:hidden;background:radial-gradient(120% 90% at 50% 0%,#1b2b4a 0%,#0f1a30 55%,#0b1426 100%);color:var(--ink);
  font:calc(var(--u)*3.6)/1.25 Inter,"Segoe UI",Roboto,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none}
-.g{position:fixed;inset:0;padding:calc(var(--u)*2.6);display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr 1fr;gap:calc(var(--u)*2.2)}
+.g{position:fixed;inset:0;padding:calc(var(--u)*2.6);display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1.05fr 1fr 1fr;gap:calc(var(--u)*2.2)}
 .c{position:relative;background:var(--card);border:1px solid var(--line);border-radius:calc(var(--u)*4.2);padding:calc(var(--u)*2.6) calc(var(--u)*3);overflow:hidden;
  opacity:0;transform:translateY(8px) scale(.98);animation:in .6s cubic-bezier(.2,.8,.2,1) forwards}
 .c:nth-child(2){animation-delay:.06s}.c:nth-child(3){animation-delay:.12s}.c:nth-child(4){animation-delay:.18s}.c:nth-child(5){animation-delay:.24s}.c:nth-child(6){animation-delay:.3s}
@@ -27,7 +27,7 @@ svg{display:block;overflow:visible}
 #w1 .gz{height:100%;aspect-ratio:1.2;flex:none;position:relative;margin-left:calc(var(--u)*-1.2)}#w1 .gz svg{width:100%;height:100%}
 #w1 .gz .mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-top:6%}
 #w1 .gz .mid .big{font-size:calc(var(--u)*6.6)}#w1{padding:calc(var(--u)*1.6) calc(var(--u)*2.4)}
-#w1 .side{min-width:0;flex:1}#w1 .gz{width:60%;height:auto;aspect-ratio:auto}.kv{margin-top:calc(var(--u)*1.4)}.kv span{display:block;font-size:calc(var(--u)*2.8);color:var(--ink2)}.kv b{font-size:calc(var(--u)*4.4);font-weight:650;font-variant-numeric:tabular-nums}
+#w1{grid-column:1/-1}#w1 .side{min-width:0;flex:1}#w1 .gz{height:100%;width:auto;aspect-ratio:1.2}.kvs{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:calc(var(--u)*2.4);padding-right:calc(var(--u)*1.5)}.kv{margin-top:calc(var(--u)*1.4)}.kv span{display:block;font-size:calc(var(--u)*2.8);color:var(--ink2)}.kv b{font-size:calc(var(--u)*4.4);font-weight:650;font-variant-numeric:tabular-nums}
 /* exterieur */
 .chip{display:inline-flex;align-items:center;gap:.3em;padding:.15em .5em;border-radius:99px;background:rgba(255,255,255,.07);font-size:calc(var(--u)*2.7);color:var(--ink2);margin:calc(var(--u)*1.2) calc(var(--u)*.6) 0 0;white-space:nowrap}
 .chip.on{background:rgba(90,180,255,.22);color:#fff}.chip.warn{background:rgba(255,179,71,.25);color:#fff}
@@ -71,18 +71,17 @@ html.emb::after{content:"";position:fixed;left:0;top:0;right:2px;bottom:2px;bord
 <div class="g">
   <div class="c" id="w1">
     <div class="gz"><svg viewBox="0 0 120 104" id="gauge"></svg><div class="mid"><div class="big" id="ts">–</div><div class="s" id="tsl" style="margin-top:0">salon</div></div></div>
-    <div class="side"><div class="t">Dedans</div><div class="kv"><span>étage</span><b id="te">–</b></div><div class="kv"><span>humidité</span><b id="hu">–</b></div></div>
+    <div class="side"><div class="t">Dedans</div><div class="kvs"><div class="kv"><span>étage</span><b id="te">–</b></div><div class="kv"><span>humidité</span><b id="hu">–</b></div><div class="kv"><span>consigne</span><b id="cs">–</b></div></div></div>
   </div>
-  <div class="c" id="w2"><div class="t">Dehors</div><div class="big" id="tx" style="margin-top:calc(var(--u)*1.6)">–</div><div id="alerts"></div></div>
   <div class="c" id="w3"><div class="t">Citerne</div><div class="big" id="gp" style="margin-top:calc(var(--u)*1.6)">–</div><div class="s" id="gl">–</div>
     <svg id="tank" viewBox="0 0 100 56"></svg></div>
-  <div class="c" id="w4"><div class="t">Chauffage</div><div class="big" id="hm" style="font-size:calc(var(--u)*5.8);margin-top:calc(var(--u)*1.8)">–</div><div class="s" id="hb">–</div><div class="s">Clim <b id="clim">–</b></div>
+  <div class="c" id="w4"><div class="t">Chauffage</div><div class="big" id="hm" style="font-size:calc(var(--u)*5.8);margin-top:calc(var(--u)*1.8)">–</div><div class="s">Clim <b id="clim">–</b><span id="vb"></span></div>
     <svg id="flame" viewBox="0 0 40 56"><path class="f f1" d="M20 2C23 13 34 18 34 33a14 14 0 0 1-28 0c0-8 5-12 7-19 3 5 2 9 5 11 0-9 2-16 2-23z" fill="url(#fg1)"/>
       <path class="f f2" d="M20 24c2 6 8 9 8 16a8 8 0 0 1-16 0c0-5 4-7 5-11 1 3 3 4 3-5z" fill="url(#fg2)"/>
       <defs><linearGradient id="fg1" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff5a1f" class="st"/><stop offset="1" stop-color="#ffb347" class="st"/></linearGradient>
       <linearGradient id="fg2" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffd36b" class="st"/><stop offset="1" stop-color="#fff3c4" class="st"/></linearGradient></defs></svg></div>
   <div class="c" id="w5"><div class="t">Lumières</div><div class="big" id="ln" style="margin-top:calc(var(--u)*1.6)">–</div><div class="s" id="lt">–</div><div id="bulbs"></div></div>
-  <div class="c" id="w6"><div class="t">Maison</div><div class="big" id="mg" style="font-size:calc(var(--u)*5.8);margin-top:calc(var(--u)*1.8)">–</div><div class="s" id="mv">volets</div>
+  <div class="c" id="w6"><div class="t">Volets</div><div class="big" id="mv" style="font-size:calc(var(--u)*5.8);margin-top:calc(var(--u)*1.8)">–</div><div class="s" id="mb">chambres</div>
     <div id="shut"><div class="v"><div class="win"><div class="slats" id="s1"></div></div>P</div><div class="v"><div class="win"><div class="slats" id="s2"></div></div>R</div></div></div>
 </div>
 <div id="live"></div>
@@ -137,23 +136,20 @@ function rendre(){
   $('te').textContent=b!=null?nf(b,1)+'°':'–';$('hu').textContent=e!=null?nf(e,0)+' %':'–';
   if(c!=null&&c>=15&&c<=24){const an=A0+Math.max(0,Math.min(1,(c-TMIN)/(TMAX-TMIN)))*(A1-A0),p=pol(an,53),q=pol(an,39);
     gCons.setAttribute('x1',p[0]);gCons.setAttribute('y1',p[1]);gCons.setAttribute('x2',q[0]);gCons.setAttribute('y2',q[1]);gCons.setAttribute('opacity',.9);}else{gCons.setAttribute('opacity',0);}
-  $('clim').textContent=txt(CL,V.m);
-  $('tx').innerHTML=d!=null?nf(d,1)+'<small>°C</small>':'–';
-  const gel=vrai(V.o),pl=vrai(V.p);
-  $('alerts').innerHTML=`<span class="chip ${gel?'warn':''}">❄ ${gel?'gel':'pas de gel'}</span><span class="chip ${pl?'on':''}">☂ ${pl?'pluie':'sec'}</span>`;
+  $('clim').textContent=txt(CL,V.m);$('vb').innerHTML=vrai(V.t)?' · VMC <b>boost</b>':'';
+  $('cs').textContent=c!=null&&c>=15&&c<=24?nf(c,1)+'°':'–';
   $('gp').innerHTML=f!=null?nf(f,0)+'<small>%</small>':'–';
   $('gl').innerHTML=(g!=null?`<b>${nf(g,0)} L</b>`:'')+(i!=null?` · auj. ${nf(i,1)} L`:'');
   if(f!=null)lvlT=Math.max(0,Math.min(100,f));
   const burn=vrai(V.n);document.body.classList.toggle('burn',burn);
-  $('flame').style.opacity=burn?1:.28;$('hm').textContent=txt(MC,V.l);$('hb').innerHTML=burn?'<b style="color:#ffb347">brûleur allumé</b>':'brûleur éteint';
+  $('flame').style.opacity=burn?1:.28;$('hm').innerHTML=burn?'<span style="color:#ffb347">En chauffe</span>':'Au repos';
   $('ln').textContent=j!=null?(j===0?'Éteint':j):'–';$('lt').textContent=j==null?'':j===0?'partout':j===1?'pièce allumée':'pièces allumées';
   [...$('bulbs').children].forEach((x,k)=>x.classList.toggle('on',j!=null&&k<j));
-  $('mg').textContent=txt(MG,V.k);
   const r=num(V.r),s=num(V.s),jour=new Date().getHours()>=8&&new Date().getHours()<18;
   document.querySelectorAll('#shut .v').forEach(x=>x.classList.toggle('day',jour));
   $('s1').style.height=(r??0)+'%';$('s2').style.height=(s??0)+'%';
-  const moy=r!=null&&s!=null?(r+s)/2:null;$('mv').innerHTML=moy==null?'volets':moy>=95?'volets <b>fermés</b>':moy<=5?'volets <b>ouverts</b>':`volets <b>${nf(moy,0)} %</b>`;
-  if(vrai(V.t))$('mv').innerHTML+=' · <b>boost</b>';
+  const moy=r!=null&&s!=null?(r+s)/2:null;$('mv').textContent=moy==null?'–':moy>=95?'Fermés':moy<=5?'Ouverts':nf(moy,0)+' %';
+  $('mb').textContent='chambres';
   const age=T?(Date.now()-T)/1000:1e9;$('live').className=DEMO||age<60?'ok':T?'old':'';
 }
 let ph=0,last=performance.now();

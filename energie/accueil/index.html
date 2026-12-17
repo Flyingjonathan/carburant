@@ -217,7 +217,7 @@ function wxIcon(c,jour){
 const ST={pv:null,house:null,ve:null,pvj:null,t:0,wx:null,prevJ:null,prevD:null};
 let CAL=null,conn='';
 if(DEMO){Object.assign(ST,{pv:+(Q.get('pv')??0.4),house:+(Q.get('house')??7.2),ve:+(Q.get('ve')??0),pvj:+(Q.get('pvj')??0.6),t:Date.now(),
-  wx:{t:+(Q.get('wt')??8),tmin:6,tmax:10,code:+(Q.get('code')??3),cloud:+(Q.get('cloud')??85),jour:null},prevJ:+(Q.get('pj')??1.1),prevD:+(Q.get('pd')??3.4)});}
+  mj:+(Q.get('mj')??11.4),wx:{t:+(Q.get('wt')??8),vent:14,code:+(Q.get('code')??3),cloud:+(Q.get('cloud')??85),jour:null},prevJ:+(Q.get('pj')??1.1),prevD:+(Q.get('pd')??3.4)});}
 const now=()=>Q.get('t')?new Date(Q.get('t')):new Date();
 
 let CI={h:0,day:1};
@@ -255,7 +255,7 @@ function rendre(){
   $('hh').textContent=d.toLocaleTimeString('fr-BE',{hour:'2-digit',minute:'2-digit'});
   $('dd').textContent=d.toLocaleDateString('fr-BE',{weekday:'long',day:'numeric',month:'long'})+' ·';
   const w=ST.wx;
-  if(w){$('wxt').textContent=nf(w.t,0)+'°';$('wxd').textContent=wxTxt(w.code);$('wxm').textContent=w.tmin!=null?`${nf(w.tmin,0)}° / ${nf(w.tmax,0)}°`:'';$('wxi').innerHTML=wxIcon(w.code,w.jour??CI.h>0);}
+  if(w){$('wxt').textContent=nf(w.t,0)+'°';$('wxd').textContent=wxTxt(w.code);$('wxm').textContent=w.vent!=null?`vent ${nf(w.vent,0)} km/h`:'';$('wxi').innerHTML=wxIcon(w.code,w.jour??CI.h>0);}
   const age=ST.t?(Date.now()-ST.t)/1000:Infinity,frais=age<180||DEMO;
   const lv=$('live');lv.className=ST.t&&frais?'ok':ST.t?'old':'';
   $('livet').textContent=ST.t&&frais?'en direct':ST.t?`il y a ${age<3600?Math.round(age/60)+' min':Math.round(age/3600)+' h'}`:conn||'connexion…';
@@ -273,12 +273,14 @@ function rendre(){
   FL.sun.pow=CI.h>0&&pv>0.03?pv*vit:0;FL.toit.pow=pv>0.03?Math.min(pv,house)*vit:0;FL.reseau.pow=imp*vit;FL.envoi.pow=exp*vit;FL.voiture.pow=ve*vit;
   borneLed.setAttribute('fill',ve>0.05?'#ee7fac':'#3a3f45');pvShine.setAttribute('opacity',CI.h>0?Math.min(.35,pv/6):0);
   let sub='';
-  if(ST.pvj!=null){sub=`Aujourd'hui <b>${nf(ST.pvj,1)}\u00a0kWh</b> produits`;if(ST.prevJ!=null&&(CI.h>-2||ST.pvj<ST.prevJ))sub+=` sur ≈\u00a0${nf(Math.max(ST.prevJ,ST.pvj),1)} prévus`;}
-  if(ST.prevD!=null&&(d.getHours()>=15||CI.h<0))sub+=(sub?' · ':'')+`demain ≈\u00a0<b>${nf(ST.prevD,1)}\u00a0kWh</b>`;
+  if(ST.pvj!=null){sub=`Aujourd'hui <b>${nf(ST.pvj,1)}\u00a0kWh</b> produits`;if(ST.mj!=null)sub+=` · <b>${nf(ST.mj,1)}\u00a0kWh</b> consommés`;}
   if(!sub)sub=pv>0.05?`Le soleil donne <b>${kw(pv)}</b>`:'Les panneaux dorment';
-  vd.innerHTML=sub;
+  if(vd.innerHTML!==sub){vd.innerHTML=sub;ajuster(vd);}
 }
 
+/* le bandeau du bas tient sur une ligne : on réduit la police plutôt que de passer à la ligne */
+function ajuster(e){e.style.whiteSpace='nowrap';e.style.overflow='hidden';e.style.textOverflow='ellipsis';e.style.fontSize='';let f=parseFloat(getComputedStyle(e).fontSize);while(e.scrollWidth>e.clientWidth+1&&f>9){f-=.5;e.style.fontSize=f+'px';}}
+addEventListener('resize',()=>{const v=$('verdict');if(v)ajuster(v);});
 /* ================= animation : flux, nuages, pluie ou neige ================= */
 let last=performance.now(),nextFlash=performance.now()+5000;
 function frame(t){const dt=Math.min(.1,(t-last)/1000);last=t;
@@ -310,7 +312,7 @@ function connecter(){
   client.on('connect',()=>{conn='connecté';client.subscribe(cfg.pre.replace(/\/$/,'')+'/etat',{qos:0});rendre();});
   client.on('message',(topic,msg)=>{const kv={};msg.toString().split(/[;&]/).forEach(p=>{const i=p.indexOf('=');if(i>0)kv[p.slice(0,i).trim()]=parseFloat(p.slice(i+1).replace(/\s/g,'').replace(',','.'));});
     /* bOS publie les puissances en W et les totaux du jour en kWh */
-    if(isFinite(kv.pv))ST.pv=kv.pv/1000;if(isFinite(kv.maison))ST.house=kv.maison/1000;if(isFinite(kv.ve))ST.ve=kv.ve/1000;if(isFinite(kv.pvj))ST.pvj=kv.pvj;ST.t=Date.now();rendre();});
+    if(isFinite(kv.pv))ST.pv=kv.pv/1000;if(isFinite(kv.maison))ST.house=kv.maison/1000;if(isFinite(kv.ve))ST.ve=kv.ve/1000;if(isFinite(kv.pvj))ST.pvj=kv.pvj;if(isFinite(kv.maisonj))ST.mj=kv.maisonj;ST.t=Date.now();rendre();});
   client.on('error',e=>{conn=/auth|password|not authorized/i.test(e&&e.message||'')?'mot de passe ?':'erreur';rendre();});
   client.on('offline',()=>{conn='hors ligne';rendre();});
 }
@@ -325,9 +327,9 @@ function modele(g,t,mo){if(!(g>0))return 0;const M=CAL?CAL.modele:{kc:3.75,gamma
 async function meteo(){
   if(DEMO)return;
   try{if(!CAL)CAL=await fetch('../donnees/calage.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null);
-    const u='https://api.open-meteo.com/v1/forecast?latitude=50.69&longitude=5.25&current=temperature_2m,weather_code,cloud_cover,is_day&daily=temperature_2m_max,temperature_2m_min&hourly=global_tilted_irradiance,temperature_2m&tilt=35&azimuth=20&timezone=Europe%2FBrussels&forecast_days=2';
+    const u='https://api.open-meteo.com/v1/forecast?latitude=50.69&longitude=5.25&current=temperature_2m,weather_code,cloud_cover,is_day,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min&hourly=global_tilted_irradiance,temperature_2m&tilt=35&azimuth=20&timezone=Europe%2FBrussels&forecast_days=2';
     const r=await fetch(u);if(!r.ok)throw 0;const p=await r.json(),c=p.current;
-    ST.wx={t:c.temperature_2m,code:c.weather_code,cloud:c.cloud_cover,jour:c.is_day===1,tmin:p.daily.temperature_2m_min[0],tmax:p.daily.temperature_2m_max[0]};
+    ST.wx={t:c.temperature_2m,code:c.weather_code,cloud:c.cloud_cover,jour:c.is_day===1,vent:c.wind_speed_10m};
     const jr=p.daily.time,tot={};p.hourly.time.forEach((h,i)=>{const j=h.slice(0,10);tot[j]=(tot[j]||0)+modele(p.hourly.global_tilted_irradiance[i],p.hourly.temperature_2m[i],+h.slice(5,7)-1);});
     ST.prevJ=tot[jr[0]]??null;ST.prevD=tot[jr[1]]??null;
   }catch(e){}

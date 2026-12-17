@@ -10,7 +10,7 @@
 *{box-sizing:border-box;margin:0}
 html,body{height:100%;overflow:hidden;color:var(--ink);font:calc(var(--u)*3.6)/1.25 Inter,"Segoe UI",Roboto,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none}
 body{background:linear-gradient(180deg,var(--c0,#1b2b4a),var(--c1,#22406b) 55%,var(--c2,#14243f));transition:background 2s}
-.w{position:fixed;inset:0;padding:calc(var(--u)*3);display:grid;grid-template-rows:auto 1fr auto;gap:calc(var(--u)*2.2)}
+.w{position:fixed;inset:0;padding:calc(var(--u)*3);display:grid;grid-template-rows:1fr auto;gap:calc(var(--u)*2.2)}
 .top{display:flex;align-items:center;gap:calc(var(--u)*2.5)}
 #ic{width:calc(var(--u)*24);height:calc(var(--u)*20);flex:none}
 .tt b{display:block;font-size:calc(var(--u)*13);font-weight:300;line-height:.95;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
@@ -52,8 +52,6 @@ html.emb::after{content:"";position:fixed;left:0;top:0;right:2px;bottom:2px;bord
 </head>
 <body>
 <div class="w">
-  <div class="top"><svg id="ic" viewBox="0 0 64 52"></svg>
-    <div class="tt"><b id="tc">–</b><div class="d" id="wd">Météo…</div><div class="m" id="wm"></div></div></div>
   <div class="ch"><div class="h"><span><b>Aujourd'hui</b> · soleil sur le toit</span><span class="o" id="kj"></span></div><svg id="chart" preserveAspectRatio="none"></svg><div class="hx" id="hx"></div></div>
   <div class="days" id="days"></div>
 </div>
@@ -138,9 +136,6 @@ async function charger(){
 function rendre(){
   if(!DATA)return;const c=DATA.current,dl=DATA.daily,hr=DATA.hourly;
   const jour=c.is_day===1;fond(jour,c.cloud_cover);
-  $('ic').innerHTML=icone(c.weather_code,jour);
-  $('tc').innerHTML=nf(c.temperature_2m,0)+'<small>°C</small>';$('wd').textContent=wxTxt(c.weather_code);
-  $('wm').textContent=`ressenti ${nf(c.apparent_temperature,0)}° · vent ${nf(c.wind_speed_10m,0)} km/h · ${nf(dl.temperature_2m_min[0],0)}° / ${nf(dl.temperature_2m_max[0],0)}°`;
   /* production prévue par heure (le rayonnement d'Open-Meteo est la moyenne de l'heure qui se termine : décalage d'une heure, comme la page Prévision) */
   const parJour={},H=[],today=dl.time[0];
   hr.time.forEach((t,i)=>{const d=new Date(t);d.setHours(d.getHours()-1);const k=keyOf(d),j=k.slice(0,10),p=modele(hr.global_tilted_irradiance[i],hr.temperature_2m[i],d.getMonth());
@@ -148,7 +143,8 @@ function rendre(){
   const reel={};let fait=0;if(SUIVI&&SUIVI.heures)for(const k in SUIVI.heures){if(k.slice(0,10)===today&&SUIVI.heures[k].r!=null){reel[+k.slice(11,13)]=SUIVI.heures[k].r;fait+=SUIVI.heures[k].r;}}
   const hm=s=>{const d=new Date(s);return d.getHours()+d.getMinutes()/60;};
   graphique(H,reel,hm(dl.sunrise[0]),hm(dl.sunset[0]));
-  $('kj').textContent=(fait>0?`${nf(fait,1)} kWh faits · `:'')+`≈ ${nf(parJour[today]||0,1)} prévus`;
+  /* le total prévu du jour est déjà dans la carte « Auj. » : l'en-tête donne le lever et le coucher du soleil */
+  const hh=x=>{const d=new Date(x);return d.getHours()+':'+pad(d.getMinutes());};$('kj').textContent=`☀ ${hh(dl.sunrise[0])} → ${hh(dl.sunset[0])}`;
   /* 5 jours : la barre compare la journée au meilleur jour de la semaine */
   const mx=Math.max(1,...dl.time.map(j=>parJour[j]||0));
   $('days').innerHTML=dl.time.map((j,i)=>{const d=new Date(j+'T12:00'),n=i===0?'auj.':d.toLocaleDateString('fr-BE',{weekday:'short'}).replace('.','');
