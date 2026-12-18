@@ -29,6 +29,11 @@ html,body{height:100%;overflow:hidden;background:radial-gradient(120% 90% at 50%
 .draw{stroke-dasharray:var(--L);stroke-dashoffset:var(--L);animation:draw 1.6s cubic-bezier(.3,.7,.3,1) forwards .15s}@keyframes draw{to{stroke-dashoffset:0}}
 .fade{opacity:0;animation:fd 1s ease forwards .6s}@keyframes fd{to{opacity:1}}
 .pulse{animation:pu 1.8s ease-in-out infinite}@keyframes pu{50%{r:6;opacity:.45}}
+/* curseur au doigt : appui long puis glisser (ou survol à la souris sur PC) */
+#chart{touch-action:pan-y}
+#chart.scrub{touch-action:none}
+#chart text.mm{transition:opacity .2s}#chart.scrub text.mm{opacity:.15!important}
+.sc{pointer-events:none;opacity:0;transition:opacity .15s}.sc.on{opacity:1}
 
 /* bOS dessine un trait gris de 2 px en haut et a gauche de toute tuile Web Browser (bordure par defaut, non reglable) et rogne 2 px a droite et en bas : on trace le meme trait a droite et en bas pour un liseré regulier. Seulement quand la page est integree. */
 html.emb::after{content:"";position:fixed;left:0;top:0;right:2px;bottom:2px;border-right:2px solid #9a9a9a;border-bottom:2px solid #9a9a9a;pointer-events:none;z-index:2147483647}
@@ -82,7 +87,7 @@ function graphique(){
   const lo=pts.filter(p=>p.x>=t0&&p.x<=t1).reduce((a,b)=>b.t<a.t?b:a),hi=pts.filter(p=>p.x>=t0&&p.x<=t1).reduce((a,b)=>b.t>a.t?b:a);
   [[lo,'#7cc4ff',12],[hi,'#ffb347',-6]].forEach(([p,c,dy])=>{el('circle',{cx:X(p.x),cy:Y(p.t),r:3,fill:c,class:'fade'},S);
     const pres=Math.abs(X(p.x)-X(now))<26,side=X(p.x)<X(now)?'end':'start';
-    const tx=el('text',{x:pres?X(p.x)+(side==='end'?-6:6):Math.min(W-14,Math.max(14,X(p.x))),y:Y(p.t)+(pres?4:dy),'text-anchor':pres?side:'middle','font-size':10.5,'font-weight':700,fill:c,class:'fade'},S);
+    const tx=el('text',{x:pres?X(p.x)+(side==='end'?-6:6):Math.min(W-14,Math.max(14,X(p.x))),y:Y(p.t)+(pres?4:dy),'text-anchor':pres?side:'middle','font-size':10.5,'font-weight':700,fill:c,class:'fade mm'},S);
     tx.textContent=`${nf(p.t,0)}° ${new Date(p.x).getHours()}h`;});
   /* maintenant */
   const tn=num(V.d)??OM.current.temperature_2m;el('line',{x1:X(now),x2:X(now),y1:top-8,y2:bot,stroke:'#fff','stroke-width':1.2,opacity:.7},S);
@@ -90,8 +95,42 @@ function graphique(){
   /* repères horaires */
   [[-24,'hier','start'],[-12,'−12 h','middle'],[0,'maintenant','middle'],[12,'+12 h','middle'],[24,'demain','end']].forEach(([h,l,an])=>{const x=X(now+h*36e5),
     tx=el('text',{x:an==='start'?2:an==='end'?W-2:x,y:H-3,'text-anchor':an,'font-size':9.5,fill:'rgba(255,255,255,.55)'},S);tx.textContent=l;});
+  G={W,H,top,bot,mn,mx,t0,t1,X,Y,pts};curseur(S);
   const ec=(num(V.a)!=null&&tn!=null)?`écart dedans / dehors <b>${nf(num(V.a)-tn,0)}°</b>`:'';$('ec').innerHTML=ec;
 }
+/* ---------- curseur : barre verticale + valeur à l'endroit touché ---------- */
+let G=null,SC=null,scX=null;
+const JOURS=['dim.','lun.','mar.','mer.','jeu.','ven.','sam.'];
+function tempA(x){const p=G.pts;if(x<=p[0].x)return p[0].t;for(let i=1;i<p.length;i++)if(x<=p[i].x){const a=p[i-1],b=p[i];return a.t+(b.t-a.t)*(x-a.x)/(b.x-a.x);}return p[p.length-1].t;}
+function quand(ms){const d=new Date(ms),n=new Date(),j=Math.round((new Date(d).setHours(0,0,0,0)-new Date(n).setHours(0,0,0,0))/864e5);
+  const hh=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');return (j===0?"auj.":j===-1?'hier':j===1?'demain':JOURS[d.getDay()])+' '+hh;}
+function curseur(S){
+  SC=el('g',{class:'sc'},S);SC.ln=el('line',{y1:G.top-8,y2:G.bot,stroke:'#fff','stroke-width':1.4},SC);
+  SC.pt=el('circle',{r:5,fill:'#fff',stroke:'#0f1a30','stroke-width':2},SC);
+  SC.bx=el('rect',{rx:7,fill:'rgba(15,26,48,.92)',stroke:'rgba(255,255,255,.25)'},SC);
+  SC.t1=el('text',{'font-size':13,'font-weight':700,fill:'#fff','text-anchor':'middle'},SC);SC.t2=el('text',{'font-size':9.5,fill:'rgba(255,255,255,.7)','text-anchor':'middle'},SC);
+  if(scX!=null)placer(scX);}
+function placer(px){
+  if(!G||!SC)return;scX=px;const x=Math.max(0,Math.min(G.W,px)),ms=G.t0+(x/G.W)*(G.t1-G.t0),t=tempA(ms),y=G.Y(Math.max(G.mn,Math.min(G.mx,t)));
+  SC.ln.setAttribute('x1',x);SC.ln.setAttribute('x2',x);SC.pt.setAttribute('cx',x);SC.pt.setAttribute('cy',y);SC.pt.setAttribute('fill',coul(t));
+  const futur=ms>Date.now()+15*6e4;SC.t1.textContent=nf(t,1)+' °C';SC.t2.textContent=quand(Math.round(ms/9e5)*9e5)+(futur?' · prévu':'');
+  const w=Math.max(SC.t1.getComputedTextLength(),SC.t2.getComputedTextLength())+16,h=34;
+  let bx=Math.max(2,Math.min(G.W-w-2,x-w/2)),by=y-h-12;if(by<2)by=Math.min(G.bot-h,y+12);
+  SC.bx.setAttribute('x',bx);SC.bx.setAttribute('y',by);SC.bx.setAttribute('width',w);SC.bx.setAttribute('height',h);
+  SC.t1.setAttribute('x',bx+w/2);SC.t1.setAttribute('y',by+15);SC.t2.setAttribute('x',bx+w/2);SC.t2.setAttribute('y',by+28);
+  SC.classList.add('on');$('chart').classList.add('scrub');}
+function cacher(){scX=null;if(SC)SC.classList.remove('on');$('chart').classList.remove('scrub');}
+(()=>{const S=$('chart');let tm=null,ht=null,x0=0,y0=0,actif=false,id=null;
+  const lx=e=>e.clientX-S.getBoundingClientRect().left;
+  /* tactile : appui long (0,3 s) pour activer, puis on glisse ; un balayage rapide reste un balayage d'écran */
+  S.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;clearTimeout(ht);x0=e.clientX;y0=e.clientY;id=e.pointerId;
+    clearTimeout(tm);tm=setTimeout(()=>{actif=true;S.classList.add('scrub');try{S.setPointerCapture(id);}catch(_){}if(navigator.vibrate)navigator.vibrate(8);placer(x0-S.getBoundingClientRect().left);},300);});
+  S.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){placer(lx(e));return;}
+    if(actif){e.preventDefault();placer(lx(e));}else if(Math.hypot(e.clientX-x0,e.clientY-y0)>10)clearTimeout(tm);},{passive:false});
+  const fin=e=>{if(e.pointerType==='mouse')return;clearTimeout(tm);if(actif){actif=false;ht=setTimeout(cacher,1500);}};
+  S.addEventListener('pointerup',fin);S.addEventListener('pointercancel',fin);S.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')cacher();});
+  S.addEventListener('touchmove',e=>{if(actif)e.preventDefault();},{passive:false});
+  S.addEventListener('contextmenu',e=>e.preventDefault());})();
 function rendre(){
   const a=num(V.a),b=num(V.b),dd=num(V.d)??(OM?OM.current.temperature_2m:null);
   graphique();
