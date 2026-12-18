@@ -371,7 +371,8 @@ VUES.chaud={t:'Chaudière',acc:['#ff8a3d','#ff5a1f'],topics:['v_chaud'],
   this.fl.style.opacity=f?1:.12;this.fl.setAttribute('transform',`translate(50,63) scale(${f?(.7+.5*clamp((e||0)/100,0,1)).toFixed(2):.7})`);
   countSvg(this.disp,f?e:0,0,' %');countSvg(this.tD,a,1,'°');countSvg(this.tR,b,1,'°');countSvg(this.tP,d,2,' bar');this.pr(d);
   const circ=f||(a!=null&&b!=null&&a-b>2);speed(this.pD,circ?(a||40):0,70);speed(this.pR,circ?(a||40):0,70);
-  this.ecs.style.opacity=ecs?1:0;this.tE.textContent=ecs?'eau chaude en cours':'eau chaude : boiler';
+  /* l'animation 'glow' anime l'opacité et passe par-dessus le style : on la retire quand il n'y a pas d'eau chaude, sinon le filet d'eau clignote quand même */
+  this.ecs.setAttribute('class',ecs?'glow':'');this.ecs.style.opacity=ecs?1:0;this.tE.textContent=ecs?'eau chaude en cours':'eau chaude : boiler';
   K.etat.v.classList.add('txt');K.etat.v.textContent=j?String(j).replace(/^\[\[|\]\]$/g,'').replace(/^S\.\d+\s*/,''):'–';sub('etat',f?'<b style="color:#ffb347">flamme allumée</b>':'flamme éteinte');
   count(K.piece.v,h,1,'°C');sub('piece',i!=null?`consigne <b>${nf(i,1)} °C</b>`:'');meter('piece',h!=null&&i?h/i*100:null,h!=null&&i&&h>=i?'linear-gradient(90deg,#1fae6a,#3ddc84)':'linear-gradient(90deg,#3f7fd8,#5ab4ff)');
   count(K.dt.v,a!=null&&b!=null?a-b:null,1,'°C');sub('dt',a!=null?`départ <b>${nf(a,1)}°</b> · retour <b>${nf(b,1)}°</b>`:'');
@@ -395,7 +396,7 @@ VUES.clim={t:'Climatisation',acc:['#5ab4ff','#38d6c4'],topics:['v_clim'],
   const m=n('v_clim','a'),b=n('v_clim','b'),c=n('v_clim','c'),d=n('v_clim','d'),e=n('v_clim','e'),f=n('v_clim','f'),eco=n('v_clim','g'),pw=n('v_clim','h'),sw=n('v_clim','i');
   const [mt,mc]=CLM[m]||['–','#6b7a94'],on=m!=null&&m!==0;
   [...this.air.children].forEach((p,k)=>{p.setAttribute('stroke',mc);p.style.opacity=on?.9:0;p.style.animationDuration=(f===3?.8:f===2?1.2:f===1?1.6:f===0?2.4:1.1)+'s';});
-  this.air.setAttribute('class',sw===1&&on?'swing':'');this.led.style.opacity=on?1:.15;this.led.setAttribute('fill',mc);
+  this.air.setAttribute('class',sw===1&&on?'swing':'');this.led.setAttribute('class',on?'glow':'');this.led.style.opacity=on?1:.15;this.led.setAttribute('fill',mc);
   countSvg(this.tS,d,1,'°');countSvg(this.tC,b,1,'°');this.tS.style.fill=tcol(d);
   K.mode.v.innerHTML=`<span style="color:${mc}">${mt}</span>`;sub('mode',!on?'unité à l’arrêt':d!=null&&b!=null?(Math.abs(d-b)<.3?'salon à la consigne':d<b?`il manque <b>${nf(b-d,1)} °C</b>`:`<b>${nf(d-b,1)} °C</b> au-dessus`):'');
   count(K.ext.v,e,1,'°C');const cp=c!=null&&c>5&&c<35?c:null;count(K.pac.v,cp,1,'°C');sub('pac',cp==null?'pas de consigne (clim arrêtée)':'consigne envoyée');
