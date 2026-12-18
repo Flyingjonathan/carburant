@@ -21,10 +21,20 @@ body{background:linear-gradient(180deg,var(--c0,#1b2b4a),var(--c1,#22406b) 55%,v
 .ch .h{display:flex;justify-content:space-between;align-items:baseline;font-size:calc(var(--u)*3.1);color:var(--ink2)}
 .ch .h b{color:#fff;font-weight:650}.ch .h .o{color:var(--sun2)}
 #chart{flex:1;min-height:0;width:100%}
+/* bilan du jour : sert aussi de légende (pastille verte = barres, trait orange = courbe) */
+.bil{display:flex;align-items:center;gap:calc(var(--u)*1.4);margin:calc(var(--u)*1) 0 calc(var(--u)*.6);white-space:nowrap;font-variant-numeric:tabular-nums}
+.bil .it{display:flex;flex-direction:column;gap:calc(var(--u)*.2);padding:calc(var(--u)*.7) calc(var(--u)*1.6);border-radius:calc(var(--u)*2.2);background:rgba(255,255,255,.06)}
+.bil .lb{display:flex;align-items:center;gap:calc(var(--u)*1);font-size:calc(var(--u)*2.4);color:var(--ink2)}
+.bil .v{font-size:calc(var(--u)*3.6);font-weight:650;color:#fff}.bil .v small{font-size:.62em;font-weight:500;color:var(--ink2);margin-left:.2em}
+.bil .dt{margin-left:auto;text-align:right;align-items:flex-end;padding:calc(var(--u)*.7) calc(var(--u)*1.8)}
+.bil .dt .v{font-size:calc(var(--u)*4.4)}
+.bil .dt.up{background:rgba(61,220,132,.16)}.bil .dt.up .v{color:#3ddc84}
+.bil .dt.dn{background:rgba(244,114,48,.18)}.bil .dt.dn .v{color:#ff9a62}
+.bil .dt.eq .v{color:#fff}
 .lg{display:flex;gap:calc(var(--u)*3.2);font-size:calc(var(--u)*2.6);color:var(--ink2);margin:calc(var(--u)*.8) 0 calc(var(--u)*.6);white-space:nowrap}
 .lg span{display:inline-flex;align-items:center;gap:calc(var(--u)*1.1)}
-.lg i{display:inline-block}.lg .b{width:calc(var(--u)*2.2);height:calc(var(--u)*2.2);border-radius:2px;background:rgba(61,220,132,.85)}
-.lg .l{width:calc(var(--u)*3.4);height:2px;border-radius:2px;background:#ffb347}.lg .n{width:2px;height:calc(var(--u)*2.6);background:#fff;opacity:.8}
+.lg i,.bil i{display:inline-block}.lg .b,.bil .b{width:calc(var(--u)*2.2);height:calc(var(--u)*2.2);border-radius:2px;background:rgba(61,220,132,.85)}
+.lg .l,.bil .l{width:calc(var(--u)*3.4);height:2px;border-radius:2px;background:#ffb347}.lg .n{width:2px;height:calc(var(--u)*2.6);background:#fff;opacity:.8}
 .hx{position:relative;height:calc(var(--u)*3.8);margin-top:calc(var(--u)*.6)}
 .hx span{position:absolute;top:0;transform:translateX(-50%);font-size:calc(var(--u)*2.7);font-weight:500;color:var(--ink2);font-variant-numeric:tabular-nums;letter-spacing:.01em;white-space:nowrap}
 #chart text{font-family:inherit;font-weight:600;font-variant-numeric:tabular-nums}
@@ -56,7 +66,7 @@ html.emb::after{content:"";position:fixed;left:0;top:0;right:2px;bottom:2px;bord
 </head>
 <body>
 <div class="w">
-  <div class="ch"><div class="h"><span><b>Production solaire</b> · aujourd'hui</span><span class="o" id="kj"></span></div><div class="lg"><span><i class="b"></i>produit, heure par heure</span><span><i class="l"></i>prévu</span><span><i class="n"></i>maintenant</span></div><svg id="chart" preserveAspectRatio="none"></svg><div class="hx" id="hx"></div></div>
+  <div class="ch"><div class="h"><span><b>Production solaire</b> · aujourd'hui</span><span class="o" id="kj"></span></div><div class="bil" id="bil"><div class="it"><span class="lb"><i class="b"></i>produit</span><span class="v">–</span></div><div class="it"><span class="lb"><i class="l"></i>prévu</span><span class="v">–</span></div><div class="it dt eq"><span class="lb">écart</span><span class="v">–</span></div></div><svg id="chart" preserveAspectRatio="none"></svg><div class="hx" id="hx"></div></div>
   <div class="days" id="days"></div>
 </div>
 <script>
@@ -127,6 +137,23 @@ function graphique(H,reel,sr,ss){
   const n=new Date(),hn=n.getHours()+n.getMinutes()/60;if(hn>=h0&&hn<=h1){el('line',{x1:X(hn),y1:top-6,x2:X(hn),y2:bot,stroke:'#fff','stroke-width':1.2,opacity:.8},S);
     el('circle',{cx:X(hn),cy:top-6,r:3.2,fill:'#fff',class:'pulse'},S);}
 }
+/* ---------- bilan : produit vs prévu sur les MÊMES heures (heures complètes déjà mesurées) ---------- */
+function bilan(H,reel,ss){
+  const B=$('bil');if(!B)return;const it=B.children,P=Object.fromEntries(H.map(x=>[x.h,x.p]));
+  const hs=Object.keys(reel).map(Number).filter(h=>P[h]!=null);
+  const fait=hs.reduce((a,h)=>a+reel[h],0),prevu=hs.reduce((a,h)=>a+P[h],0),jour=H.reduce((a,x)=>a+x.p,0);
+  const n=new Date(),fini=ss!=null&&n.getHours()+n.getMinutes()/60>ss+1,hmax=hs.length?Math.max(...hs)+1:null;
+  const v=(e,x,suf)=>e.querySelector('.v').innerHTML=x+(suf?`<small>${suf}</small>`:'');
+  if(!hs.length||prevu+fait<0.02){v(it[0],'–');v(it[1],nf(jour,1),'kWh journée');v(it[2],'–');it[2].className='it dt eq';
+    it[2].querySelector('.lb').textContent='écart';return;}
+  v(it[0],nf(fait,fait<10?2:1),'kWh');
+  v(it[1],nf(prevu,prevu<10?2:1),fini?'kWh':`kWh à ${hmax} h`);
+  it[1].title=`prévu sur toute la journée : ${nf(jour,1)} kWh`;
+  const d=prevu>=0.05?(fait-prevu)/prevu*100:null;
+  it[2].className='it dt '+(d==null||Math.abs(d)<3?'eq':d>0?'up':'dn');
+  it[2].querySelector('.lb').textContent=fini?'écart journée':'écart à '+hmax+' h';
+  v(it[2],d==null?'–':(d>0?'+':d<0?'−':'')+nf(Math.abs(d),0)+' %');
+}
 /* ---------- chargement ---------- */
 const RAW='https://raw.githubusercontent.com/Flyingjonathan/carburant/donnees/energie/';
 let DATA=null,SUIVI=null;
@@ -148,6 +175,7 @@ function rendre(){
   const reel={};let fait=0;if(SUIVI&&SUIVI.heures)for(const k in SUIVI.heures){if(k.slice(0,10)===today&&SUIVI.heures[k].r!=null){reel[+k.slice(11,13)]=SUIVI.heures[k].r;fait+=SUIVI.heures[k].r;}}
   const hm=s=>{const d=new Date(s);return d.getHours()+d.getMinutes()/60;};
   graphique(H,reel,hm(dl.sunrise[0]),hm(dl.sunset[0]));
+  bilan(H,reel,hm(dl.sunset[0]));
   /* le total prévu du jour est déjà dans la carte « Auj. » : l'en-tête donne le lever et le coucher du soleil */
   const hh=x=>{const d=new Date(x);return d.getHours()+':'+pad(d.getMinutes());};$('kj').textContent=`☀ ${hh(dl.sunrise[0])} → ${hh(dl.sunset[0])}`;
   /* 5 jours : la barre compare la journée au meilleur jour de la semaine */
