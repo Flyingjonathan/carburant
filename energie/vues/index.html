@@ -442,8 +442,8 @@ VUES.vmc={t:'Ventilation',acc:['#38d6c4','#5ab4ff'],topics:['v_vmc','v_vmc2'],
   this.gN[0].setAttribute('stop-color',cN);this.gN[1].setAttribute('stop-color',cS);this.gE[0].setAttribute('stop-color',cE);this.gE[1].setAttribute('stop-color',cR);
   /* vitesse des flux proportionnelle au débit réel (m³/h, KNX 7/0/11 via v_vmc2) ; sans débit : normal / boost */
   const q=n('v_vmc2','a'),pal=n('v_vmc2','b'),abs=vrai(g('v_vmc2','c')),bo2=vrai(g('v_vmc2','e'))||bo;
-  const sp=q!=null&&q>0?clamp(70/q,.25,2.6):(bo?.45:1.1);[this.f.neuf,this.f.ext].forEach(p=>{p.style.animationDuration=sp.toFixed(2)+'s';p.style.opacity=q===0?.25:1;});
-  this.fan.firstChild.style.animationDuration=(q!=null&&q>0?clamp(120/q,.35,4):(bo?.6:2)).toFixed(2)+'s';
+  const kq=q!=null&&q>0?Math.pow(180/q,.6):null,sp=kq!=null?clamp(1.1*kq*(q<80?1.15:1),.6,4):(bo?.45:1.1);  /* 180 m³/h = vitesse normale ; un peu plus vite au-dessus, plus lent en dessous, encore plus sous 80 */[this.f.neuf,this.f.ext].forEach(p=>{p.style.animationDuration=sp.toFixed(2)+'s';p.style.opacity=q===0?.25:1;});
+  this.fan.firstChild.style.animationDuration=(kq!=null?clamp(2*kq,.9,6):(bo?.6:2)).toFixed(2)+'s';
   countSvg(this.tRend,r,0,' %');
   count(K.hum.v,e,0,'%');sub('hum',f!=null?`dedans · dehors <b>${nf(f,0)} %</b>`:'air extrait');
   K.prof.v.textContent=pr?String(pr).replace(/^\[\[|\]\]$/g,''):'–';sub('prof','mode température');
