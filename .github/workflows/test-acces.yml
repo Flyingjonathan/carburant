@@ -1,0 +1,36 @@
+name: Test accès carbu.com
+on:
+  push:
+    branches: [test-acces-carbu]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q curl_cffi
+      - name: Essais
+        run: |
+          cat > t.py <<'PY'
+          import urllib.request
+          from curl_cffi import requests as cr
+          URL = "https://carbu.com/belgique//index.php/liste-stations-service/E10/Remicourt/4350/BE_lg_953"
+          UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36"
+          try:
+              r = urllib.request.urlopen(urllib.request.Request(URL, headers={"User-Agent": UA}), timeout=60)
+              print("urllib", r.status, len(r.read()))
+          except Exception as e:
+              h = getattr(e, "headers", None)
+              print("urllib", repr(e), "server=", h.get("server") if h else None, "cf-ray=", h.get("cf-ray") if h else None)
+          for imp in ("chrome", "chrome131", "safari", "firefox"):
+              try:
+                  r = cr.get(URL, impersonate=imp, timeout=60)
+                  ok = "data-price" in r.text or "/station/" in r.text
+                  print(imp, r.status_code, len(r.text), "prix_trouves=", ok, "server=", r.headers.get("server"))
+                  if r.status_code != 200: print(r.text[:300])
+              except Exception as e:
+                  print(imp, repr(e))
+          PY
+          python t.py
+          echo "IP runner: $(curl -s ifconfig.me)"
