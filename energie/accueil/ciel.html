@@ -20,7 +20,10 @@ body{background:linear-gradient(180deg,var(--c0,#1b2b4a),var(--c1,#22406b) 55%,v
 .ch{position:relative;background:rgba(10,18,34,.28);border:1px solid var(--line);border-radius:calc(var(--u)*4);padding:calc(var(--u)*2.2) calc(var(--u)*2.6) calc(var(--u)*1.6);display:flex;flex-direction:column;min-height:0}
 .ch .h{display:flex;justify-content:space-between;align-items:baseline;font-size:calc(var(--u)*3.1);color:var(--ink2)}
 .ch .h b{color:#fff;font-weight:650}.ch .h .o{color:var(--sun2)}
-#chart{flex:1;min-height:0;width:100%}
+#chart{flex:1;min-height:0;width:100%;touch-action:pan-y}
+#chart.scrub{touch-action:none}
+/* curseur au doigt (appui long puis glisser, ou survol souris) */
+.sc{pointer-events:none;opacity:0;transition:opacity .15s}.sc.on{opacity:1}
 /* bilan du jour : sert aussi de légende (pastille verte = barres, trait orange = courbe) */
 .bil{display:flex;align-items:center;gap:calc(var(--u)*1.4);margin:calc(var(--u)*1) 0 calc(var(--u)*.6);white-space:nowrap;font-variant-numeric:tabular-nums}
 .bil .it{display:flex;flex-direction:column;gap:calc(var(--u)*.2);padding:calc(var(--u)*.7) calc(var(--u)*1.6);border-radius:calc(var(--u)*2.2);background:rgba(255,255,255,.06)}
@@ -136,7 +139,40 @@ function graphique(H,reel,sr,ss){
   /* maintenant */
   const n=new Date(),hn=n.getHours()+n.getMinutes()/60;if(hn>=h0&&hn<=h1){el('line',{x1:X(hn),y1:top-6,x2:X(hn),y2:bot,stroke:'#fff','stroke-width':1.2,opacity:.8},S);
     el('circle',{cx:X(hn),cy:top-6,r:3.2,fill:'#fff',class:'pulse'},S);}
+  CG={X,Y,h0,h1,W,Ht,top,bot,mx,U,P:Object.fromEntries(H.map(x=>[x.h,x.p])),reel};curseur(S);
 }
+/* ---------- curseur : heure touchée, produit / prévu / écart ---------- */
+let CG=null,SC=null,scX=null;
+function curseur(S){const U=CG.U;SC=el('g',{class:'sc'},S);
+  SC.hl=el('rect',{y:CG.top-8,height:CG.bot-CG.top+8,fill:'rgba(255,255,255,.08)',rx:3},SC);
+  SC.ln=el('line',{y1:CG.top-8,y2:CG.bot,stroke:'#fff','stroke-width':1.2,opacity:.9},SC);
+  SC.bx=el('rect',{rx:U*1.4,fill:'rgba(15,26,48,.94)',stroke:'rgba(255,255,255,.22)'},SC);
+  const t=(fs,fw,c)=>el('text',{'font-size':(U*fs).toFixed(1),'font-weight':fw,fill:c,'text-anchor':'start'},SC);
+  SC.t1=t(2.7,700,'#fff');SC.t2=t(2.4,600,'#3ddc84');SC.t3=t(2.4,600,'#ffb347');SC.t4=t(2.6,700,'#fff');
+  if(scX!=null)placer(scX);}
+function placer(px){if(!CG||!SC)return;scX=px;const {X,h0,h1,W,U}=CG,x=Math.max(0,Math.min(W-1,px)),h=Math.floor(h0+x/W*(h1-h0));
+  const r=CG.reel[h],p=CG.P[h],xm=X(h+.5),xa=X(h),xb=X(h+1);
+  SC.hl.setAttribute('x',xa);SC.hl.setAttribute('width',xb-xa);SC.ln.setAttribute('x1',xm);SC.ln.setAttribute('x2',xm);
+  const k=v=>v==null?'–':nf(v,v<10?2:1)+' kWh';
+  SC.t1.textContent=`${h} h – ${h+1} h`;SC.t2.textContent='produit  '+(r==null?(h+1>new Date().getHours()+new Date().getMinutes()/60?'à venir':'–'):k(r));SC.t3.textContent='prévu  '+k(p);
+  const d=r!=null&&p>=.03?(r-p)/p*100:null;SC.t4.textContent=d==null?'':(d>0?'+':d<0?'−':'')+nf(Math.abs(d),0)+' %';
+  SC.t4.setAttribute('fill',d==null||Math.abs(d)<3?'#fff':d>0?'#3ddc84':'#ff9a62');
+  const L=[SC.t1,SC.t2,SC.t3].concat(d==null?[]:[SC.t4]),lh=U*3.1,pad=U*1.4;let w=0;L.forEach(e=>{try{w=Math.max(w,e.getComputedTextLength());}catch(_){}});
+  const bw=w+pad*2,bh=L.length*lh+pad*.9;let bx=xm+U*2;if(bx+bw>W-2)bx=xm-U*2-bw;bx=Math.max(2,bx);const by=CG.top-4;
+  SC.bx.setAttribute('x',bx);SC.bx.setAttribute('y',by);SC.bx.setAttribute('width',bw);SC.bx.setAttribute('height',bh);
+  [SC.t1,SC.t2,SC.t3,SC.t4].forEach((e,i)=>{e.setAttribute('x',bx+pad);e.setAttribute('y',by+pad*.45+lh*(i+.75));e.setAttribute('display',i<L.length?'':'none');});
+  SC.classList.add('on');$('chart').classList.add('scrub');}
+function cacher(){scX=null;if(SC)SC.classList.remove('on');$('chart').classList.remove('scrub');}
+(()=>{const S=$('chart');let tm=null,ht=null,x0=0,y0=0,actif=false;
+  const lx=e=>e.clientX-S.getBoundingClientRect().left;
+  /* tactile : appui long (0,3 s) puis on glisse ; un balayage rapide reste un changement d'écran */
+  S.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;clearTimeout(ht);x0=e.clientX;y0=e.clientY;const id=e.pointerId;
+    clearTimeout(tm);tm=setTimeout(()=>{actif=true;S.classList.add('scrub');try{S.setPointerCapture(id);}catch(_){}if(navigator.vibrate)navigator.vibrate(8);placer(x0-S.getBoundingClientRect().left);},300);});
+  S.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){placer(lx(e));return;}
+    if(actif){e.preventDefault();placer(lx(e));}else if(Math.hypot(e.clientX-x0,e.clientY-y0)>10)clearTimeout(tm);},{passive:false});
+  const fin=e=>{if(e.pointerType==='mouse')return;clearTimeout(tm);if(actif){actif=false;ht=setTimeout(cacher,1800);}};
+  S.addEventListener('pointerup',fin);S.addEventListener('pointercancel',fin);S.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')cacher();});
+  S.addEventListener('touchmove',e=>{if(actif)e.preventDefault();},{passive:false});S.addEventListener('contextmenu',e=>e.preventDefault());})();
 /* ---------- bilan : produit vs prévu sur les MÊMES heures (heures complètes déjà mesurées) ---------- */
 function bilan(H,reel,ss){
   const B=$('bil');if(!B)return;const it=B.children,P=Object.fromEntries(H.map(x=>[x.h,x.p]));
@@ -192,7 +228,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)rendre();}
 })();
 </script>
 <script>/* mise à jour automatique : recharge la page quand une nouvelle version est en ligne (voir energie/outils/maj_version.py) */
-(()=>{const MAJ_VERSION='202612191103';const chk=()=>fetch(new URL('../version.txt',location.href).href+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
+(()=>{const MAJ_VERSION='202612191106';const chk=()=>fetch(new URL('../version.txt',location.href).href+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
  if(!/^\d{12}$/.test(t)||t<=MAJ_VERSION)return;const u=new URL(location.href);if(u.searchParams.get('maj')===t)return;u.searchParams.set('maj',t);location.replace(u.href);}).catch(()=>{});
  setTimeout(chk,15000);setInterval(chk,3*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk();});})();</script>
 </body>
