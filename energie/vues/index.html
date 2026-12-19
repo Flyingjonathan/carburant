@@ -457,28 +457,45 @@ VUES.vmc={t:'Ventilation',acc:['#38d6c4','#5ab4ff'],topics:['v_vmc','v_vmc2'],
 /* ===== VOITURE ===== */
 VUES.ve={t:'Voiture',acc:['#3ddc84','#1fae6a'],topics:['etat','v_ve','v_h_voiture'],
  build(svg){
-  /* borne */S('rect',{x:6,y:30,width:11,height:26,rx:2.5,fill:'#e9eef6'},svg);S('rect',{x:8.5,y:34,width:6,height:5,rx:1,fill:'#0d1626'},svg);
-  this.bl=S('circle',{cx:11.5,cy:44,r:1.4,fill:'#3ddc84',class:'glow'},svg);S('rect',{x:10,y:56,width:3,height:16,fill:'#9aa6ba'},svg);
-  const cd='M11.5,50 C14,70 30,74 40,62';S('path',{d:cd,fill:'none',stroke:'#2a3a5a','stroke-width':2.2,'stroke-linecap':'round'},svg);
-  this.cab=S('path',{d:cd,class:'flow',stroke:'#3ddc84','stroke-width':2.2},svg);
-  /* voiture (silhouette générique) */
-  const car=S('g',{transform:'translate(0,0)'},svg);
-  S('path',{d:'M34,64 L37,55 Q38.5,51 42,50 L52,47 Q56,44 62,44 L74,44 Q80,44 84,49 L90,53 Q95,54 95,59 L95,64 Z',fill:'#22324f',stroke:'#cfd8e8','stroke-width':.8,'stroke-linejoin':'round'},car);
-  S('path',{d:'M53,50 L57,46.5 Q59,45.6 62,45.6 L73,45.6 Q77,45.6 80,49 L81,50 Z',fill:'#0d1626'},car);
-  S('circle',{cx:46,cy:64,r:5.2,fill:'#0d1626',stroke:'#cfd8e8','stroke-width':.8},car);S('circle',{cx:83,cy:64,r:5.2,fill:'#0d1626',stroke:'#cfd8e8','stroke-width':.8},car);
-  S('circle',{cx:46,cy:64,r:2,fill:'#6b7a94'},car);S('circle',{cx:83,cy:64,r:2,fill:'#6b7a94'},car);
-  /* barre de charge */S('rect',{x:56,y:28,width:30,height:7,rx:2,fill:'none',stroke:'rgba(255,255,255,.35)','stroke-width':.7},svg);S('rect',{x:86,y:30,width:1.6,height:3,rx:.6,fill:'rgba(255,255,255,.35)'},svg);
-  this.bat=S('rect',{x:57,y:29,width:0,height:5,rx:1.4,fill:'#3ddc84',style:'transition:width 1.4s cubic-bezier(.2,.8,.2,1)'},svg);
+  /* sol + ombre */S('ellipse',{cx:46,cy:70.5,rx:40,ry:2.6,fill:'rgba(0,0,0,.45)'},svg);
+  /* borne : poteau blanc, tête noire (comme sur l'appli) */
+  S('rect',{x:86.5,y:38,width:4.6,height:32,rx:1.2,fill:'#e9eef6'},svg);S('rect',{x:86.5,y:38,width:1.4,height:32,fill:'rgba(255,255,255,.55)'},svg);
+  S('rect',{x:84.6,y:27,width:8.4,height:13,rx:2,fill:'#0b0f17',stroke:'#3a4558','stroke-width':.6},svg);
+  this.bl=S('rect',{x:88.2,y:29.5,width:1.2,height:4.5,rx:.6,fill:'#3ddc84',class:'glow'},svg);
+  S('ellipse',{cx:88.8,cy:70.3,rx:4.5,ry:.9,fill:'rgba(0,0,0,.5)'},svg);
+  /* câble : de la borne à la prise (arrière gauche de la voiture) */
+  const cd='M86,39.5 C85,49 81,57 77.5,51';S('path',{d:cd,fill:'none',stroke:'#1a2233','stroke-width':1.8,'stroke-linecap':'round'},svg);
+  this.cab=S('path',{d:cd,class:'flow',stroke:'#3ddc84','stroke-width':1.8},svg);
+  /* voiture : SUV coupé électrique noir, vue de profil (avant à gauche) */
+  const dg=S('defs',{},svg);
+  const gb=S('linearGradient',{id:'veBody',x1:0,y1:0,x2:0,y2:1},dg);S('stop',{offset:'0','stop-color':'#2b3342'},gb);S('stop',{offset:'.35','stop-color':'#0d1119'},gb);S('stop',{offset:'1','stop-color':'#05070b'},gb);
+  const gg2=S('linearGradient',{id:'veGlass',x1:0,y1:0,x2:1,y2:1},dg);S('stop',{offset:'0','stop-color':'#46536a'},gg2);S('stop',{offset:'.5','stop-color':'#121a28'},gg2);S('stop',{offset:'1','stop-color':'#070a10'},gg2);
+  const car=S('g',{},svg);
+  S('path',{d:'M10.5,62.5 Q9,57 12.5,54.2 L23,51.2 Q30,49.6 34.5,48.4 Q41,41.2 49,40 Q60,38.6 68.5,41.4 Q74.5,44 77.6,49.5 L79.4,53 Q80.6,58 79.3,62.5 Z',
+    fill:'url(#veBody)',stroke:'#4a5568','stroke-width':.45,'stroke-linejoin':'round'},car);
+  S('path',{d:'M37.5,48.2 Q42.5,42.6 49,41.6 L61.5,41.2 Q67.5,41.6 71,45.4 L72.3,48.4 Z',fill:'url(#veGlass)',stroke:'#2a3344','stroke-width':.35},car);
+  S('line',{x1:55.5,y1:41.4,x2:55.8,y2:48.4,stroke:'#05070b','stroke-width':.9},car);
+  S('path',{d:'M14,55.6 Q40,52.2 78.8,53.6',fill:'none',stroke:'rgba(255,255,255,.16)','stroke-width':.5},car);
+  S('path',{d:'M11,54.9 L17.5,53.2',stroke:'#e8f1ff','stroke-width':.9,'stroke-linecap':'round',class:'glow'},car);   /* barre lumineuse avant */
+  S('path',{d:'M76.6,49.6 L79.2,52.6',stroke:'#ff3b3b','stroke-width':.9,'stroke-linecap':'round'},car);           /* feu arrière */
+  this.port=S('circle',{cx:77.5,cy:50.8,r:.9,fill:'#3ddc84',class:'glow'},car);
+  const wheel=(cx)=>{S('circle',{cx,cy:62.5,r:6.6,fill:'#05070b'},car);S('circle',{cx,cy:62.5,r:6.6,fill:'none',stroke:'#20262f','stroke-width':.6},car);
+    S('circle',{cx,cy:62.5,r:4.3,fill:'#1a1f27',stroke:'#3a4352','stroke-width':.4},car);
+    const sp=S('g',{transform:`translate(${cx},62.5)`},car);for(let i=0;i<5;i++)S('path',{d:'M0,-1 L3.6,-.6 L3.6,.6 L0,1Z',fill:'#2c3440',transform:`rotate(${i*72})`},sp);
+    S('circle',{cx,cy:62.5,r:.9,fill:'#4a5568'},car);};
+  wheel(24.5);wheel(65.5);
+  /* barre de charge */S('rect',{x:9,y:26,width:26,height:6.4,rx:2,fill:'none',stroke:'rgba(255,255,255,.35)','stroke-width':.7},svg);S('rect',{x:35,y:27.8,width:1.5,height:2.8,rx:.6,fill:'rgba(255,255,255,.35)'},svg);
+  this.bat=S('rect',{x:10,y:27,width:0,height:4.4,rx:1.4,fill:'#3ddc84',style:'transition:width 1.4s cubic-bezier(.2,.8,.2,1)'},svg);
   this.tP=S('text',{x:28,y:16,'text-anchor':'middle',class:'val'},svg);S('text',{x:28,y:21,'text-anchor':'middle',class:'lbl'},svg).textContent='puissance de charge';
-  this.tJ=S('text',{x:71,y:41,'text-anchor':'middle',class:'lbl'},svg);
-  this.sun=S('g',{transform:'translate(88,14)'},svg);S('circle',{r:4,fill:'#ffc23d',class:'glow'},this.sun);const rr=S('g',{class:'spin',style:'animation-duration:12s'},this.sun);
+  this.tJ=S('text',{x:9,y:37.2,'text-anchor':'start',class:'lbl'},svg);
+  this.sun=S('g',{transform:'translate(88,13)'},svg);S('circle',{r:4,fill:'#ffc23d',class:'glow'},this.sun);const rr=S('g',{class:'spin',style:'animation-duration:12s'},this.sun);
   for(let i=0;i<8;i++)S('line',{x1:0,y1:-5.6,x2:0,y2:-7.4,stroke:'#ffc23d','stroke-width':.9,'stroke-linecap':'round',transform:`rotate(${i*45})`},rr);
   this.tMode=S('text',{x:50,y:88,'text-anchor':'middle',class:'lbl'},svg);
   card('cour','Courant',{meter:true});card('surp','Surplus solaire',{});card('jour',"Chargé aujourd'hui",{});card('mois','Ce mois-ci',{bars:true,color:'#3ddc84'});card('tot','Total chargé',{w:true});},
  render(){
   const p=n('etat','ve'),a=n('v_ve','a'),b=n('v_ve','b'),c=n('v_ve','c'),pvm=vrai(g('v_ve','d')),on=vrai(g('v_ve','e')),f=n('v_ve','f'),gg=n('v_ve','g'),h=n('v_ve','h'),i=n('v_ve','i'),j=n('v_ve','j');
-  const ch=p!=null&&p>50;speed(this.cab,ch?p:0,7400);this.bl.setAttribute('fill',ch?'#3ddc84':on?'#ffb347':'#6b7a94');
-  countSvg(this.tP,p!=null?p/1000:null,2,' kW');this.bat.setAttribute('width',(28*clamp((gg||0)/40,0,1)).toFixed(1));this.tJ.textContent=gg!=null?`${nf(gg,1)} kWh aujourd'hui`:'';
+  const ch=p!=null&&p>50;speed(this.cab,ch?p:0,7400);this.bl.setAttribute('fill',ch?'#3ddc84':on?'#ffb347':'#6b7a94');this.port.setAttribute('fill',ch?'#3ddc84':on?'#ffb347':'#3a4352');
+  countSvg(this.tP,p!=null?p/1000:null,2,' kW');this.bat.setAttribute('width',(24*clamp((gg||0)/40,0,1)).toFixed(1));this.tJ.textContent=gg!=null?`${nf(gg,1)} kWh aujourd'hui`:'';
   this.sun.style.opacity=pvm?1:.15;this.tMode.textContent=pvm?'mode solaire : charge sur le surplus':'mode normal : charge complète';
   count(K.cour.v,a,1,'A');sub('cour',c!=null?`consigne <b>${nf(c,0)} A</b> · ${nf(b,0)} V`:'');meter('cour',c?a/c*100:null,'linear-gradient(90deg,#1fae6a,#3ddc84)');
   count(K.surp.v,f,0,'A');sub('surp',pvm?'charge pilotée par le soleil':'non utilisé (mode normal)');
