@@ -180,6 +180,9 @@ function bilan(H,reel,ss){
   const fait=hs.reduce((a,h)=>a+reel[h],0),prevu=hs.reduce((a,h)=>a+P[h],0),jour=H.reduce((a,x)=>a+x.p,0);
   const n=new Date(),fini=ss!=null&&n.getHours()+n.getMinutes()/60>ss+1,hmax=hs.length?Math.max(...hs)+1:null;
   const v=(e,x,suf)=>e.querySelector('.v').innerHTML=x+(suf?`<small>${suf}</small>`:'');
+  /* relevé horaire en retard (GitHub ne lance pas toujours la tâche à l'heure) : on le dit au lieu d'afficher un tiret muet */
+  const mj=SUIVI&&SUIVI.maj?new Date(SUIVI.maj.replace('Z',':00Z')):null,ret=mj?(Date.now()-mj)/6e4:null;
+  const lbP=it[0].querySelector('.lb');lbP.innerHTML='<i class="b"></i>produit'+(ret!=null&&ret>70?` <small style="opacity:.7">· relevé ${String(mj.getHours()).padStart(2,'0')}:${String(mj.getMinutes()).padStart(2,'0')}</small>`:'');
   if(!hs.length||prevu+fait<0.02){v(it[0],'–');v(it[1],nf(jour,1),'kWh journée');v(it[2],'–');it[2].className='it dt eq';
     it[2].querySelector('.lb').textContent='écart';return;}
   v(it[0],nf(fait,fait<10?2:1),'kWh');
@@ -228,7 +231,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)rendre();}
 })();
 </script>
 <script>/* mise à jour automatique : recharge la page quand une nouvelle version est en ligne (voir energie/outils/maj_version.py) */
-(()=>{const MAJ_VERSION='202612191106';const chk=()=>fetch(new URL('../version.txt',location.href).href+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
+(()=>{const MAJ_VERSION='202612191217';const chk=()=>fetch(new URL('../version.txt',location.href).href+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
  if(!/^\d{12}$/.test(t)||t<=MAJ_VERSION)return;const u=new URL(location.href);if(u.searchParams.get('maj')===t)return;u.searchParams.set('maj',t);location.replace(u.href);}).catch(()=>{});
  setTimeout(chk,15000);setInterval(chk,3*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk();});})();</script>
 </body>
