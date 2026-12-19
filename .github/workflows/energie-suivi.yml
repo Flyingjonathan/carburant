@@ -1,16 +1,21 @@
 name: Énergie - suivi prévision et production
 
+# 19/12/2026 (validé par Jonathan) : GitHub ne lance les tâches planifiées que toutes les 3 à 6 h (au lieu de 30 min).
+# Le job tourne donc en boucle ~5 h 40 (un relevé toutes les 15 min), puis se relance lui-même
+# (workflow_dispatch est autorisé avec le jeton du dépôt). La planification reste en secours si la chaîne casse.
 on:
   schedule:
-    - cron: "20,50 * * * *"
+    - cron: "17 */3 * * *"
   workflow_dispatch:
   push:
+    branches: [main]
     paths:
       - energie/outils/suivi.py
       - .github/workflows/energie-suivi.yml
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: energie-suivi
@@ -19,36 +24,51 @@ concurrency:
 jobs:
   suivi:
     runs-on: ubuntu-latest
+    timeout-minutes: 355
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: pip install -q paho-mqtt==2.1.0
-      - name: Préparer la branche de données
-        run: |
-          git config --global user.name "suivi-energie"
-          git config --global user.email "suivi-energie@users.noreply.github.com"
-          if git fetch -q origin donnees; then
-            git worktree add -q d FETCH_HEAD && (cd d && git checkout -q -B donnees)
-          else
-            git worktree add -q --detach d && (cd d && git checkout -q --orphan donnees && git rm -rfq . )
-          fi
-      - name: Prévision et production du jour
+      - name: Relevés toutes les 15 min pendant ~5 h 40
         env:
           EMQX_HOTE: ${{ secrets.EMQX_HOTE }}
           EMQX_UTILISATEUR: ${{ secrets.EMQX_UTILISATEUR }}
           EMQX_MOT_DE_PASSE: ${{ secrets.EMQX_MOT_DE_PASSE }}
-        run: python energie/outils/suivi.py d
-      - name: Enregistrer (un seul commit par jour sur la branche donnees)
         run: |
-          cd d
-          git add -A
-          git diff --cached --quiet && exit 0
-          J=$(TZ=Europe/Brussels date +%F)
-          if [ "$(git log -1 --format=%s 2>/dev/null)" = "Suivi énergie du $J" ]; then
-            git commit -q --amend -m "Suivi énergie du $J"
-          else
-            git commit -q -m "Suivi énergie du $J"
-          fi
-          git push -q -f origin donnees
+          git config --global user.name "suivi-energie"
+          git config --global user.email "suivi-energie@users.noreply.github.com"
+          releve() {
+            rm -rf d; git worktree prune
+            if git fetch -q origin donnees; then
+              git worktree add -q d FETCH_HEAD && (cd d && git checkout -q -B donnees)
+            else
+              git worktree add -q --detach d && (cd d && git checkout -q --orphan donnees && git rm -rfq . )
+            fi
+            python energie/outils/suivi.py d || return 0
+            cd d
+            git add -A
+            if ! git diff --cached --quiet; then
+              J=$(TZ=Europe/Brussels date +%F)
+              if [ "$(git log -1 --format=%s 2>/dev/null)" = "Suivi énergie du $J" ]; then
+                git commit -q --amend -m "Suivi énergie du $J"
+              else
+                git commit -q -m "Suivi énergie du $J"
+              fi
+              git push -q -f origin donnees || echo "push refusé, nouvel essai au prochain relevé"
+            fi
+            cd ..
+          }
+          fin=$(( $(date +%s) + 340*60 ))
+          while :; do
+            echo "=== relevé $(TZ=Europe/Brussels date '+%F %H:%M')"
+            releve
+            [ "$(date +%s)" -ge "$fin" ] && break
+            sleep 900
+          done
+      - name: Relancer la chaîne
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run energie-suivi.yml --ref main || echo "relance impossible, la planification prendra le relais"
