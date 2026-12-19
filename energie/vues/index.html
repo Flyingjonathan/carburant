@@ -455,30 +455,26 @@ VUES.vmc={t:'Ventilation',acc:['#38d6c4','#5ab4ff'],topics:['v_vmc','v_vmc2'],
   $('st').textContent=r!=null?`Échangeur : ${nf(r,0)} % de chaleur récupérée`:'en attente des mesures';
  }};
 /* ===== VOITURE ===== */
-VUES.ve={t:'Voiture',acc:['#3ddc84','#1fae6a'],topics:['etat','v_ve','v_h_voiture'],
+VUES.ve={t:'Voiture',acc:['#3ddc84','#1fae6a'],topics:['etat','v_ve','v_h_voiture','v_soc'],
  build(svg){
-  /* borne */S('rect',{x:6,y:30,width:11,height:26,rx:2.5,fill:'#e9eef6'},svg);S('rect',{x:8.5,y:34,width:6,height:5,rx:1,fill:'#0d1626'},svg);
-  this.bl=S('circle',{cx:11.5,cy:44,r:1.4,fill:'#3ddc84',class:'glow'},svg);S('rect',{x:10,y:56,width:3,height:16,fill:'#9aa6ba'},svg);
-  const cd='M11.5,50 C14,70 30,74 40,62';S('path',{d:cd,fill:'none',stroke:'#2a3a5a','stroke-width':2.2,'stroke-linecap':'round'},svg);
-  this.cab=S('path',{d:cd,class:'flow',stroke:'#3ddc84','stroke-width':2.2},svg);
-  /* voiture (silhouette générique) */
-  const car=S('g',{transform:'translate(0,0)'},svg);
-  S('path',{d:'M34,64 L37,55 Q38.5,51 42,50 L52,47 Q56,44 62,44 L74,44 Q80,44 84,49 L90,53 Q95,54 95,59 L95,64 Z',fill:'#22324f',stroke:'#cfd8e8','stroke-width':.8,'stroke-linejoin':'round'},car);
-  S('path',{d:'M53,50 L57,46.5 Q59,45.6 62,45.6 L73,45.6 Q77,45.6 80,49 L81,50 Z',fill:'#0d1626'},car);
-  S('circle',{cx:46,cy:64,r:5.2,fill:'#0d1626',stroke:'#cfd8e8','stroke-width':.8},car);S('circle',{cx:83,cy:64,r:5.2,fill:'#0d1626',stroke:'#cfd8e8','stroke-width':.8},car);
-  S('circle',{cx:46,cy:64,r:2,fill:'#6b7a94'},car);S('circle',{cx:83,cy:64,r:2,fill:'#6b7a94'},car);
-  /* barre de charge */S('rect',{x:56,y:28,width:30,height:7,rx:2,fill:'none',stroke:'rgba(255,255,255,.35)','stroke-width':.7},svg);S('rect',{x:86,y:30,width:1.6,height:3,rx:.6,fill:'rgba(255,255,255,.35)'},svg);
-  this.bat=S('rect',{x:57,y:29,width:0,height:5,rx:1.4,fill:'#3ddc84',style:'transition:width 1.4s cubic-bezier(.2,.8,.2,1)'},svg);
+  /* voiture et borne en 3D (WebGL, car3d.js) sous les textes SVG */
+  import('./car3d.js?v=5').then(m=>{this.c3=m.mountCar($('hero'));if(this.last)this.c3.set(...this.last);}).catch(e=>console.warn('3D indisponible',e));
+  /* barre de charge */S('rect',{x:9,y:26,width:26,height:6.4,rx:2,fill:'none',stroke:'rgba(255,255,255,.35)','stroke-width':.7},svg);S('rect',{x:35,y:27.8,width:1.5,height:2.8,rx:.6,fill:'rgba(255,255,255,.35)'},svg);
+  this.bat=S('rect',{x:10,y:27,width:0,height:4.4,rx:1.4,fill:'#3ddc84',style:'transition:width 1.4s cubic-bezier(.2,.8,.2,1)'},svg);
+  this.lim=S('rect',{x:0,y:25.6,width:.6,height:7.2,rx:.3,fill:'#fff',opacity:0},svg);
   this.tP=S('text',{x:28,y:16,'text-anchor':'middle',class:'val'},svg);S('text',{x:28,y:21,'text-anchor':'middle',class:'lbl'},svg).textContent='puissance de charge';
-  this.tJ=S('text',{x:71,y:41,'text-anchor':'middle',class:'lbl'},svg);
-  this.sun=S('g',{transform:'translate(88,14)'},svg);S('circle',{r:4,fill:'#ffc23d',class:'glow'},this.sun);const rr=S('g',{class:'spin',style:'animation-duration:12s'},this.sun);
+  this.tJ=S('text',{x:9,y:37.2,'text-anchor':'start',class:'lbl'},svg);
+  this.sun=S('g',{transform:'translate(88,13)'},svg);S('circle',{r:4,fill:'#ffc23d',class:'glow'},this.sun);const rr=S('g',{class:'spin',style:'animation-duration:12s'},this.sun);
   for(let i=0;i<8;i++)S('line',{x1:0,y1:-5.6,x2:0,y2:-7.4,stroke:'#ffc23d','stroke-width':.9,'stroke-linecap':'round',transform:`rotate(${i*45})`},rr);
   this.tMode=S('text',{x:50,y:88,'text-anchor':'middle',class:'lbl'},svg);
   card('cour','Courant',{meter:true});card('surp','Surplus solaire',{});card('jour',"Chargé aujourd'hui",{});card('mois','Ce mois-ci',{bars:true,color:'#3ddc84'});card('tot','Total chargé',{w:true});},
  render(){
   const p=n('etat','ve'),a=n('v_ve','a'),b=n('v_ve','b'),c=n('v_ve','c'),pvm=vrai(g('v_ve','d')),on=vrai(g('v_ve','e')),f=n('v_ve','f'),gg=n('v_ve','g'),h=n('v_ve','h'),i=n('v_ve','i'),j=n('v_ve','j');
-  const ch=p!=null&&p>50;speed(this.cab,ch?p:0,7400);this.bl.setAttribute('fill',ch?'#3ddc84':on?'#ffb347':'#6b7a94');
-  countSvg(this.tP,p!=null?p/1000:null,2,' kW');this.bat.setAttribute('width',(28*clamp((gg||0)/40,0,1)).toFixed(1));this.tJ.textContent=gg!=null?`${nf(gg,1)} kWh aujourd'hui`:'';
+  const ch=p!=null&&p>50;this.last=[ch,on,p!=null?p/1000:0];if(this.c3)this.c3.set(...this.last);
+  countSvg(this.tP,p!=null?p/1000:null,2,' kW');const soc=n('v_soc','a'),lim=n('v_soc','b');/* % batterie si une source le publie (topic v_soc), sinon kWh du jour */
+  if(soc!=null){this.bat.setAttribute('width',(24*clamp(soc/100,0,1)).toFixed(1));this.bat.setAttribute('fill',soc<20?'#ff6b5a':'#3ddc84');this.tJ.textContent=`batterie ${nf(soc,0)} %`+(lim!=null?` · limite ${nf(lim,0)} %`:'');
+   if(lim!=null){this.lim.setAttribute('x',(10+24*clamp(lim/100,0,1)-.3).toFixed(2));this.lim.setAttribute('opacity',.8);}}
+  else{this.bat.setAttribute('width',(24*clamp((gg||0)/40,0,1)).toFixed(1));this.tJ.textContent=gg!=null?`${nf(gg,1)} kWh aujourd'hui`:'';this.lim.setAttribute('opacity',0);}
   this.sun.style.opacity=pvm?1:.15;this.tMode.textContent=pvm?'mode solaire : charge sur le surplus':'mode normal : charge complète';
   count(K.cour.v,a,1,'A');sub('cour',c!=null?`consigne <b>${nf(c,0)} A</b> · ${nf(b,0)} V`:'');meter('cour',c?a/c*100:null,'linear-gradient(90deg,#1fae6a,#3ddc84)');
   count(K.surp.v,f,0,'A');sub('surp',pvm?'charge pilotée par le soleil':'non utilisé (mode normal)');
@@ -662,6 +658,7 @@ if(DEMO){Object.assign(V,{
   v_clim:{a:'6',b:'21',c:'23',d:'20.4',e:'6.2',f:'2',g:'1',h:'0',i:'1'},
   v_vmc:{a:'18.6',b:'21.3',c:'6.1',d:'8.4',e:'54',f:'82',g:'False',h:'64',i:'False',j:'Adaptative'},
   v_vmc2:{a:'115',b:'2',c:'False',d:'True',e:'False'},
+  v_soc:{a:'70',b:'80'},
   v_ve:{a:'15.8',b:'234',c:'16',d:'True',e:'True',f:'12',g:'11.6',h:'186',i:'342',j:'7420'},
   v_volets:{a:'0',b:'100',c:'40',d:'2350',e:'True',f:'False',g:'24',h:'18',i:'30000',j:'8000'},
   v_h_pv:{a:'7.2',b:'3.1',c:'9.8',d:'5.5',e:'1.2',f:'6.7',g:'8.1'},v_h_maison:{a:'15.3',b:'12.1',c:'14.8',d:'18.2',e:'13.3',f:'16.1',g:'12.9'},v_h_eau:{a:'188',b:'240',c:'176',d:'205',e:'260',f:'190',g:'150'},v_h_gaz:{a:'6.1',b:'5.4',c:'7.2',d:'6.6',e:'4.9',f:'5.8',g:'6.4'},v_h_voiture:{a:'0',b:'21',c:'11',d:'0',e:'32',f:'8',g:'0'},
@@ -676,7 +673,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){rendre();
 })();
 </script>
 <script>/* mise à jour automatique : recharge la page quand une nouvelle version est en ligne (voir energie/outils/maj_version.py) */
-(()=>{const MAJ_VERSION='202612192000';const chk=()=>fetch(new URL('../version.txt',location.href).href+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
+(()=>{const MAJ_VERSION='202612192021';const chk=()=>fetch(new URL('../version.txt',location.href).href+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
  if(!/^\d{12}$/.test(t)||t<=MAJ_VERSION)return;const u=new URL(location.href);if(u.searchParams.get('maj')===t)return;u.searchParams.set('maj',t);location.replace(u.href);}).catch(()=>{});
  setTimeout(chk,15000);setInterval(chk,3*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk();});})();</script>
 </body>
