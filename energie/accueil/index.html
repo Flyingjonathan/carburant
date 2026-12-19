@@ -30,7 +30,7 @@ html,body{height:100%;background:#0d1626;color:var(--ink);font:15px/1.35 Inter,"
 .verdict.act{pointer-events:auto;cursor:pointer;border-color:rgba(255,211,107,.7);color:var(--ink)}
 .bdg text{font-family:Inter,"Segoe UI",Roboto,system-ui,sans-serif;font-variant-numeric:tabular-nums}
 .bdg .l{font-size:7.4px;fill:rgba(255,255,255,.75)}.bdg .v{font-size:9.6px;font-weight:700;fill:#fff}
-.stale .bdg{opacity:.5}
+.stale .bdg,.stale .ldr{opacity:.5}
 @media (max-height:300px){.clock b{font-size:28px}.clock span{font-size:11px}.wx span:last-child{display:none}.ov{padding:8px 10px}}
 @media (min-height:560px){.clock b{font-size:44px}.wx b{font-size:25px}.verdict{font-size:14px;padding:8px 12px}}
 dialog{border:0;border-radius:18px;padding:18px;width:min(92vw,360px);background:#16223a;color:#fff;font:inherit}
@@ -194,14 +194,17 @@ flow('reseau',`M${WA} ${WQ} ${WB}`,'#257de0');
 flow('envoi',`M${WB} ${WQ} ${WA}`,'#9b87f5');
 flow('voiture',pp([12.41,6.9,1.6],[12.41,7.6,1.1],[11.4,8.6,0.9]),'#ee7fac');
 
-/* pastilles de valeurs posées dans la scène (soleil sur le toit, réseau au pylône, maison devant la façade, Tesla à la borne) */
-const BD={};const BG=el('g',{class:'bdg'},svg);
-let BS=1;function badge(k,pt,col){const [x,y]=P(...pt);const g=el('g',{transform:`translate(${x.toFixed(1)},${y.toFixed(1)})`,'data-x':x,'data-y':y},BG);
+/* pastilles de valeurs (19/12/2026) : écartées de la maison, chacune reliée par un fin trait pointillé à ce qu'elle mesure
+   (soleil : au-dessus à droite → panneaux ; réseau : au pylône ; maison : sur la pelouse avant → porte ; Tesla : à droite → borne) */
+const BD={};const LG=el('g',{class:'ldr'},svg),BG=el('g',{class:'bdg'},svg);
+let BS=1;function badge(k,pt,col,anc){const [x,y]=P(...pt);
+  if(anc){const [ax,ay]=P(...anc);const ld=el('g',{},LG);el('line',{x1:x,y1:y,x2:ax,y2:ay,stroke:col,'stroke-width':.9,'stroke-dasharray':'2 2.4',opacity:.75},ld);el('circle',{cx:ax,cy:ay,r:2,fill:col,stroke:'rgba(12,22,42,.8)','stroke-width':.8},ld);BD_L[k]=ld;}const g=el('g',{transform:`translate(${x.toFixed(1)},${y.toFixed(1)})`,'data-x':x,'data-y':y},BG);
   const r=el('rect',{x:-20,y:-8.5,width:40,height:15,rx:7.5,fill:'rgba(12,22,42,.78)',stroke:col,'stroke-width':.9},g);
   el('circle',{cx:0,cy:-1,r:2.4,fill:col},g);const t=el('text',{y:2.4,'text-anchor':'start'},g);
   const l=el('tspan',{class:'l'},t),v=el('tspan',{class:'v',dx:2.5},t);BD[k]={g,r,t,l,v,col,dot:g.querySelector('circle')};}
-badge('sun',[4,3,10.2],'#f47230');badge('grid',[-10,12,11],'#257de0');badge('house',[-1.2,10.2,0.3],'#cfd6e0');badge('car',[12.2,13.4,0.3],'#ee7fac');
-function setBadge(k,lab,val,col){const b=BD[k];if(val==null){b.g.setAttribute('display','none');return;}b.g.removeAttribute('display');
+const BD_L={};
+badge('sun',[11,-1,10],'#f47230',[4,4.6,6.4]);badge('grid',[-10,12,11],'#257de0');badge('house',[-1,12.5,0.3],'#cfd6e0',[4.1,6.05,1.1]);badge('car',[15,4,0.3],'#ee7fac',[12.41,6.9,1.6]);
+function setBadge(k,lab,val,col){const b=BD[k],ld=BD_L[k];if(ld)ld.setAttribute('display',val==null?'none':'');if(val==null){b.g.setAttribute('display','none');return;}b.g.removeAttribute('display');
   b.l.textContent=lab;b.v.textContent=val;if(col){b.r.setAttribute('stroke',col);b.dot.setAttribute('fill',col);}
   let w=0;try{w=b.t.getComputedTextLength();}catch(e){}if(!w)w=(lab.length*4+val.length*5.6);
   const W=w+17;b.r.setAttribute('x',(-W/2).toFixed(1));b.r.setAttribute('width',W.toFixed(1));
@@ -432,7 +435,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){rendre();
 })();
 </script>
 <script>/* mise à jour automatique : recharge la page quand une nouvelle version est en ligne (voir energie/outils/maj_version.py) */
-(()=>{const MAJ_VERSION='202612190738';const chk=()=>fetch(new URL('../version.txt',location.href).href+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
+(()=>{const MAJ_VERSION='202612191058';const chk=()=>fetch(new URL('../version.txt',location.href).href+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
  if(!/^\d{12}$/.test(t)||t<=MAJ_VERSION)return;const u=new URL(location.href);if(u.searchParams.get('maj')===t)return;u.searchParams.set('maj',t);location.replace(u.href);}).catch(()=>{});
  setTimeout(chk,15000);setInterval(chk,10*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk();});})();</script>
 </body>
