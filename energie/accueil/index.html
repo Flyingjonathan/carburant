@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Maison · accueil</title>
 <style>
-:root{color-scheme:dark;--sun:#f47230;--grid:#257de0;--exp:#9b87f5;--car:#ee7fac;
+:root{color-scheme:dark;--sun:#f47230;--grid:#257de0;--exp:#9b87f5;--car:#e8343b;
  --ink:#fff;--ink2:rgba(255,255,255,.78);--glass:rgba(12,22,42,.42);--line:rgba(255,255,255,.22)}
 *{box-sizing:border-box;margin:0}
 html,body{height:100%;background:#0d1626;color:var(--ink);font:15px/1.35 Inter,"Segoe UI",Roboto,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
@@ -169,14 +169,14 @@ poly([[12.41,6.6,0.9],[12.41,7.2,0.9],[12.41,7.2,2],[12.41,6.6,2]],'#30343a',G);
 const borneLed=el('circle',{r:2.2,fill:'#3a3f45'},G);{const [x,y]=P(12.41,6.9,1.7);borneLed.setAttribute('cx',x);borneLed.setAttribute('cy',y);}
 const V=el('g',{},svg);
 (function car(x0,y0){const L=4.4,Wd=2,hb=0.9;
-  poly([[x0+Wd,y0,0.35],[x0+Wd,y0+L,0.35],[x0+Wd,y0+L,hb],[x0+Wd,y0,hb]],'#c9cdd3',V);
-  poly([[x0,y0+L,0.35],[x0+Wd,y0+L,0.35],[x0+Wd,y0+L,hb],[x0,y0+L,hb]],'#b4b9c0',V);
-  poly([[x0,y0,hb],[x0+Wd,y0,hb],[x0+Wd,y0+L,hb],[x0,y0+L,hb]],'#e9ecef',V);
-  poly([[x0+0.25,y0+1,hb],[x0+Wd-0.25,y0+1,hb],[x0+Wd-0.3,y0+1.4,1.45],[x0+0.3,y0+1.4,1.45]],'#2b3440',V);
-  poly([[x0+0.3,y0+1.4,1.45],[x0+Wd-0.3,y0+1.4,1.45],[x0+Wd-0.3,y0+3.1,1.45],[x0+0.3,y0+3.1,1.45]],'#3a4554',V);
-  poly([[x0+Wd-0.3,y0+3.1,1.45],[x0+Wd-0.3,y0+1.4,1.45],[x0+Wd-0.25,y0+1,hb],[x0+Wd-0.25,y0+3.6,hb]],'#2b3440',V);
-  poly([[x0+0.3,y0+3.1,1.45],[x0+Wd-0.3,y0+3.1,1.45],[x0+Wd-0.25,y0+3.6,hb],[x0+0.25,y0+3.6,hb]],'#222a34',V);
-  [[x0+Wd,y0+0.9],[x0+Wd,y0+3.5]].forEach(([x,y])=>{const [cx,cy]=P(x,y,0.35);el('ellipse',{cx,cy,rx:5.5,ry:6,fill:'#1d1f22'},V);});})(9.4,7.4);
+  poly([[x0+Wd,y0,0.35],[x0+Wd,y0+L,0.35],[x0+Wd,y0+L,hb],[x0+Wd,y0,hb]],'#23262c',V);
+  poly([[x0,y0+L,0.35],[x0+Wd,y0+L,0.35],[x0+Wd,y0+L,hb],[x0,y0+L,hb]],'#1a1c21',V);
+  poly([[x0,y0,hb],[x0+Wd,y0,hb],[x0+Wd,y0+L,hb],[x0,y0+L,hb]],'#2e323a',V);
+  poly([[x0+0.25,y0+1,hb],[x0+Wd-0.25,y0+1,hb],[x0+Wd-0.3,y0+1.4,1.45],[x0+0.3,y0+1.4,1.45]],'#4d5b70',V);
+  poly([[x0+0.3,y0+1.4,1.45],[x0+Wd-0.3,y0+1.4,1.45],[x0+Wd-0.3,y0+3.1,1.45],[x0+0.3,y0+3.1,1.45]],'#262a31',V);
+  poly([[x0+Wd-0.3,y0+3.1,1.45],[x0+Wd-0.3,y0+1.4,1.45],[x0+Wd-0.25,y0+1,hb],[x0+Wd-0.25,y0+3.6,hb]],'#4d5b70',V);
+  poly([[x0+0.3,y0+3.1,1.45],[x0+Wd-0.3,y0+3.1,1.45],[x0+Wd-0.25,y0+3.6,hb],[x0+0.25,y0+3.6,hb]],'#3d4858',V);
+  [[x0+Wd,y0+0.9],[x0+Wd,y0+3.5]].forEach(([x,y])=>{const [cx,cy]=P(x,y,0.35);el('ellipse',{cx,cy,rx:5.5,ry:6,fill:'#0c0d0f',stroke:'#3a3f47','stroke-width':.8},V);el('ellipse',{cx,cy,rx:2.6,ry:2.9,fill:'#8d939c'},V);});})(9.4,7.4);
 const T=el('g',{},svg);
 (function tower(x,y){const top=[x,y,9],c='#c4ccd6';
   [[x-0.8,y,0],[x+0.8,y,0],[x,y-0.8,0],[x,y+0.8,0]].forEach(b=>{const a=P(...b),t=P(...top);el('line',{x1:a[0],y1:a[1],x2:t[0],y2:t[1],stroke:c,'stroke-width':1.3},T);});
@@ -192,7 +192,7 @@ flow('sun','','#f47230');
 flow('toit',pp([4,4.5,6.5],[4,5.2,3.6],[4,6,2.6]),'#f47230');
 flow('reseau',`M${WA} ${WQ} ${WB}`,'#257de0');
 flow('envoi',`M${WB} ${WQ} ${WA}`,'#9b87f5');
-flow('voiture',pp([12.41,6.9,1.6],[12.41,7.6,1.1],[11.4,8.6,0.9]),'#ee7fac');
+flow('voiture',pp([12.41,6.9,1.6],[12.41,7.6,1.1],[11.4,8.6,0.9]),'#e8343b');
 
 /* pastilles de valeurs (19/12/2026) : écartées de la maison, chacune reliée par un fin trait pointillé à ce qu'elle mesure
    (soleil : au-dessus à droite → panneaux ; réseau : au pylône ; maison : sur la pelouse avant → porte ; Tesla : à droite → borne) */
@@ -203,7 +203,7 @@ let BS=1;function badge(k,pt,col,anc){const [x,y]=P(...pt);
   el('circle',{cx:0,cy:-1,r:2.4,fill:col},g);const t=el('text',{y:2.4,'text-anchor':'start'},g);
   const l=el('tspan',{class:'l'},t),v=el('tspan',{class:'v',dx:2.5},t);BD[k]={g,r,t,l,v,col,dot:g.querySelector('circle')};}
 const BD_L={};
-badge('sun',[4,4.5,16],'#f47230');badge('grid',[-10,12,11],'#257de0');badge('house',[-1,12.5,0.3],'#cfd6e0',[4.1,6.05,1.1]);badge('car',[13.6,15.2,0.3],'#ee7fac',[10.4,9.6,0.9]);
+badge('sun',[4,4.5,16],'#f47230');badge('grid',[-10,12,11],'#257de0');badge('house',[-1,12.5,0.3],'#cfd6e0',[4.1,6.05,1.1]);badge('car',[13.6,15.2,0.3],'#e8343b',[10.4,9.6,0.9]);
 function setBadge(k,lab,val,col){const b=BD[k],ld=BD_L[k];if(ld)ld.setAttribute('display',val==null?'none':'');if(val==null){b.g.setAttribute('display','none');return;}b.g.removeAttribute('display');
   b.l.textContent=lab;b.v.textContent=val;if(col){b.r.setAttribute('stroke',col);b.dot.setAttribute('fill',col);}
   let w=0;try{w=b.t.getComputedTextLength();}catch(e){}if(!w)w=(lab.length*4+val.length*5.6);
@@ -354,7 +354,7 @@ function rendre(){
   setBadge('car','Tesla',ve>0.05?kw(ve):null);
   const vit=frais?1:0;
   FL.sun.pow=CI.h>0&&pv>0.03?pv*vit:0;FL.toit.pow=pv>0.03?Math.min(pv,house)*vit:0;FL.reseau.pow=imp*vit;FL.envoi.pow=exp*vit;FL.voiture.pow=ve*vit;
-  borneLed.setAttribute('fill',ve>0.05?'#ee7fac':'#3a3f45');pvShine.setAttribute('opacity',CI.h>0?Math.min(.35,pv/6):0);
+  borneLed.setAttribute('fill',ve>0.05?'#e8343b':'#3a3f45');pvShine.setAttribute('opacity',CI.h>0?Math.min(.35,pv/6):0);
   let sub='';
   if(ST.pvj!=null){sub=`Aujourd'hui <b>${nf(ST.pvj,1)}\u00a0kWh</b> produits`;if(ST.mj!=null)sub+=` · <b>${nf(ST.mj,1)}\u00a0kWh</b> consommés`;}
   if(!sub)sub=pv>0.05?`Le soleil donne <b>${kw(pv)}</b>`:'Les panneaux dorment';
@@ -437,7 +437,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){rendre();
 })();
 </script>
 <script>/* mise à jour automatique : recharge la page quand une nouvelle version est en ligne (voir energie/outils/maj_version.py) */
-(()=>{const MAJ_VERSION='202612191217';const chk=()=>fetch(new URL('../version.txt',location.href).href+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
+(()=>{const MAJ_VERSION='202612191219';const chk=()=>fetch(new URL('../version.txt',location.href).href+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
  if(!/^\d{12}$/.test(t)||t<=MAJ_VERSION)return;const u=new URL(location.href);if(u.searchParams.get('maj')===t)return;u.searchParams.set('maj',t);location.replace(u.href);}).catch(()=>{});
  setTimeout(chk,15000);setInterval(chk,3*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk();});})();</script>
 </body>
