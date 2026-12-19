@@ -203,7 +203,7 @@ let BS=1;function badge(k,pt,col,anc){const [x,y]=P(...pt);
   el('circle',{cx:0,cy:-1,r:2.4,fill:col},g);const t=el('text',{y:2.4,'text-anchor':'start'},g);
   const l=el('tspan',{class:'l'},t),v=el('tspan',{class:'v',dx:2.5},t);BD[k]={g,r,t,l,v,col,dot:g.querySelector('circle')};}
 const BD_L={};
-badge('sun',[11,-1,10],'#f47230',[4,4.6,6.4]);badge('grid',[-10,12,11],'#257de0');badge('house',[-1,12.5,0.3],'#cfd6e0',[4.1,6.05,1.1]);badge('car',[15,4,0.3],'#ee7fac',[12.41,6.9,1.6]);
+badge('sun',[4,4.5,16],'#f47230');badge('grid',[-10,12,11],'#257de0');badge('house',[-1,12.5,0.3],'#cfd6e0',[4.1,6.05,1.1]);badge('car',[13.6,15.2,0.3],'#ee7fac',[10.4,9.6,0.9]);
 function setBadge(k,lab,val,col){const b=BD[k],ld=BD_L[k];if(ld)ld.setAttribute('display',val==null?'none':'');if(val==null){b.g.setAttribute('display','none');return;}b.g.removeAttribute('display');
   b.l.textContent=lab;b.v.textContent=val;if(col){b.r.setAttribute('stroke',col);b.dot.setAttribute('fill',col);}
   let w=0;try{w=b.t.getComputedTextLength();}catch(e){}if(!w)w=(lab.length*4+val.length*5.6);
@@ -327,7 +327,9 @@ function ciel(d){
   cloudsFar.setAttribute('opacity',day>.3?.75:.55);cloudsNear.setAttribute('opacity',day>.3?1:.85);
   const lit=day<0.45;W.forEach(e=>e.setAttribute('fill',lit?'url(#win)':'#5f7792'));
   const roof=P(4,4.5,6.5),dx=Math.max(-1,Math.min(1,s.az/90))*60;
-  FL.sun.p.setAttribute('d',`M${(roof[0]+dx).toFixed(1)},${(roof[1]-95).toFixed(1)} L${roof[0].toFixed(1)},${roof[1].toFixed(1)}`);
+  /* la pastille Soleil est posée au départ du rayon : le flux part d'elle et descend sur les panneaux */
+  FL.sun.p.setAttribute('d',`M${(roof[0]+dx*.9).toFixed(1)},${(roof[1]-84).toFixed(1)} L${roof[0].toFixed(1)},${roof[1].toFixed(1)}`);
+  {const b=BD.sun,x=roof[0]+dx,y=roof[1]-95;b.g.dataset.x=x;b.g.dataset.y=y;b.g.setAttribute('transform',`translate(${x.toFixed(1)},${y.toFixed(1)}) scale(${BS.toFixed(2)})`);}
   fog.setAttribute('opacity',gx==='brume'?1:0);
   return{h,day,gx,code:w.code};
 }
@@ -435,7 +437,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){rendre();
 })();
 </script>
 <script>/* mise à jour automatique : recharge la page quand une nouvelle version est en ligne (voir energie/outils/maj_version.py) */
-(()=>{const MAJ_VERSION='202612191058';const chk=()=>fetch(new URL('../version.txt',location.href).href+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
+(()=>{const MAJ_VERSION='202612191102';const chk=()=>fetch(new URL('../version.txt',location.href).href+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
  if(!/^\d{12}$/.test(t)||t<=MAJ_VERSION)return;const u=new URL(location.href);if(u.searchParams.get('maj')===t)return;u.searchParams.set('maj',t);location.replace(u.href);}).catch(()=>{});
  setTimeout(chk,15000);setInterval(chk,10*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk();});})();</script>
 </body>
