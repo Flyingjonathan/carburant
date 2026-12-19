@@ -420,8 +420,11 @@ VUES.vmc={t:'Ventilation',acc:['#38d6c4','#5ab4ff'],topics:['v_vmc'],
   for(let i=-3;i<=3;i++)S('line',{x1:41,y1:40+i*3,x2:59,y2:40+i*3,stroke:'rgba(255,255,255,.08)','stroke-width':.6},svg);
   S('line',{x1:50,y1:10,x2:50,y2:72,stroke:'rgba(255,255,255,.12)','stroke-width':.6,'stroke-dasharray':'1.5 1.5'},svg);
   S('text',{x:24,y:9,'text-anchor':'middle',class:'lbl'},svg).textContent='dehors';S('text',{x:76,y:9,'text-anchor':'middle',class:'lbl'},svg).textContent='maison';
-  const fl=(dd,k)=>{S('path',{d:dd,fill:'none',stroke:'rgba(255,255,255,.07)','stroke-width':4,'stroke-linecap':'round'},svg);return S('path',{d:dd,class:'flow',stroke:'#fff','stroke-width':4},svg);};
-  this.f={neuf:fl('M8,20 H28 L50,40 L72,60 H92'),ext:fl('M92,20 H72 L50,40 L28,60 H8')};
+  /* couleurs selon le sens de la chaleur : neuf froid (bleu) -> soufflé réchauffé (orange/rouge selon rendement) ; extrait chaud (rouge) -> rejeté refroidi */
+  const df=S('defs',{},svg),lg=(id,x1,x2)=>{const g0=S('linearGradient',{id,gradientUnits:'userSpaceOnUse',x1,y1:0,x2,y2:0},df);return [S('stop',{offset:'.18','stop-color':'#4aa8ff'},g0),S('stop',{offset:'.82','stop-color':'#ff8a3d'},g0)];};
+  this.gN=lg('vmcN',8,92);this.gE=lg('vmcE',92,8);
+  const fl=(dd,id)=>{S('path',{d:dd,fill:'none',stroke:'rgba(255,255,255,.07)','stroke-width':4,'stroke-linecap':'round'},svg);return S('path',{d:dd,class:'flow',stroke:`url(#${id})`,'stroke-width':4},svg);};
+  this.f={neuf:fl('M8,20 H28 L50,40 L72,60 H92','vmcN'),ext:fl('M92,20 H72 L50,40 L28,60 H8','vmcE')};
   const tx=(x,y,anc,lb)=>{const t=S('text',{x,y,'text-anchor':anc,class:'val2'},svg);S('text',{x,y:y+4.6,'text-anchor':anc,class:'lbl'},svg).textContent=lb;return t;};
   this.tN=tx(6,28,'start','air neuf');this.tS=tx(94,70,'end','air soufflé');this.tE=tx(94,28,'end','air extrait');this.tR=tx(6,70,'start','air rejeté');
   this.tRend=S('text',{x:50,y:88,'text-anchor':'middle',class:'val'},svg);S('text',{x:50,y:93,'text-anchor':'middle',class:'lbl'},svg).textContent='rendement de l’échangeur';
@@ -431,10 +434,14 @@ VUES.vmc={t:'Ventilation',acc:['#38d6c4','#5ab4ff'],topics:['v_vmc'],
  render(){
   const a=n('v_vmc','a'),b=n('v_vmc','b'),c=n('v_vmc','c'),d=n('v_vmc','d'),e=n('v_vmc','e'),f=n('v_vmc','f'),bo=vrai(g('v_vmc','g')),fj=n('v_vmc','h'),er=vrai(g('v_vmc','i')),pr=g('v_vmc','j');
   countSvg(this.tN,c,1,'°');countSvg(this.tS,a,1,'°');countSvg(this.tE,b,1,'°');countSvg(this.tR,d,1,'°');
-  [this.tN,this.tS,this.tE,this.tR].forEach((t,k)=>t.style.fill=tcol([c,a,b,d][k]));
-  const grad=(p,t1,t2)=>{p.setAttribute('stroke',tcol(t2));};grad(this.f.neuf,c,a);grad(this.f.ext,b,d);
+  const r=a!=null&&b!=null&&c!=null&&Math.abs(b-c)>1?clamp((a-c)/(b-c)*100,0,100):null;
+  /* rendement 50 % -> soufflé jaune-orangé, 95 % -> rouge-orangé ; rejeté : violet (chaleur perdue) -> bleu froid (chaleur récupérée) */
+  const mx=(c1,c2,k)=>'rgb('+c1.map((v,i)=>Math.round(v+(c2[i]-v)*k)).join(',')+')',kr=r==null?.6:clamp((r-50)/45,0,1);
+  const cN='#4aa8ff',cE='#ff5a4a',cS=mx([255,196,90],[255,82,52],kr),cR=mx([190,120,255],[100,150,255],kr);
+  this.tN.style.fill=cN;this.tE.style.fill=cE;this.tS.style.fill=cS;this.tR.style.fill=cR;
+  this.gN[0].setAttribute('stop-color',cN);this.gN[1].setAttribute('stop-color',cS);this.gE[0].setAttribute('stop-color',cE);this.gE[1].setAttribute('stop-color',cR);
   const sp=bo?.45:1.1;[this.f.neuf,this.f.ext].forEach(p=>{p.style.animationDuration=sp+'s';p.style.opacity=1;});this.fan.firstChild.style.animationDuration=(bo?.6:2)+'s';
-  const r=a!=null&&b!=null&&c!=null&&Math.abs(b-c)>1?clamp((a-c)/(b-c)*100,0,100):null;countSvg(this.tRend,r,0,' %');
+  countSvg(this.tRend,r,0,' %');
   count(K.hum.v,e,0,'%');sub('hum',f!=null?`dedans · dehors <b>${nf(f,0)} %</b>`:'air extrait');
   K.prof.v.textContent=pr?String(pr).replace(/^\[\[|\]\]$/g,''):'–';sub('prof','mode température');
   count(K.filt.v,fj,0,'jours');sub('filt','avant remplacement des filtres');meter('filt',fj!=null?fj/180*100:null,fj!=null&&fj<15?'linear-gradient(90deg,#ff5a5a,#ffb347)':'linear-gradient(90deg,#1aa89a,#38d6c4)');
