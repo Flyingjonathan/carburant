@@ -458,7 +458,7 @@ VUES.vmc={t:'Ventilation',acc:['#38d6c4','#5ab4ff'],topics:['v_vmc','v_vmc2'],
 VUES.ve={t:'Voiture',acc:['#3ddc84','#1fae6a'],topics:['etat','v_ve','v_h_voiture','v_soc'],
  build(svg){
   /* voiture et borne en 3D (WebGL, car3d.js) sous les textes SVG */
-  import('./car3d.js?v=3').then(m=>{this.c3=m.mountCar($('hero'));if(this.last)this.c3.set(...this.last);}).catch(e=>console.warn('3D indisponible',e));
+  import('./car3d.js?v=4').then(m=>{this.c3=m.mountCar($('hero'));if(this.last)this.c3.set(...this.last);}).catch(e=>console.warn('3D indisponible',e));
   /* barre de charge */S('rect',{x:9,y:26,width:26,height:6.4,rx:2,fill:'none',stroke:'rgba(255,255,255,.35)','stroke-width':.7},svg);S('rect',{x:35,y:27.8,width:1.5,height:2.8,rx:.6,fill:'rgba(255,255,255,.35)'},svg);
   this.bat=S('rect',{x:10,y:27,width:0,height:4.4,rx:1.4,fill:'#3ddc84',style:'transition:width 1.4s cubic-bezier(.2,.8,.2,1)'},svg);
   this.lim=S('rect',{x:0,y:25.6,width:.6,height:7.2,rx:.3,fill:'#fff',opacity:0},svg);

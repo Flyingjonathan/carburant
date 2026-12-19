@@ -31,62 +31,78 @@ const X0 = -2.395, X1 = 2.395, LEN = X1 - X0;
 const XF = -1.50, XR = 1.39, RW = 0.356, RA = 0.40, TF = 0.818, TR = 0.821;
 
 // profil de caisse (sous le vitrage) : bas, épaule (largeur maxi), dessus (capot / ceinture / hayon)
-const yB = pchip([[-2.395, .25], [-2.392, .235], [-2.385, .225], [-2.37, .215], [-2.34, .21], [-2.30, .208], [-2.10, .205], [-1.90, .20], [-1.0, .19], [0.5, .19], [1.6, .20], [1.90, .215], [2.05, .24], [2.18, .28], [2.27, .32], [2.33, .36], [2.37, .43], [2.39, .55], [2.395, .66]]);
-const yT = pchip([[-2.395, .25], [-2.393, .32], [-2.385, .41], [-2.37, .52], [-2.35, .615], [-2.33, .69], [-2.30, .76], [-2.27, .81], [-2.23, .84], [-2.15, .86], [-2.05, .878], [-1.90, .90], [-1.65, .928], [-1.45, .952], [-1.30, .97], [-1.18, .995], [-1.05, 1.015], [-0.90, 1.03], [-0.5, 1.045], [0.5, 1.065], [1.2, 1.10], [1.6, 1.135], [1.9, 1.175], [2.05, 1.212], [2.15, 1.232], [2.21, 1.240], [2.25, 1.226], [2.29, 1.18], [2.33, 1.10], [2.36, .99], [2.38, .87], [2.39, .77], [2.395, .66]]);
-const yS = pchip([[-2.395, .25], [-2.385, .27], [-2.36, .33], [-2.30, .44], [-2.15, .60], [-1.95, .74], [-1.70, .82], [-1.50, .835], [-1.20, .83], [-0.6, .82], [0.3, .82], [1.0, .835], [1.4, .865], [1.9, .88], [2.15, .86], [2.30, .80], [2.37, .72], [2.39, .68], [2.395, .66]]);
-const Wd = pchip([[-2.395, 0], [-2.392, .22], [-2.385, .38], [-2.37, .52], [-2.345, .64], [-2.31, .74], [-2.26, .82], [-2.19, .875], [-2.10, .91], [-1.98, .935], [-1.80, .952], [-1.50, .958], [-1.20, .955], [-0.80, .950], [-0.30, .948], [0.20, .950], [0.70, .956], [1.10, .962], [1.40, .965], [1.70, .962], [1.95, .950], [2.12, .925], [2.24, .88], [2.31, .81], [2.35, .72], [2.375, .60], [2.388, .45], [2.394, .25], [2.395, 0]]);
-const Wtop = pchip([[-2.395, 0], [-2.37, .40], [-2.30, .58], [-2.20, .68], [-2.0, .74], [-1.6, .78], [-1.25, .82], [-1.0, .86], [-0.5, .875], [0.8, .875], [1.4, .865], [1.8, .845], [2.05, .82], [2.18, .77], [2.28, .68], [2.35, .55], [2.395, 0]]);
-const nU = pchip([[-2.395, 3], [-2.2, 3.3], [-1.6, 3.8], [-1.25, 5], [-1.0, 10], [1.6, 10], [1.9, 8], [2.12, 6], [2.25, 4], [2.395, 3]]);
-const nL = pchip([[-2.395, 3], [-2.2, 3.5], [-1.9, 4.5], [0, 5], [1.9, 4.5], [2.2, 3.5], [2.395, 3]]);
+const yB = pchip([[-2.395, .44], [-2.392, .36], [-2.386, .30], [-2.375, .255], [-2.355, .225], [-2.32, .212], [-2.25, .207], [-2.10, .205], [-1.90, .20], [-1.0, .19], [0.5, .19], [1.6, .20], [1.90, .215], [2.05, .24], [2.18, .28], [2.27, .32], [2.33, .36], [2.37, .43], [2.39, .55], [2.395, .66]]);
+const yT = pchip([[-2.395, .44], [-2.392, .52], [-2.386, .59], [-2.375, .655], [-2.355, .74], [-2.33, .785], [-2.30, .812], [-2.26, .83], [-2.20, .846], [-2.10, .866], [-1.95, .893], [-1.75, .932], [-1.55, .972], [-1.40, 1.006], [-1.30, 1.03], [-1.18, 1.055], [-1.05, 1.072], [-0.90, 1.083], [-0.5, 1.095], [0.5, 1.115], [1.2, 1.15], [1.6, 1.185], [1.9, 1.225], [2.05, 1.255], [2.15, 1.277], [2.21, 1.287], [2.25, 1.275], [2.29, 1.235], [2.33, 1.15], [2.36, 1.03], [2.38, .89], [2.39, .78], [2.395, .66]]);
+const yS = pchip([[-2.395, .44], [-2.385, .50], [-2.36, .56], [-2.30, .62], [-2.15, .69], [-1.95, .77], [-1.70, .84], [-1.50, .86], [-1.20, .86], [-0.6, .85], [0.3, .85], [1.0, .87], [1.4, .90], [1.9, .92], [2.15, .90], [2.30, .83], [2.37, .74], [2.39, .69], [2.395, .66]]);
+const Wd = pchip([[-2.395, 0], [-2.393, .30], [-2.388, .46], [-2.378, .60], [-2.36, .71], [-2.33, .79], [-2.29, .85], [-2.23, .895], [-2.15, .925], [-2.05, .942], [-1.90, .953], [-1.50, .960], [-1.20, .955], [-0.80, .944], [-0.30, .940], [0.20, .942], [0.70, .952], [1.10, .964], [1.40, .970], [1.70, .966], [1.95, .952], [2.12, .925], [2.24, .88], [2.31, .81], [2.35, .72], [2.375, .60], [2.388, .45], [2.394, .25], [2.395, 0]]);
+const Wtop = pchip([[-2.395, 0], [-2.385, .40], [-2.36, .60], [-2.31, .72], [-2.22, .79], [-2.05, .825], [-1.6, .845], [-1.25, .855], [-1.0, .865], [-0.5, .875], [0.8, .875], [1.3, .855], [1.7, .81], [1.95, .765], [2.10, .72], [2.22, .66], [2.31, .58], [2.36, .46], [2.395, 0]]);
+const nU = pchip([[-2.395, 4], [-2.3, 4.5], [-2.1, 5], [-1.6, 5], [-1.25, 6], [-1.0, 10], [1.6, 10], [1.9, 8], [2.12, 6], [2.25, 4], [2.395, 3]]);
+const nL = pchip([[-2.395, 4.5], [-2.2, 4.5], [-1.9, 4.5], [0, 5], [1.9, 4.5], [2.2, 3.5], [2.395, 3]]);
 const fB = pchip([[-2.395, .85], [-2.2, .88], [-1.9, .93], [0, .94], [1.9, .93], [2.2, .88], [2.395, .85]]);
 // pavillon vitré (pare-brise, toit, lunette) posé sur la ceinture de caisse
 const G0 = -1.30, G1 = 2.20;
-const gR = pchip([[-1.30, .955], [-1.18, 1.035], [-1.0, 1.15], [-0.75, 1.31], [-0.5, 1.455], [-0.32, 1.54], [-0.15, 1.59], [0.10, 1.617], [0.40, 1.624], [0.70, 1.617], [1.00, 1.595], [1.25, 1.56], [1.45, 1.51], [1.65, 1.445], [1.85, 1.37], [2.00, 1.31], [2.12, 1.262], [2.20, 1.23]]);
-const gW0 = pchip([[-1.30, .78], [-1.0, .845], [-0.5, .86], [0.5, .86], [1.3, .845], [1.7, .815], [1.95, .775], [2.10, .735], [2.20, .645]]);
-const gW1 = pchip([[-1.30, .76], [-0.9, .72], [-0.5, .67], [-0.2, .655], [0.5, .65], [1.2, .63], [1.6, .61], [1.9, .59], [2.20, .57]]);
+const gR = pchip([[-1.30, 1.03], [-1.18, 1.095], [-1.0, 1.19], [-0.75, 1.325], [-0.5, 1.46], [-0.32, 1.545], [-0.15, 1.596], [0.05, 1.620], [0.25, 1.624], [0.55, 1.616], [0.85, 1.596], [1.10, 1.566], [1.30, 1.536], [1.50, 1.498], [1.70, 1.450], [1.90, 1.395], [2.05, 1.345], [2.20, 1.29]]);
+const gW0 = pchip([[-1.30, .78], [-1.0, .845], [-0.5, .86], [0.5, .86], [1.3, .835], [1.7, .79], [1.95, .745], [2.10, .70], [2.20, .63]]);
+const gW1 = pchip([[-1.30, .76], [-0.9, .72], [-0.5, .67], [-0.2, .655], [0.5, .65], [1.2, .63], [1.6, .60], [1.9, .575], [2.20, .545]]);
 const archY = x => { let y = -1; for (const xw of [XF, XR]) { const d = x - xw; if (Math.abs(d) <= RA) y = Math.max(y, RW + Math.sqrt(RA * RA - d * d)); } return y; };
 
 /* ---------------- carrosserie : sections successives ---------------- */
-const MB = 48;                                       // points par demi-section
+const MB = 80;                                       // points par demi-section
 function stationParams(x) {
   return { x, yb: yB(x), ys: yS(x), yt: yT(x), W: Wd(x), Wt: Wtop(x), nl: nL(x), nu: nU(x), fb: fB(x), ya: archY(x),
-    amp: 0.016 * ss(-2.25, -2.05, x) * (1 - ss(-1.45, -1.2, x)), zr: 0.62 + 0.08 * ss(-2.2, -1.3, x) };
+    sc: 0.024 * ss(-1.08, -0.82, x) * (1 - ss(0.70, 0.98, x)),
+    amp: 0.020 * ss(-2.25, -2.0, x) * (1 - ss(-1.45, -1.2, x)), zr: 0.66 + 0.08 * ss(-2.2, -1.3, x) };
 }
 function bodyPoint(s, k, out) {                      // k = 0 (milieu du dessous) … MB (milieu du dessus), côté gauche
   let y, z;
   if (k <= MB / 2) {
     const [Xs, Ys] = se((PI / 2) * (1 - k / (MB / 2)), s.nl);
     y = s.ys - (s.ys - s.yb) * Ys; z = (s.W + (s.W * s.fb - s.W) * Ys * Ys) * Xs;
+    if (s.sc > 0) z -= s.sc * Math.exp(-(((Ys - 0.5) / 0.2) ** 2)) * Xs;        // creux sculpté en bas des portes
   } else {
     const [Xs, Ys] = se((PI / 2) * ((k - MB / 2) / (MB / 2)), s.nu);
     y = s.ys + (s.yt - s.ys) * Ys; z = (s.W + (s.Wt - s.W) * Math.pow(Ys, 1.4)) * Xs;
     if (s.amp > 0) y += s.amp * Math.exp(-(((z - s.zr) / 0.11) ** 2)) * Ys * Ys;   // nervures d'ailes sur le capot
   }
   if (y < s.ya) y = s.ya;                            // découpe des passages de roue
+  if (s.W > 0.5 && z > 0.6 * s.W) for (const xw of [XF, XR]) {              // lèvre légèrement évasée autour des roues
+    const d = Math.hypot(s.x - xw, y - RW) - RA;
+    if (d > -0.02 && d < 0.12) z += 0.014 * Math.exp(-((d / 0.04) ** 2)) * Math.pow(z / s.W, 6);
+  }
   out[0] = y; out[1] = z; return out;
 }
 function stations() {
   const s = [];
   for (let i = 0; i <= 230; i++) { const t = i / 230; s.push(X0 + LEN * (0.55 * 0.5 * (1 - Math.cos(PI * t)) + 0.45 * t)); }
   for (const xw of [XF, XR]) { for (let j = -36; j <= 36; j++) s.push(xw + (j / 36) * RA); s.push(xw - RA - 0.002, xw + RA + 0.002); }
+  for (const d of [0.0015, 0.004, 0.0075, 0.012, 0.018, 0.026]) s.push(X0 + d, X1 - d);        // nez et poupe : sections resserrées
   s.sort((a, b) => a - b);
   return s.filter((v, i) => i === 0 || v - s[i - 1] > 0.0004);
 }
 function buildBody() {
-  const xs = stations(), N = xs.length, R = 2 * MB, pos = new Float32Array(N * R * 3), p = [0, 0];
+  const xs = stations(), N = xs.length, R = 2 * MB, pos = new Float32Array(N * R * 3), nor = new Float32Array(N * R * 3);
+  const p = [0, 0], a = [0, 0], b = [0, 0], c = [0, 0], d = [0, 0], H = 0.003, E = 0.3;
   for (let i = 0; i < N; i++) {
-    const s = stationParams(xs[i]);
+    const x = xs[i], s = stationParams(x), xm = Math.max(X0, x - H), xp = Math.min(X1, x + H), sm = stationParams(xm), sp = stationParams(xp);
     for (let r = 0; r < R; r++) {
-      const left = r <= MB; bodyPoint(s, left ? r : 2 * MB - r, p);
-      const o = (i * R + r) * 3; pos[o] = s.x; pos[o + 1] = p[0]; pos[o + 2] = left ? p[1] : -p[1];
+      const left = r <= MB, k = left ? r : 2 * MB - r; bodyPoint(s, k, p);
+      const o = (i * R + r) * 3; pos[o] = x; pos[o + 1] = p[0]; pos[o + 2] = left ? p[1] : -p[1];
+      // normale calculée sur la surface exacte (différences finies) : reflets nets, sans facettes
+      const k0 = Math.max(0, k - E), k1 = Math.min(MB, k + E);
+      bodyPoint(s, k0, a); bodyPoint(s, k1, b); bodyPoint(sm, k, c); bodyPoint(sp, k, d);
+      const tkx = 0, tky = b[0] - a[0], tkz = b[1] - a[1], txx = xp - xm, txy = d[0] - c[0], txz = d[1] - c[1];
+      let nx = txy * tkz - txz * tky, ny = txz * tkx - txx * tkz, nz = txx * tky - txy * tkx;
+      const l = Math.hypot(nx, ny, nz);
+      if (l > 1e-9) { nx /= l; ny /= l; nz /= l; } else { nx = x < 0 ? -1 : 1; ny = 0; nz = 0; }
+      nor[o] = nx; nor[o + 1] = ny; nor[o + 2] = left ? nz : -nz;
     }
   }
   const idx = [];
   for (let i = 0; i < N - 1; i++) for (let r = 0; r < R; r++) {
-    const a = i * R + r, b = i * R + (r + 1) % R, c = (i + 1) * R + (r + 1) % R, d = (i + 1) * R + r;
-    idx.push(a, d, b, b, d, c);
+    const a2 = i * R + r, b2 = i * R + (r + 1) % R, c2 = (i + 1) * R + (r + 1) % R, d2 = (i + 1) * R + r;
+    idx.push(a2, d2, b2, b2, d2, c2);
   }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setIndex(idx);
   return g;
 }
 function buildGlass() {
@@ -94,7 +110,7 @@ function buildGlass() {
   for (let i = 0; i <= NG; i++) {
     const x = G0 + (G1 - G0) * i / NG, y0 = yT(x) - 0.045, y1 = Math.max(y0 + 0.002, gR(x)), w0 = gW0(x), w1 = gW1(x);
     for (let c = 0; c < C; c++) {
-      const left = c <= MG, k = left ? c : 2 * MG - c, [Xs, Ys] = se((PI / 2) * (k / MG), 8);
+      const left = c <= MG, k = left ? c : 2 * MG - c, [Xs, Ys] = se((PI / 2) * (k / MG), 5.5);
       const o = (i * C + c) * 3, z = (w0 + (w1 - w0) * Ys) * Xs;
       pos[o] = x; pos[o + 1] = y0 + (y1 - y0) * Ys; pos[o + 2] = left ? z : -z;
     }
@@ -133,24 +149,31 @@ const BODY_MAIN = `
 vec3 P = vOP; vec3 Nn = normalize(vON); float az = abs(P.z);
 float mMat = 0.0, mRough = 0.6; vec3 mCol = vec3(0.0); vec3 mEmi = vec3(0.0);
 // intérieur (planche de bord, plancher) vu à travers les vitres
-float gw = 0.85 - 0.07 * smoothstep(-0.95, -1.30, P.x) - 0.19 * smoothstep(1.5, 2.25, P.x);
-float inside = st(-1.265, P.x) * (1.0 - st(2.14, P.x)) * (1.0 - st(gw - 0.02, az)) * st(0.45, Nn.y) * st(0.95, P.y);
-mCol = mix(mCol, vec3(0.012, 0.0125, 0.014), inside); mRough = mix(mRough, 0.85, inside); mMat = max(mMat, inside);
+float gw = 0.845 - 0.07 * smoothstep(-0.95, -1.30, P.x) - 0.25 * smoothstep(1.2, 2.25, P.x);
+float inside = st(-1.265, P.x) * (1.0 - st(2.14, P.x)) * (1.0 - st(gw - 0.02, az)) * st(0.45, Nn.y) * st(1.0, P.y);
+mCol = mix(mCol, vec3(0.03, 0.031, 0.034), inside); mRough = mix(mRough, 0.85, inside); mMat = max(mMat, inside); mEmi += vec3(0.030, 0.031, 0.034) * inside;
 // bouclier avant : entrée d'air en nid d'abeille + lèvre grise
 float frontF = 1.0 - st(-1.98, P.x);
-float gr = frontF * smoothstep(-0.1, -0.4, Nn.x) * band(abs(P.y - 0.365), 0.062) * (1.0 - st(0.62 - 0.25 * (P.y - 0.30), az));
+float gr = frontF * smoothstep(-0.1, -0.4, Nn.x) * band(abs(P.y - 0.385), 0.075) * (1.0 - st(0.64 - 0.25 * (P.y - 0.31), az));
 float cell = band(abs(fract(P.y / 0.016) - 0.5) * 0.016, 0.0017) + 0.7 * band(abs(fract((P.z + step(0.5, fract(P.y / 0.032)) * 0.012) / 0.024) - 0.5) * 0.024, 0.0015);
-mCol = mix(mCol, vec3(0.006) + vec3(0.035) * min(cell, 1.0), gr); mRough = mix(mRough, 0.7, gr); mMat = max(mMat, gr);
+mCol = mix(mCol, vec3(0.006) + vec3(0.07) * min(cell, 1.0), gr); mRough = mix(mRough, 0.7, gr); mMat = max(mMat, gr);
+float slot = frontF * (1.0 - st(0.0, sdRBox(vec2(az, P.y), vec2(0.795, 0.45), vec2(0.020, 0.105), 0.018)));
+mCol = mix(mCol, vec3(0.004), slot); mRough = mix(mRough, 0.8, slot); mMat = max(mMat, slot);
 float lip = frontF * band(abs(P.y - 0.262), 0.036) * (1.0 - st(0.88, az)) * smoothstep(0.45, -0.1, Nn.x);
-mCol = mix(mCol, vec3(0.30, 0.31, 0.33), lip); mRough = mix(mRough, 0.45, lip); mMat = max(mMat, lip); mEmi += vec3(0.010, 0.0105, 0.011) * lip;
+mCol = mix(mCol, vec3(0.22, 0.225, 0.24), lip); mRough = mix(mRough, 0.5, lip); mMat = max(mMat, lip);
 // bandeau lumineux avant (bord du capot), plus épais aux coins où il devient le feu de jour
-float ylb = 0.796 - 0.03 * smoothstep(-2.25, -1.98, P.x);
+float ylb = 0.778 + 0.025 * smoothstep(-2.30, -1.98, P.x);
 float hw = (0.0028 + 0.0085 * smoothstep(0.62, 0.90, az) * (1.0 - smoothstep(-2.06, -1.96, P.x))) * smoothstep(-1.942, -2.0, P.x);
 float dl = abs(P.y - ylb);
 float lb = band(dl, hw) * (1.0 - st(-1.942, P.x));
 float halo = exp(-max(dl - hw, 0.0) / 0.004) * (1.0 - st(-1.942, P.x)) * smoothstep(-1.942, -2.0, P.x);
 mCol = mix(mCol, vec3(0.55), lb); mRough = mix(mRough, 0.2, lb); mMat = max(mMat, lb);
 mEmi += vec3(0.82, 0.90, 1.0) * (lb * 4.5 + halo * 0.35) * uLB;
+// optiques sous le bandeau : bande noire brillante aux coins + petit projecteur
+float hs = (1.0 - st(-1.99, P.x)) * band(abs(P.y - ylb + 0.036), 0.022) * st(0.42, az) * (1.0 - lb);
+mCol = mix(mCol, vec3(0.002), hs); mRough = mix(mRough, 0.07, hs); mMat = max(mMat, hs * 0.9);
+float pj = (1.0 - st(-1.99, P.x)) * (1.0 - st(0.0, sdRBox(vec2(az, P.y), vec2(0.705, ylb - 0.036), vec2(0.05, 0.009), 0.005)));
+mEmi += vec3(0.78, 0.86, 1.0) * pj * 0.9 * uLB;
 // feux arrière : barre rouge pleine largeur sous le becquet
 float rearF = st(1.985, P.x);
 float yrl = 1.150 - 0.022 * smoothstep(2.24, 2.02, P.x);
@@ -166,16 +189,16 @@ float dif = st(2.16, P.x) * (1.0 - st(0.40, P.y)) * smoothstep(0.1, 0.4, Nn.x);
 mCol = mix(mCol, vec3(0.008), dif); mRough = mix(mRough, 0.75, dif); mMat = max(mMat, dif);
 // jours de portes, poignées affleurantes, capot
 vec2 S = P.xy;
-float dg = sdSeg(S, vec2(-1.005, 1.08), vec2(-1.012, 0.80));
+float dg = sdSeg(S, vec2(-1.005, 1.12), vec2(-1.012, 0.80));
 dg = min(dg, sdSeg(S, vec2(-1.012, 0.80), vec2(-1.045, 0.42)));
 dg = min(dg, sdSeg(S, vec2(-1.045, 0.42), vec2(-1.03, 0.275)));
-dg = min(dg, sdSeg(S, vec2(0.125, 1.10), vec2(0.105, 0.275)));
-dg = min(dg, sdSeg(S, vec2(1.165, 1.12), vec2(1.15, 0.76)));
+dg = min(dg, sdSeg(S, vec2(0.125, 1.15), vec2(0.105, 0.275)));
+dg = min(dg, sdSeg(S, vec2(1.165, 1.19), vec2(1.15, 0.76)));
 vec2 rc = S - vec2(1.39, 0.356); float ang = atan(rc.y, rc.x);
 dg = min(dg, (ang > 2.10) ? abs(length(rc) - 0.47) : 1.0);
 dg = min(dg, sdSeg(S, vec2(0.92, 0.356), vec2(0.92, 0.275)));
 dg = min(dg, sdSeg(S, vec2(-1.03, 0.275), vec2(0.92, 0.275)));
-float hd = min(sdRBox(S, vec2(-0.16, 0.985), vec2(0.085, 0.0135), 0.012), sdRBox(S, vec2(0.885, 0.997), vec2(0.085, 0.0135), 0.012));
+float hd = min(sdRBox(S, vec2(-0.16, 1.022), vec2(0.085, 0.0135), 0.012), sdRBox(S, vec2(0.885, 1.042), vec2(0.085, 0.0135), 0.012));
 dg = min(dg, abs(hd));
 float sideF = st(0.55, az) * smoothstep(0.30, 0.50, abs(Nn.z));
 float gap = band(dg, 0.0019) * sideF;
@@ -183,12 +206,12 @@ float zh = 0.80 - 0.10 * pow(clamp((-1.27 - P.x) / 1.0, 0.0, 1.0), 2.0);
 gap = max(gap, band(abs(az - zh), 0.0017) * st(0.35, Nn.y) * (1.0 - st(-1.27, P.x)) * st(-2.20, P.x));
 mCol = mix(mCol, vec3(0.0), gap); mRough = mix(mRough, 0.9, gap); mMat = max(mMat, gap);
 // caméra latérale sur l'aile avant
-float camF = (1.0 - st(0.0, sdRBox(S, vec2(-1.19, 0.875), vec2(0.016, 0.03), 0.014))) * sideF;
+float camF = (1.0 - st(0.0, sdRBox(S, vec2(-1.19, 0.915), vec2(0.016, 0.03), 0.014))) * sideF;
 mCol = mix(mCol, vec3(0.003), camF); mRough = mix(mRough, 0.08, camF); mMat = max(mMat, camF * 0.6);
 diffuseColor.rgb = mix(diffuseColor.rgb, mCol, mMat);
 `;
 function paintMat() {
-  const m = new THREE.MeshPhysicalMaterial({ color: 0x0b0c0f, metalness: 0.35, roughness: 0.38, clearcoat: 1, clearcoatRoughness: 0.045 });
+  const m = new THREE.MeshPhysicalMaterial({ color: 0x0a0b0d, metalness: 0.4, roughness: 0.34, clearcoat: 1, clearcoatRoughness: 0.04 });
   m.userData.uLB = { value: 1 }; m.userData.uRL = { value: 1 };
   m.onBeforeCompile = sh => {
     VS(sh); sh.uniforms.uLB = m.userData.uLB; sh.uniforms.uRL = m.userData.uRL;
@@ -205,10 +228,10 @@ function paintMat() {
 }
 const GLASS_MAIN = `
 vec3 P = vOP; vec3 Nn = normalize(vON); float anz = abs(Nn.z);
-float sideM = st(0.575, anz), topM = 1.0 - st(0.52, anz);
-float xa = -1.06 + (P.y - 1.04) * 1.55;            // montant de pare-brise (bord avant de la vitre de porte)
-float xq = 1.72 - (P.y - 1.14) * 1.5;             // pointe arrière de la custode
-float belt = 1.033 + 0.028 * (P.x + 0.5);
+float sideM = st(0.80, anz), topM = 1.0 - st(0.42, anz);
+float xa = -1.03 + (P.y - 1.09) * 1.55;            // montant de pare-brise (bord avant de la vitre de porte)
+float xq = 1.80 - (P.y - 1.19) * 1.6;             // pointe arrière de la custode
+float belt = 1.10 + 0.03 * (P.x + 0.5) + 0.055 * smoothstep(0.9, 1.9, P.x);
 float w1 = st(xa, P.x) * (1.0 - st(0.07, P.x));
 float w2 = st(0.17, P.x) * (1.0 - st(1.17, P.x));
 float w3 = st(1.20, P.x) * (1.0 - st(xq, P.x));
@@ -217,14 +240,14 @@ float ws = (1.0 - st(-0.33, P.x)) * topM;
 float roofG = st(-0.27, P.x) * (1.0 - st(1.38, P.x)) * topM;
 float rearG = st(1.44, P.x) * topM;
 float glass = clamp(win + ws + roofG + rearG, 0.0, 1.0);
-float aSel = (ws * 0.22 + roofG * 0.30 + rearG * 0.46 + win * 0.36) / max(glass, 1e-4);
-float yh = 0.968 + 0.19 * (P.x + 1.30);
-float frit = max(ws * (1.0 - st(yh + 0.05, P.y)), st(0.45, anz) * (ws + roofG + rearG));
+float aSel = (ws * 0.24 + roofG * 0.50 + rearG * 0.55 + win * 0.34) / max(glass, 1e-4);
+float yh = 1.025 + 0.10 * (P.x + 1.30);
+float frit = max(ws * (1.0 - st(yh + 0.05, P.y)), st(0.36, anz) * (ws + roofG + rearG));
 float alpha = mix(1.0, aSel, glass);
 alpha = mix(alpha, 0.93, clamp(frit, 0.0, 1.0) * glass);
-diffuseColor.rgb = mix(vec3(0.006), vec3(0.008, 0.010, 0.013), glass);
+diffuseColor.rgb = mix(vec3(0.003), vec3(0.008, 0.010, 0.013), glass);
 diffuseColor.a = alpha;
-float gRough = mix(0.22, 0.02, glass);
+float gRough = mix(0.05, 0.02, glass);
 `;
 function glassMat(side) {
   const m = new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: 0.03, transparent: true, depthWrite: false, side });
@@ -300,8 +323,8 @@ function interior(m) {
   seat(front, -0.06, 0.60, 0.37, 0.30); seat(front, -0.06, 0.60, -0.37, 0.30);
   const rear = seatGeo(1.24, 0.56, 0.07, false); seat(rear, 0.86, 0.66, 0, 0.40);
   const hr = rbox(0.22, 0.13, 0.07, 0.03); for (const z of [-0.42, 0, 0.42]) seat(hr, 1.085, 1.19, z, 0.40);
-  const dash = new THREE.Mesh(rbox(0.26, 0.07, 1.42, 0.03), m.seat); dash.position.set(-0.84, 1.045, 0); g.add(dash);
-  const scr = new THREE.Mesh(rbox(0.018, 0.215, 0.36, 0.008), m.screen); scr.position.set(-0.71, 1.20, 0); scr.rotation.z = -0.22; g.add(scr);
+  const dash = new THREE.Mesh(rbox(0.30, 0.08, 1.46, 0.03), m.trim); dash.position.set(-0.84, 1.045, 0); g.add(dash);
+  const scr = new THREE.Mesh(rbox(0.016, 0.19, 0.33, 0.008), m.screen); scr.position.set(-0.71, 1.20, 0); scr.rotation.z = -0.22; g.add(scr);
   const sw = new THREE.Group(); sw.position.set(-0.66, 1.07, 0.37); sw.rotation.z = -0.45; g.add(sw);
   const ring = new THREE.Mesh(new THREE.TorusGeometry(0.172, 0.017, 10, 44), m.trim); ring.rotation.y = PI / 2; sw.add(ring);
   const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.06, 0.05, 24), m.trim); hub.rotation.z = PI / 2; sw.add(hub);
@@ -314,12 +337,22 @@ function studioEnv(renderer) {
   const s = new THREE.Scene();
   s.add(new THREE.Mesh(new THREE.SphereGeometry(30, 48, 24), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false,
     vertexShader: 'varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader: 'varying vec3 vP; void main(){ float h = normalize(vP).y; vec3 c = mix(vec3(0.50,0.52,0.56), vec3(0.11,0.115,0.125), smoothstep(-0.30, 0.05, h)); c = mix(c, vec3(0.022,0.023,0.026), smoothstep(0.12, 0.6, h)); gl_FragColor = vec4(c, 1.0); }' })));
+    fragmentShader: `varying vec3 vP;
+      float hsh(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+        return mix(mix(hsh(i), hsh(i + vec2(1, 0)), f.x), mix(hsh(i + vec2(0, 1)), hsh(i + vec2(1, 1)), f.x), f.y); }
+      void main(){ vec3 d = normalize(vP); float h = d.y;
+        vec2 fp = d.xz / max(-h, 0.05);                                   // point du sol vu dans cette direction
+        float mot = 0.55 * vn(fp * 1.7) + 0.3 * vn(fp * 4.3) + 0.15 * vn(fp * 9.0);
+        vec3 fl = vec3(0.30, 0.31, 0.335) * (0.55 + 0.9 * mot) * exp(-0.10 * length(fp));
+        vec3 c = mix(fl, vec3(0.10, 0.105, 0.115), smoothstep(-0.10, 0.0, h));
+        c = mix(c, vec3(0.016, 0.017, 0.019), smoothstep(0.02, 0.40, h));
+        gl_FragColor = vec4(c, 1.0); }` })));
   const L = (w, h, I, x, y, z, rx, ry) => { const mm = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(I, I, I), side: THREE.DoubleSide })); mm.position.set(x, y, z); mm.rotation.set(rx, ry, 0); s.add(mm); };
-  L(15, 8, 1.25, 0, 9, 0, PI / 2, 0);                  // grande boîte à lumière au plafond
-  L(14, 0.7, 1.3, 0, 2.4, 9, 0, 0);                    // bandeau latéral gauche
-  L(14, 0.7, 0.7, 0, 2.4, -9, 0, 0);                   // bandeau latéral droit
-  L(0.7, 3, 1.0, -9, 2.6, 0, 0, PI / 2);               // avant
+  L(10, 3, 0.22, 0, 9, 0, PI / 2, 0);                  // grande boîte à lumière au plafond
+  L(16, 0.8, 1.5, 0, 8, 5, 1.0, 0);                 // bandeau latéral gauche (souligne l'épaule et le toit)
+  L(16, 0.8, 0.9, 0, 8, -5, -1.0, 0);               // bandeau latéral droit
+  L(9, 1.4, 0.9, -9, 2.4, 0, 0, PI / 2);               // avant (bande basse : dessine la face avant)
   L(0.7, 3, 0.5, 9, 2.6, 0, 0, PI / 2);                // arrière
   const pm = new THREE.PMREMGenerator(renderer), tex = pm.fromScene(s, 0.015).texture; pm.dispose(); return tex;
 }
@@ -332,7 +365,7 @@ export function mountCar(host, opts = {}) {
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); renderer.setSize(W(), H());
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15; renderer.outputColorSpace = THREE.SRGBColorSpace;
   Object.assign(renderer.domElement.style, { position: 'absolute', inset: '0', width: '100%', height: '100%', borderRadius: 'inherit',
-    background: 'radial-gradient(110% 75% at 50% 58%, #2b2e34 0%, #1a1c20 52%, #111215 100%)' });
+    background: 'radial-gradient(110% 80% at 50% 62%, #202226 0%, #17191c 55%, #101113 100%)' });
   host.prepend(renderer.domElement);
   const scene = new THREE.Scene(); scene.environment = studioEnv(renderer);
   const cam = new THREE.PerspectiveCamera(28, W() / H(), 0.1, 100);
@@ -341,7 +374,7 @@ export function mountCar(host, opts = {}) {
   // sol : reflet sous un vernis sombre qui se fond dans le fond, ombres de contact
   const veil = new THREE.Mesh(new THREE.PlaneGeometry(24, 24), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false,
     map: canvasTex(512, 512, x => { const g = x.createRadialGradient(256, 256, 0, 256, 256, 256);
-      g.addColorStop(0, 'rgba(24,26,30,.62)'); g.addColorStop(.25, 'rgba(24,26,30,.80)'); g.addColorStop(.5, 'rgba(24,26,30,.96)'); g.addColorStop(1, 'rgba(24,26,30,0)');
+      g.addColorStop(0, 'rgba(52,55,63,.66)'); g.addColorStop(.22, 'rgba(42,45,52,.82)'); g.addColorStop(.45, 'rgba(26,28,32,.96)'); g.addColorStop(.6, 'rgba(22,24,27,.97)'); g.addColorStop(1, 'rgba(20,21,24,0)');
       x.fillStyle = g; x.fillRect(0, 0, 512, 512); }, true) }));
   veil.rotation.x = -PI / 2; veil.position.y = 0.001; veil.renderOrder = -1; scene.add(veil);
   const blob = canvasTex(128, 128, x => { const g = x.createRadialGradient(64, 64, 2, 64, 64, 64); g.addColorStop(0, 'rgba(0,0,0,.95)'); g.addColorStop(.55, 'rgba(0,0,0,.75)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); });
@@ -358,14 +391,14 @@ export function mountCar(host, opts = {}) {
   const gBack = new THREE.Mesh(gGeo, glassMat(THREE.BackSide)), gFront = new THREE.Mesh(gGeo, glassMat(THREE.FrontSide));
   gBack.renderOrder = 1; gFront.renderOrder = 2; if (!opts.noGlass) car.add(gBack, gFront);
   const M = {
-    seat: new THREE.MeshPhysicalMaterial({ color: 0x2a2d33, roughness: 0.55, sheen: 0.35, sheenColor: new THREE.Color(0x3a3f46), sheenRoughness: 0.6 }),
-    trim: new THREE.MeshStandardMaterial({ color: 0x1d1f23, roughness: 0.55 }),
+    seat: new THREE.MeshPhysicalMaterial({ color: 0x3a3d44, roughness: 0.6, sheen: 0.4, sheenColor: new THREE.Color(0x4a4f58), sheenRoughness: 0.6, emissive: 0x4a4d54 }),
+    trim: new THREE.MeshStandardMaterial({ color: 0x24262b, roughness: 0.55, emissive: 0x2c2e33 }),
     screen: new THREE.MeshStandardMaterial({ color: 0x050608, roughness: 0.12, emissive: 0x0d1622, emissiveIntensity: 0.7 }),
     tyre: new THREE.MeshStandardMaterial({ color: 0x121315, roughness: 0.86 }),
     barrel: new THREE.MeshStandardMaterial({ color: 0x1b1d21, roughness: 0.6, metalness: 0.5, side: THREE.DoubleSide }),
     dark: new THREE.MeshStandardMaterial({ color: 0x0a0b0c, roughness: 0.8 }),
     disc: new THREE.MeshStandardMaterial({ color: 0x4a4d52, roughness: 0.45, metalness: 0.8 }),
-    spoke: new THREE.MeshPhysicalMaterial({ color: 0x34373c, metalness: 0.85, roughness: 0.32, clearcoat: 0.5, side: THREE.DoubleSide }),
+    spoke: new THREE.MeshPhysicalMaterial({ color: 0x4a4e55, metalness: 0.85, roughness: 0.32, clearcoat: 0.5, side: THREE.DoubleSide }),
     lip: new THREE.MeshPhysicalMaterial({ color: 0x9aa0a8, metalness: 0.9, roughness: 0.28 }),
     cap: new THREE.MeshPhysicalMaterial({ color: 0x24272b, metalness: 0.7, roughness: 0.3, clearcoat: 0.6 }),
     well: new THREE.MeshStandardMaterial({ color: 0x050506, roughness: 0.95, side: THREE.DoubleSide }),
@@ -380,15 +413,17 @@ export function mountCar(host, opts = {}) {
     const w = makeWheel(M, spG); w.position.set(xw, RW, sd * (tz + 0.115)); if (sd < 0) w.rotation.y = PI; car.add(w);
   }
   // rétroviseurs (sur les portes, au pied du montant)
-  const mirG = (() => { const sh = new THREE.Shape();     // contour vu de face (z vers l'extérieur, y en haut)
-    sh.moveTo(0, 0.010); sh.lineTo(0.12, 0.000); sh.quadraticCurveTo(0.205, -0.002, 0.212, 0.045); sh.quadraticCurveTo(0.214, 0.105, 0.17, 0.112);
-    sh.lineTo(0.05, 0.098); sh.quadraticCurveTo(0.0, 0.092, 0.0, 0.05); sh.lineTo(0, 0.010);
-    const g = new THREE.ExtrudeGeometry(sh, { depth: 0.035, bevelEnabled: true, bevelThickness: 0.032, bevelSize: 0.014, bevelSegments: 6, curveSegments: 12 });
-    g.rotateY(-PI / 2); g.computeVertexNormals(); return g; })();
+  const mirG = (() => { const g = new THREE.SphereGeometry(1, 32, 20), q = g.attributes.position;
+    for (let i = 0; i < q.count; i++) {
+      let x = q.getX(i), y = q.getY(i), z = q.getZ(i);
+      const f = 1 / Math.pow(Math.abs(x) ** 3 + Math.abs(y) ** 3 + Math.abs(z) ** 3, 1 / 3); x *= f; y *= f; z *= f;   // galet
+      const t = (z + 1) / 2, hf = 0.5 + 0.5 * ss(0.0, 0.38, t);          // pied fin côté porte, coque pleine à l'extérieur
+      q.setXYZ(i, x * (x < 0 ? 0.075 : 0.03) * (0.55 + 0.45 * hf) + 0.04 * t * t, y * 0.07 * hf + 0.012 * t, t * 0.24);
+    }
+    g.computeVertexNormals(); return g; })();
   for (const sd of [1, -1]) {
-    const z0 = surfZ(-0.95, 0.98);
-    const mir = new THREE.Mesh(mirG, paint); mir.position.set(-0.935, 1.045, sd * (z0 + 0.012)); if (sd < 0) mir.scale.z = -1; mir.rotation.y = sd * 0.10; car.add(mir);
-    const arm = new THREE.Mesh(rbox(0.07, 0.035, 0.10, 0.012), paint); arm.position.set(-0.945, 1.058, sd * (z0 + 0.03)); car.add(arm);
+    const z0 = surfZ(-0.97, 1.02);
+    const mir = new THREE.Mesh(mirG, paint); mir.position.set(-0.96, 1.115, sd * (z0 - 0.06)); if (sd < 0) mir.scale.z = -1; car.add(mir);
   }
   // essuie-glaces au pied du pare-brise
   for (const [za, zb] of [[0.70, 0.02], [-0.05, -0.68]]) {
@@ -398,7 +433,7 @@ export function mountCar(host, opts = {}) {
   }
 
   // trappe de charge (feu arrière gauche) + prise branchée + anneau lumineux
-  const PX = 2.17, PY = 1.06, pz = surfZ(PX, PY), dzx = (surfZ(PX + 0.01, PY) - surfZ(PX - 0.01, PY)) / 0.02, dzy = (surfZ(PX, PY + 0.01) - surfZ(PX, PY - 0.01)) / 0.02;
+  const PX = 2.17, PY = 1.10, pz = surfZ(PX, PY), dzx = (surfZ(PX + 0.01, PY) - surfZ(PX - 0.01, PY)) / 0.02, dzy = (surfZ(PX, PY + 0.01) - surfZ(PX, PY - 0.01)) / 0.02;
   const port = new THREE.Vector3(PX, PY, pz), pn = new THREE.Vector3(-dzx, -dzy, 1).normalize(), down = new THREE.Vector3(0, -1, 0);
   const pg = new THREE.Group(); pg.position.copy(port); pg.lookAt(port.clone().add(pn)); car.add(pg);
   const ringM = new THREE.MeshBasicMaterial({ color: 0x3ddc84, toneMapped: false });
@@ -411,8 +446,8 @@ export function mountCar(host, opts = {}) {
   const capE = new THREE.Mesh(new THREE.SphereGeometry(0.027, 14, 10), plugM); capE.position.copy(h3); car.add(capE);
 
   // borne : socle gris, poteau blanc, tête noire avec prise et voyant vert
-  const ch = new THREE.Group(); ch.position.set(3.05, 0, 1.62); ch.rotation.y = -0.80; scene.add(ch);
-  const white = new THREE.MeshPhysicalMaterial({ color: 0xe9ecef, roughness: 0.35, clearcoat: 0.6 });
+  const ch = new THREE.Group(); ch.position.set(2.95, 0, 1.55); ch.rotation.y = -0.80; scene.add(ch);
+  const white = new THREE.MeshPhysicalMaterial({ color: 0xf2f4f6, roughness: 0.35, clearcoat: 0.6, emissive: 0x6c7076 });
   const headM = new THREE.MeshPhysicalMaterial({ color: 0x0b0c0e, roughness: 0.15, clearcoat: 1, metalness: 0.2 });
   const base = new THREE.Mesh(rbox(0.26, 0.05, 0.26, 0.012), new THREE.MeshStandardMaterial({ color: 0x3a3d42, roughness: 0.6 })); base.position.y = 0.025; ch.add(base);
   const post = new THREE.Mesh(rbox(0.13, 1.36, 0.13, 0.015), white); post.position.y = 0.73; ch.add(post);
@@ -434,12 +469,16 @@ export function mountCar(host, opts = {}) {
   const cableM = new THREE.MeshStandardMaterial({ color: 0x0d0f11, roughness: 0.45, emissive: 0x2fd36b, emissiveIntensity: 1.3, emissiveMap: pulse });
   const cable = new THREE.Mesh(new THREE.TubeGeometry(cCurve, 160, 0.011, 10), cableM); scene.add(cable);
 
+  const glowT = canvasTex(128, 128, x => { const g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.5, 'rgba(255,255,255,.35)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); });
+  const glow = (w, d, x, z, col) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshBasicMaterial({ map: glowT, color: col, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, opacity: 0 }));
+    m.rotation.x = -PI / 2; m.position.set(x, 0.005, z); m.renderOrder = -0.4; scene.add(m); return m; };
+  const gCable = glow(2.4, 1.8, mid.x, mid.z, 0x2fd36b), gNose = glow(3.0, 2.6, -3.1, 0, 0xcfe0ff); gNose.material.opacity = 0.05;
   // reflet au sol : copie retournée de toute la scène (voiture, borne, câble)
   const refl = new THREE.Group(); refl.add(car.clone(), ch.clone(), cable.clone()); refl.scale.y = -1; scene.add(refl);
   refl.traverse(o => { if (o.isMesh && o.material.transparent) o.renderOrder = o.renderOrder - 4; });
 
   // cadrage : 3/4 avant gauche en hauteur, comme l'appli ; la voiture remplit le bas de la carte, sous les textes
-  const AZ = opts.az ?? 0.78, EL = opts.el ?? 0.52;
+  const AZ = opts.az ?? 0.78, EL = opts.el ?? 0.37;
   const bb = [];                                     // points réels de la silhouette (caisse, vitrage, roues, borne, câble)
   for (const geo of [car.children[0].geometry, gGeo]) { const a = geo.attributes.position; for (let i = 0; i < a.count; i += 11) bb.push(new THREE.Vector3().fromBufferAttribute(a, i)); }
   for (const [xw, tz] of [[XF, TF], [XR, TR]]) for (const sd of [1, -1]) for (let k = 0; k < 8; k++) bb.push(new THREE.Vector3(xw + RW * Math.cos(k * PI / 4), RW + RW * Math.sin(k * PI / 4), sd * (tz + 0.13)));
@@ -449,9 +488,9 @@ export function mountCar(host, opts = {}) {
   let az = AZ, el = EL, dist = 10;
   const place = () => { cam.position.set(ctr.x - dist * Math.cos(az) * Math.cos(el), ctr.y + dist * Math.sin(el), ctr.z + dist * Math.sin(az) * Math.cos(el)); cam.lookAt(ctr); cam.updateMatrixWorld(); };
   const fit = () => {
-    const w = W(), h = H(), asp = w / h; renderer.setSize(w, h); cam.aspect = asp; cam.fov = opts.fov ?? (asp < 1.2 ? 26 : 22); cam.clearViewOffset(); cam.updateProjectionMatrix();
+    const w = W(), h = H(), asp = w / h; renderer.setSize(w, h); cam.aspect = asp; cam.fov = opts.fov ?? (asp < 1.2 ? 44 : 36); cam.clearViewOffset(); cam.updateProjectionMatrix();
     if (opts.dist) { dist = opts.dist; place(); return; }
-    const top = asp < 1.6 ? 0.20 : 0.10, bot = -0.92, side = asp < 1.6 ? 0.93 : 0.80;
+    const top = asp < 1.6 ? 0.22 : 0.10, bot = -0.93, side = asp < 1.6 ? 0.95 : 0.80;
     let c = [0, 0];
     for (let it = 0; it < 5; it++) {
       place(); let x0 = 9, x1 = -9, y0 = 9, y1 = -9;
@@ -472,6 +511,7 @@ export function mountCar(host, opts = {}) {
     if (!still) { az = AZ + 0.06 * Math.sin(t * 0.16); place(); }
     pulse.offset.x -= 0.012 * speed;
     const p = 0.6 + 0.4 * Math.sin(t * 3.2);
+    gCable.material.opacity = charging ? 0.10 + 0.05 * p : 0;
     cableM.emissiveIntensity = charging ? 1.3 : 0; cableM.color.setHex(charging ? 0x0d1a12 : 0x16181b);
     ringM.color.setHex(charging ? 0x3ddc84 : plugged ? 0x3d8bff : 0x2a2f36); if (charging) ringM.color.multiplyScalar(0.55 + 0.45 * p);
     ledM.color.setHex(charging ? 0x3ddc84 : plugged ? 0x3d8bff : 0x39414e); if (charging) ledM.color.multiplyScalar(0.6 + 0.4 * p);
