@@ -73,6 +73,14 @@ svg text{font-family:Inter,"Segoe UI",Roboto,system-ui,sans-serif;fill:#fff}
 @keyframes fall{from{transform:translateY(-8px);opacity:0}15%{opacity:1}to{transform:translateY(46px);opacity:0}}
 .wave{animation:wv ease-in-out infinite alternate}
 @keyframes wv{to{transform:translateX(-8px)}}
+/* vue Chauffage & clim (19/12/2026) : chaleur qui monte des radiateurs, souffle de la PAC, fumée de cheminée */
+.rise{transform-box:fill-box;animation:rise 2.6s ease-in infinite}
+@keyframes rise{0%{transform:translateY(1px);opacity:0}25%{opacity:.95}100%{transform:translateY(-7px);opacity:0}}
+.warm{animation:warm 3.2s ease-in-out infinite}@keyframes warm{50%{opacity:.55}}
+.smk{transform-box:fill-box;transform-origin:50% 50%;animation:smk 3.4s ease-out infinite}
+@keyframes smk{0%{transform:translate(0,0) scale(.5);opacity:0}20%{opacity:.55}100%{transform:translate(4px,-10px) scale(1.7);opacity:0}}
+.blow{animation:blow 1.4s linear infinite}@keyframes blow{0%{transform:translateY(-1px);opacity:0}30%{opacity:.9}100%{transform:translateY(5px);opacity:0}}
+.snowf{animation:snowf 4s linear infinite}@keyframes snowf{0%{transform:translateY(-4px);opacity:0}15%{opacity:.9}100%{transform:translateY(22px);opacity:0}}
 .swing{transform-box:fill-box;transform-origin:50% 0;animation:sw 3s ease-in-out infinite alternate}
 @keyframes sw{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
 .air{fill:none;stroke-linecap:round;stroke-dasharray:6 7;animation:dash linear infinite}
@@ -498,26 +506,69 @@ VUES.volets={t:'Volets',acc:['#ffb347','#5ab4ff'],topics:['v_volets'],
 const MCH={0:'Auto',1:'Manuel',2:'Vacances',3:'Arrêt',automatic:'Auto',manual:'Manuel',vacation:'Vacances',off:'Arrêt'},SAI={0:'Été',1:'Hiver',2:'Printemps',3:'Automne',summer:'Été',winter:'Hiver',spring:'Printemps',autumn:'Automne'};
 const txt=(map,v)=>{if(v==null||v==='')return'–';const x=num(v);if(x!=null&&map[x]!=null)return map[x];const s=String(v).replace(/^\[\[|\]\]$/g,'').trim();return map[s.toLowerCase()]||s;};
 VUES.climat={t:'Chauffage & clim',acc:['#ff8a3d','#5ab4ff'],topics:['v_climat'],
+ /* coupe de la maison (19/12/2026) : chaque pièce prend la couleur de sa température ; quand la chaudière brûle, tous les
+    radiateurs rougeoient et la chaleur monte dans toutes les pièces (et la cheminée fume) ; la PAC du salon souffle
+    chaud (orange) ou froid (bleu) selon son mode. */
  build(svg){
-  S('path',{d:'M10,36 L50,10 L90,36',fill:'none',stroke:'rgba(255,255,255,.55)','stroke-width':1.4,'stroke-linejoin':'round','stroke-linecap':'round'},svg);
-  const room=(x,y,w,h,t)=>{const r=S('rect',{x,y,width:w,height:h,rx:2,fill:'#5ab4ff',opacity:.28,class:'glow',style:'transition:fill 1.5s'},svg);
-    S('rect',{x,y,width:w,height:h,rx:2,fill:'none',stroke:'rgba(255,255,255,.22)','stroke-width':.6},svg);
-    const v=S('text',{x:x+w/2,y:y+h/2+1.5,'text-anchor':'middle',class:'val'},svg);S('text',{x:x+w/2,y:y+h/2+6.5,'text-anchor':'middle',class:'lbl'},svg).textContent=t;return [r,v];};
-  this.R={c:room(14,34,34,22,'couloir étage'),d:room(52,34,34,22,'bureau'),a:room(14,60,44,24,'salon'),b:room(62,60,24,24,'couloir rez')};
-  this.heat=S('g',{},svg);for(let i=0;i<3;i++)S('path',{d:`M${22+i*6},86 q-1.5,-3 0,-6 q1.5,-3 0,-6`,fill:'none',stroke:'#ff8a3d','stroke-width':.9,'stroke-linecap':'round',class:'glow',style:`animation-delay:${i*.4}s`},this.heat);
-  this.tE=S('text',{x:94,y:16,'text-anchor':'end',class:'val2'},svg);S('text',{x:94,y:20.5,'text-anchor':'end',class:'lbl'},svg).textContent='dehors';
-  this.snow=S('text',{x:6,y:18,style:'font-size:7px'},svg);this.snow.textContent='❄';
+  const d=S('defs',{},svg);
+  const lin=(id,stops,v=true)=>{const g=S('linearGradient',{id,x1:0,y1:v?1:0,x2:0,y2:v?0:1},d);stops.forEach(([o,c,a])=>S('stop',{offset:o,'stop-color':c,'stop-opacity':a},g));};
+  lin('cl-heat',[[0,'#ff7a2f',.62],[.55,'#ff9a4a',.18],[1,'#ffb347',0]]);
+  lin('cl-cool',[[0,'#5ab4ff',.55],[.6,'#5ab4ff',.15],[1,'#5ab4ff',0]],false);
+  lin('cl-roof',[[0,'#2a3858',1],[1,'#1b2640',1]],false);
+  lin('cl-grass',[[0,'#1f6b4a',.9],[1,'#123a2a',0]],false);
+  /* sol, murs, toit, cheminée */
+  S('rect',{x:-60,y:90,width:220,height:12,fill:'url(#cl-grass)'},svg);S('line',{x1:-60,y1:90,x2:160,y2:90,stroke:'rgba(255,255,255,.18)','stroke-width':.5},svg);
+  this.smoke=S('g',{},svg);for(let i=0;i<3;i++)S('circle',{cx:70.5,cy:12.5,r:1.8,fill:'#e4eaf3',class:'smk',style:`animation-delay:${i*1.1}s`},this.smoke);
+  S('rect',{x:68,y:12.5,width:5,height:9,rx:.6,fill:'#3a4766',stroke:'rgba(255,255,255,.25)','stroke-width':.4},svg);
+  S('path',{d:'M6,35 L50,9 L94,35 Z',fill:'url(#cl-roof)',stroke:'rgba(255,255,255,.45)','stroke-width':.9,'stroke-linejoin':'round'},svg);
+  S('rect',{x:11.5,y:35,width:77,height:55,fill:'rgba(255,255,255,.035)',stroke:'rgba(255,255,255,.28)','stroke-width':.7},svg);
+  S('line',{x1:11.5,y1:60.5,x2:88.5,y2:60.5,stroke:'rgba(255,255,255,.28)','stroke-width':.7},svg);
+  /* pièces */
+  const fit=(t,w,base)=>{t.style.fontSize=base+'px';let f=base,k=0;try{while(t.getComputedTextLength()>w&&f>2.6&&k++<20){f-=.2;t.style.fontSize=f+'px';}}catch(e){}};
+  const room=(k,x,y,w,h,lab)=>{const g=S('g',{},svg),cp=S('clipPath',{id:'cl-c'+k},d);S('rect',{x,y,width:w,height:h,rx:2.2},cp);
+    const base=S('rect',{x,y,width:w,height:h,rx:2.2,fill:'#6b7a94',opacity:.26,style:'transition:fill 1.5s'},g);
+    const gc=S('g',{'clip-path':`url(#cl-c${k})`},g);
+    const heat=S('g',{display:'none'},gc);S('rect',{x,y,width:w,height:h,fill:'url(#cl-heat)',class:'warm'},heat);
+    const cool=S('g',{display:'none'},gc);S('rect',{x,y,width:w,height:h,fill:'url(#cl-cool)',class:'warm'},cool);
+    const brd=S('rect',{x,y,width:w,height:h,rx:2.2,fill:'none',stroke:'#6b7a94','stroke-width':.6,opacity:.8,style:'transition:stroke 1.5s'},g);
+    /* radiateur sous la fenêtre, à gauche, et chaleur qui monte */
+    const rx=x+w-12.5,ry=y+h-5,rad=S('g',{},g);S('rect',{x:rx,y:ry,width:9,height:3.4,rx:.6,fill:'#5d6a84'},rad);
+    for(let i=1;i<6;i++)S('line',{x1:rx+i*1.5,y1:ry+.5,x2:rx+i*1.5,y2:ry+2.9,stroke:'rgba(0,0,0,.35)','stroke-width':.35},rad);
+    const waves=S('g',{display:'none'},g);for(let i=0;i<3;i++)S('path',{d:`M${rx+1.8+i*2.7},${ry-1} q-1,-1.6 0,-3.2 q1,-1.6 0,-3.2`,fill:'none',stroke:'#ffb06a','stroke-width':.55,'stroke-linecap':'round',class:'rise',style:`animation-delay:${i*.7}s`},waves);
+    const v=S('text',{x:x+3,y:y+9,class:'val'},g);
+    const l=S('text',{x:x+3.2,y:y+13.6,class:'lbl'},g);l.textContent=lab;
+    return{base,brd,heat,cool,rad:rad.firstChild,waves,v,l,w:w-6,wl:w-16};};
+  this.R={c:room('c',14,37.5,35,21,'couloir étage'),d:room('d',51,37.5,35,21,'bureau'),a:room('a',14,63,44,24.5,'salon'),b:room('b',60,63,26,24.5,'couloir rez')};
+  /* même taille d'étiquette dans toutes les pièces : la plus petite qui tient partout */
+  this.fit=()=>{const L=Object.values(this.R);L.forEach(r=>{fit(r.l,r.wl,4.2);fit(r.v,r.w,7);});
+    const m=Math.min(...L.map(r=>parseFloat(r.l.style.fontSize)||4.2));L.forEach(r=>r.l.style.fontSize=m+'px');};
+  /* PAC murale du salon */
+  const P=S('g',{},svg);S('rect',{x:42,y:64.6,width:13,height:3.4,rx:1.2,fill:'#e9eef6'},P);S('rect',{x:43,y:67.2,width:11,height:.6,rx:.3,fill:'#aab4c4'},P);
+  this.pacLed=S('circle',{cx:53.6,cy:65.8,r:.45,fill:'#6b7a94'},P);
+  this.air=S('g',{display:'none'},svg);for(let i=0;i<4;i++)S('path',{d:`M${43.6+i*3},68.6 q-.8,1.6 0,3.2`,fill:'none','stroke-width':.6,'stroke-linecap':'round',class:'blow',style:`animation-delay:${i*.25}s`},this.air);
+  /* dehors */
+  this.tE=S('text',{x:3,y:14,class:'val2'},svg);S('text',{x:3,y:18.5,class:'lbl'},svg).textContent='dehors';
+  this.snow=S('g',{display:'none'},svg);[[4,30],[8,44],[93,42],[96,56],[3,62]].forEach(([x,y],i)=>S('circle',{cx:x,cy:y,r:.7,fill:'#fff',class:'snowf',style:`animation-delay:${i*.8}s`},this.snow));
   card('mode','Mode chauffage',{});card('sai','Saison',{});card('cons','Consigne active',{w:true,meter:true});card('clim','Clim salon',{});card('ecart','Écart dedans / dehors',{});},
  render(){
   const a=n('v_climat','a'),b=n('v_climat','b'),c=n('v_climat','c'),d=n('v_climat','d'),e=n('v_climat','e'),f=n('v_climat','f'),gm=g('v_climat','g'),hs=g('v_climat','h'),im=n('v_climat','i'),burn=vrai(g('v_climat','j'));
-  for(const [k,[r,v]] of Object.entries(this.R)){const t=n('v_climat',k);r.setAttribute('fill',tcol(t));countSvg(v,t,1,'°');}
-  countSvg(this.tE,e,1,'°');this.snow.style.opacity=e!=null&&e<3?1:0;this.heat.style.opacity=burn?1:0;
+  /* PAC : chauffe (mode chauffage), refroidit (froid), autres modes = souffle neutre */
+  const pacOn=im!=null&&im!==0,pacChaud=im===6,pacFroid=im===3;const [mt,mc]=CLM[im]||['–','#fff'];
+  for(const [k,R] of Object.entries(this.R)){const t=n('v_climat',k),col=tcol(t);R.base.setAttribute('fill',col);R.brd.setAttribute('stroke',col);countSvg(R.v,t,1,'°');
+    const chaud=burn||(k==='a'&&pacChaud),froid=k==='a'&&pacFroid&&!burn;
+    R.heat.setAttribute('display',chaud?'':'none');R.cool.setAttribute('display',froid?'':'none');
+    R.waves.setAttribute('display',burn?'':'none');R.rad.setAttribute('fill',burn?'#ff8a3d':'#5d6a84');}
+  this.fit();
+  this.air.setAttribute('display',pacOn?'':'none');[...this.air.children].forEach(p=>p.setAttribute('stroke',pacChaud?'#ffb06a':pacFroid?'#8fd0ff':'#cfd8e8'));
+  this.pacLed.setAttribute('fill',pacOn?mc:'#6b7a94');
+  this.smoke.setAttribute('display',burn?'':'none');
+  countSvg(this.tE,e,1,'°');this.snow.setAttribute('display',e!=null&&e<3?'':'none');
   K.mode.v.textContent=txt(MCH,gm);sub('mode',burn?'<b style="color:#ffb347">brûleur en marche</b>':'brûleur au repos');
   K.sai.v.textContent=txt(SAI,hs);sub('sai','bascule auto 1/3, 1/6, 1/9, 1/12');
   count(K.cons.v,f,1,'°C');sub('cons',a!=null&&f!=null?`salon <b>${nf(a,1)} °C</b> · ${a>=f?'consigne atteinte':`il manque ${nf(f-a,1)} °C`}`:'');meter('cons',a!=null&&f?a/f*100:null,a!=null&&f&&a>=f?'linear-gradient(90deg,#1fae6a,#3ddc84)':'linear-gradient(90deg,#3f7fd8,#5ab4ff)');
-  const [mt,mc]=CLM[im]||['–','#fff'];K.clim.v.innerHTML=`<span style="color:${mc}">${mt}</span>`;sub('clim','pompe à chaleur');
+  K.clim.v.innerHTML=`<span style="color:${mc}">${mt}</span>`;sub('clim',pacChaud?'pompe à chaleur : <b style="color:#ffb347">chauffe le salon</b>':pacFroid?'pompe à chaleur : <b style="color:#8fd0ff">rafraîchit</b>':'pompe à chaleur');
   count(K.ecart.v,a!=null&&e!=null?a-e:null,1,'°C');sub('ecart','salon – dehors');
-  $('st').textContent=a!=null?`Salon ${nf(a,1)} °C · dehors ${nf(e,1)} °C`:'en attente des mesures';
+  $('st').textContent=a!=null?`Salon ${nf(a,1)} °C · dehors ${nf(e,1)} °C`+(burn?' · chauffe':''):'en attente des mesures';
  }};
 
 /* ===== SANTÉ DE LA MAISON ===== */
@@ -612,7 +663,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){rendre();
 })();
 </script>
 <script>/* mise à jour automatique : recharge la page quand une nouvelle version est en ligne (voir energie/outils/maj_version.py) */
-(()=>{const MAJ_VERSION='202612190734';const chk=()=>fetch(new URL('../version.txt',location.href).href+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
+(()=>{const MAJ_VERSION='202612190738';const chk=()=>fetch(new URL('../version.txt',location.href).href+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
  if(!/^\d{12}$/.test(t)||t<=MAJ_VERSION)return;const u=new URL(location.href);if(u.searchParams.get('maj')===t)return;u.searchParams.set('maj',t);location.replace(u.href);}).catch(()=>{});
  setTimeout(chk,15000);setInterval(chk,10*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk();});})();</script>
 </body>
