@@ -88,9 +88,27 @@ STARS.forEach(([x,y,r,o])=>el('circle',{r,fill:'#fff',opacity:o,'data-x':x,'data
 const sunG=el('g',{},SK);el('circle',{r:70,fill:'url(#sunglow)'},sunG);el('circle',{r:16,fill:'#fff1c9'},sunG);
 const mk=el('mask',{id:'lunem'},defs);el('rect',{x:-20,y:-20,width:40,height:40,fill:'#fff'},mk);const moonB=el('circle',{r:12.6,fill:'#000'},mk);
 const moonG=el('g',{},SK);el('circle',{r:12,fill:'#e8edf6',mask:'url(#lunem)'},moonG);
-const clouds=el('g',{},SK);
-const CLOUD=[];function nuage(x,y,s){const g=el('g',{},clouds);[[0,0,22],[24,-8,26],[50,0,20],[24,8,24]].forEach(([a,b,r])=>el('circle',{cx:a,cy:b,r,fill:'#fff'},g));CLOUD.push({g,x,y,s});}
-[[.38,.35,1],[.72,.1,.8],[.06,.55,1.1],[.84,.75,.7],[.5,.9,.9],[.22,.05,.75],[.62,.6,1.05]].forEach(([x,y,s])=>nuage(x,y,s));
+/* nuages (19/12/2026) : cumulus à base plate, ombrés (dessus éclairé, ventre plus sombre, liseré de lumière),
+   en deux plans (loin : petits, pâles, lents ; près : grands, plus rapides) et toujours AU-DESSUS du toit et du terrain.
+   Par ciel couvert, une couche continue (plafond) en haut, d'où tombe la pluie. */
+const CG={};[['cgb','body'],['cgr','rim'],['cgd','deck']].forEach(([id,k])=>{const g=el('linearGradient',{id,x1:0,y1:-46,x2:0,y2:8,gradientUnits:'userSpaceOnUse'},defs);
+  CG[k]=[el('stop',{offset:0},g),el('stop',{offset:.62},g),el('stop',{offset:1},g)];});
+CG.deck.forEach(x=>x.parentNode.setAttribute('y1',0));
+const clouds=el('g',{},SK),cloudsFar=el('g',{},clouds),cloudsNear=el('g',{},clouds);
+const CLOUD=[];
+function nuage(x,y,sc,loin){const par=loin?cloudsFar:cloudsNear,g=el('g',{},par),w=70+rnd()*60,n=3+Math.floor(rnd()*3);
+  const bosses=[];for(let i=0;i<n;i++){const t=(i+.5)/n,r=(14+rnd()*12)*(1-Math.abs(t-.5)*.7);bosses.push([t*w,r]);}
+  const forme=(fill,dy)=>{const f=el('g',{fill,transform:`translate(0,${dy})`},g);
+    el('rect',{x:-6,y:-14,width:w+12,height:20,rx:10},f);bosses.forEach(([cx,r])=>el('circle',{cx,cy:6-r*1.15,r},f));return f;};
+  forme('url(#cgr)',-1.6);forme('url(#cgb)',0);
+  CLOUD.push({g,x,y,s:sc,loin,w});}
+[[.05,.15,.55],[.3,.6,.5],[.55,.05,.6],[.78,.45,.5],[.95,.25,.55]].forEach(([x,y,s])=>nuage(x,y,s,true));
+[[.15,.7,.95],[.45,.35,1.05],[.7,.85,.9],[.9,.55,1],[.32,.95,.85],[.62,.2,.8],[.02,.4,.9]].forEach(([x,y,s])=>nuage(x,y,s,false));
+/* plafond nuageux (ciel couvert / pluie) : bande sombre en haut, bord inférieur festonné, qui dérive lentement */
+const deckG=el('g',{},SK),deck=el('g',{fill:'url(#cgd)'},deckG);let DECKY=0;
+function plafond(){deck.innerHTML='';const per=SW;for(let k=0;k<3;k++){const o=k*per;el('rect',{x:o-1,y:-20,width:per+2,height:DECKY+20},deck);
+  let x=0,i=0;while(x<per){const r=16+((i*37)%17);el('circle',{cx:o+x,cy:DECKY-r*.35,r},deck);x+=r*1.25;i++;}}
+  [CG.deck[0].parentNode].forEach(g=>{g.setAttribute('y1',0);g.setAttribute('y2',DECKY+20);});}
 const precip=el('g',{},SK);const DROPS=[];for(let i=0;i<46;i++){DROPS.push({e:el('line',{stroke:'#a9cdf5','stroke-width':1.2,'stroke-linecap':'round',opacity:.7},precip),x:rnd(),y:rnd(),v:.8+rnd()*.4});}
 const fog=el('rect',{x:0,y:0,width:400,height:500,fill:'url(#fogg)',opacity:0},SK);
 const flash=el('rect',{x:0,y:0,width:400,height:500,fill:'#fff',opacity:0},SK);
@@ -184,7 +202,13 @@ function cadrer(){
   /* l'horizon du ciel tombe derrière la pelouse */
   HZ=(t+h*0.62)/innerHeight*SH;TOPY=Math.min(HZ-40,t/innerHeight*SH+18);
   [...stars.children].forEach(c=>{c.setAttribute('cx',(+c.dataset.x*SW).toFixed(1));c.setAttribute('cy',(+c.dataset.y*HZ).toFixed(1));});
+  /* bas de la bande des nuages = point le plus haut du décor (coin arrière du terrain, faîte du toit, haut du pylône) */
+  try{const m=svg.getScreenCTM();if(m){const yy=[P(-14,-2,0),P(4,3,8),P(-10,12,9)].map(([x,y])=>new DOMPoint(x,y).matrixTransform(m).y);
+    NUB=Math.min(...yy)/innerHeight*SH-4;}}catch(e){}
+  NUT=Math.max(26,TOPY-24);if(!(NUB>NUT+30))NUB=NUT+60;
+  DECKY=Math.max(18,Math.min(NUT+18,NUB-30));plafond();
 }
+let NUT=40,NUB=200;
 let HZ=300,TOPY=60;
 
 /* ================= astronomie : soleil et lune réels (Waremme) ================= */
@@ -241,9 +265,19 @@ function ciel(d){
   moonB.setAttribute('cx',((ph<0.5?-1:1)*2*12*k).toFixed(1));
   lawn.setAttribute('fill',rgb(mix([24,40,32],[70,112,64],day*(1-couv*.25))));
   svg.style.filter=`brightness(${(0.55+0.45*day*(1-couv*.2)).toFixed(2)})`;
-  const nb=Math.round(cc/100*CLOUD.length);CLOUD.forEach((q,i)=>q.g.setAttribute('display',i<nb?'':'none'));
-  clouds.setAttribute('opacity',day>0.3?(couv>.4?.95:.88):.3);
-  clouds.querySelectorAll('circle').forEach(e=>e.setAttribute('fill',couv>.5&&day>.3?'#e3e7ee':day>.3?'#fff':'#9aa5b8'));
+  /* nombre de nuages selon la couverture ; au-delà de 80 %, le plafond prend le relais et les cumulus passent dessous */
+  const plaf=cc>=80||gx==='pluie'||gx==='orage'||gx==='neige',nbN=Math.round(Math.min(1,cc/85)*7),nbF=Math.round(Math.min(1,cc/60)*5);
+  let iF=0,iN=0;CLOUD.forEach(q=>q.g.setAttribute('display',(q.loin?(iF++<(plaf?2:nbF)):(iN++<(plaf?Math.min(4,nbN):nbN)))?'':'none'));
+  /* teintes : jour (blanc, ventre gris-bleu), couvert (gris), crépuscule (rosé), nuit (bleu ardoise, dessus un peu éclairé par la lune) */
+  const nuit=[[78,90,116],[52,62,84],[38,46,64]],jourC=[[255,255,255],[236,240,246],[196,206,220]],gr=[[214,220,229],[178,186,198],[132,142,158]],cre=[[255,226,206],[214,186,196],[120,112,140]];
+  const tc=i=>{let v=mix(nuit[i],mix(jourC[i],gr[i],Math.min(1,couv*1.1)),day);v=mix(v,cre[i],tw*(1-day*.6)*.6);
+    /* sous un plafond, les nuages bas sont dans l'ombre : on les fonce */
+    return plaf?mix(v,[[60,66,78],[70,76,90],[56,62,76]][i],day>.3?.35:.15):v;};
+  CG.body.forEach((st,i)=>st.setAttribute('stop-color',rgb(tc(i))));
+  CG.rim.forEach((st,i)=>st.setAttribute('stop-color',rgb(mix(tc(0),[255,255,255],day>.3?.35:.12))));
+  CG.deck.forEach((st,i)=>st.setAttribute('stop-color',rgb(mix(tc(2),[0,0,0],[.25,.12,0][i]))));
+  cloudsFar.setAttribute('opacity',day>.3?.7:.6);cloudsNear.setAttribute('opacity',day>.3?.97:.9);
+  deckG.setAttribute('display',plaf?'':'none');deckG.setAttribute('opacity',day>.3?.92:.85);
   const lit=day<0.45;W.forEach(e=>e.setAttribute('fill',lit?'url(#win)':'#5f7792'));
   const roof=P(4,4.5,6.5),dx=Math.max(-1,Math.min(1,s.az/90))*60;
   FL.sun.p.setAttribute('d',`M${(roof[0]+dx).toFixed(1)},${(roof[1]-95).toFixed(1)} L${roof[0].toFixed(1)},${roof[1].toFixed(1)}`);
@@ -288,11 +322,16 @@ function frame(t){const dt=Math.min(.1,(t-last)/1000);last=t;
     if(p<0.03){if(f.on){f.dots.forEach(c=>c.setAttribute('opacity',0));f.p.setAttribute('opacity',0);f.on=0;}continue;}
     f.on=1;f.p.setAttribute('opacity',.35);const sp=Math.min(110,12+22*p),gap=Math.max(16,30-2.5*p),n=Math.max(1,Math.min(10,Math.round(f.L/gap)));f.ph=(f.ph+sp*dt)%f.L;
     f.dots.forEach((c,j)=>{if(j>=n){c.setAttribute('opacity',0);return;}const q=f.p.getPointAtLength((f.ph+j*f.L/n)%f.L);c.setAttribute('cx',q.x.toFixed(1));c.setAttribute('cy',q.y.toFixed(1));c.setAttribute('opacity',.95);});}
-  CLOUD.forEach((q,i)=>{if(q.g.getAttribute('display')==='none')return;q.x+=dt*(0.004+i*0.0006);if(q.x>1.15)q.x=-0.25;q.g.setAttribute('transform',`translate(${(q.x*SW).toFixed(1)},${(TOPY+10+q.y*(HZ-TOPY-50)).toFixed(1)}) scale(${q.s})`);});
+  CLOUD.forEach((q,i)=>{if(q.g.getAttribute('display')==='none')return;q.x+=dt*(q.loin?0.0035:0.0075)*(1+(i%3)*.15);
+    const lw=q.w*q.s/SW;if(q.x>1.02)q.x=-lw-.02;
+    /* la base du nuage reste dans la bande : loin = partie haute, près = toute la bande */
+    const yb=q.loin?NUT+12+q.y*(NUB-NUT-12)*.55:NUT+20+q.y*(NUB-NUT-20);
+    q.g.setAttribute('transform',`translate(${(q.x*SW).toFixed(1)},${yb.toFixed(1)}) scale(${q.s})`);});
+  if(deckG.getAttribute('display')!=='none')deck.setAttribute('transform',`translate(${(-((t/1000*1.5)%SW)).toFixed(1)},0)`);
   const gx=CI.gx;
   if(gx==='pluie'||gx==='orage'||gx==='neige'){precip.setAttribute('display','');const neige=gx==='neige';
     DROPS.forEach(q=>{q.y+=dt*q.v*(neige?.09:.9);q.x+=dt*(neige?.01*Math.sin(t/900+q.v*9):.05);if(q.y>1){q.y=0;q.x=Math.random();}if(q.x>1)q.x-=1;
-      const X=q.x*SW,Y=q.y*SH;if(neige){q.e.setAttribute('x1',X);q.e.setAttribute('y1',Y);q.e.setAttribute('x2',X+.1);q.e.setAttribute('y2',Y+.1);q.e.setAttribute('stroke','#fff');q.e.setAttribute('stroke-width',3);}
+      const y0=deckG.getAttribute('display')==='none'?0:DECKY-4,X=q.x*SW,Y=y0+q.y*(SH-y0);if(neige){q.e.setAttribute('x1',X);q.e.setAttribute('y1',Y);q.e.setAttribute('x2',X+.1);q.e.setAttribute('y2',Y+.1);q.e.setAttribute('stroke','#fff');q.e.setAttribute('stroke-width',3);}
       else{q.e.setAttribute('x1',X);q.e.setAttribute('y1',Y);q.e.setAttribute('x2',X-2);q.e.setAttribute('y2',Y+11);q.e.setAttribute('stroke','#a9cdf5');q.e.setAttribute('stroke-width',1.2);}});
     if(gx==='orage'&&t>nextFlash){flash.setAttribute('opacity',.45);setTimeout(()=>flash.setAttribute('opacity',0),90);nextFlash=t+6000+Math.random()*9000;}}
   else precip.setAttribute('display','none');

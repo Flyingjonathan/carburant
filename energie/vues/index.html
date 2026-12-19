@@ -351,9 +351,10 @@ VUES.chaud={t:'Chaudière',acc:['#ff8a3d','#ff5a1f'],topics:['v_chaud'],
   /* tuyaux */
   const pipe=(x,col,dir)=>{S('path',{d:`M${x},18 V8 H${x<50?8:92}`,fill:'none',stroke:'rgba(255,255,255,.1)','stroke-width':3,'stroke-linejoin':'round'},svg);
     return S('path',{d:dir>0?`M${x},18 V8 H${x<50?8:92}`:`M${x<50?8:92},8 H${x} V18`,class:'flow',stroke:col,'stroke-width':3,'stroke-linejoin':'round'},svg);};
-  this.pD=pipe(42,'#ff5a5a',1);this.pR=pipe(58,'#5ab4ff',-1);
-  this.tD=S('text',{x:8,y:16,class:'val2'},svg);S('text',{x:8,y:20.5,class:'lbl'},svg).textContent='départ';
-  this.tR=S('text',{x:92,y:16,'text-anchor':'end',class:'val2'},svg);S('text',{x:92,y:20.5,'text-anchor':'end',class:'lbl'},svg).textContent='retour';
+  /* départ à droite, retour à gauche (choix de Jonathan 19/12/2026) */
+  this.pD=pipe(58,'#ff5a5a',1);this.pR=pipe(42,'#5ab4ff',-1);
+  this.tD=S('text',{x:92,y:16,'text-anchor':'end',class:'val2'},svg);S('text',{x:92,y:20.5,'text-anchor':'end',class:'lbl'},svg).textContent='départ';
+  this.tR=S('text',{x:8,y:16,class:'val2'},svg);S('text',{x:8,y:20.5,class:'lbl'},svg).textContent='retour';
   /* manomètre */
   const pg=S('g',{transform:'translate(16,62)'},svg);S('circle',{r:10,fill:'#18243b',stroke:'rgba(255,255,255,.3)','stroke-width':.8},pg);
   const pol=(a,r)=>[r*Math.cos(a*Math.PI/180),r*Math.sin(a*Math.PI/180)];const ang=v=>135+clamp(v,0,3)/3*270;
