@@ -138,12 +138,12 @@ const CL={0:'arrêt',2:'auto',3:'froid',4:'déshumid.',5:'ventilation',6:'chauff
 const txt=(map,v)=>{if(v==null||v==='')return'–';const n=num(v);if(n!=null&&map[n]!=null)return map[n];return map[String(v).trim().toLowerCase()]||String(v);};
 /* planning de chauffe : message bOS « Chauffage horaire » reçu par MQTT (p = 'lv HH:MM-HH:MM .../we HH:MM-HH:MM', plages confort) ; jamais écrit dans cette page publique */
 const hm2=x=>{const [h,m]=x.split(':').map(Number);return h*60+m;},hhmm=m=>`${Math.floor(m/60)%24}:${String(m%60).padStart(2,'0')}`;
-/* congés (cg = 1) : l'horaire du week-end s'applique tous les jours (20/12/2026) */
-const cong=()=>vrai(V.ch_cg);
-function plages(jour){const p=String(V.ch_p||''),g=(cong()||jour===0||jour===6)?'we':'lv',seg=p.split('/').find(x=>x.trim().startsWith(g));
+/* forçage confort (fc = 1, 20/12/2026) : confort maintenu jusqu'au prochain évènement de l'horaire */
+const force=()=>vrai(V.ch_fc);
+function plages(jour){const p=String(V.ch_p||''),g=(jour===0||jour===6)?'we':'lv',seg=p.split('/').find(x=>x.trim().startsWith(g));
   if(!seg)return null;return seg.trim().slice(2).trim().split(/\s+/).filter(Boolean).map(x=>x.split('-').map(hm2));}
 /* nuit (20/12/2026) : n = 'lv HH:MM/we HH:MM' = début de la nuit ; elle dure jusqu'au premier confort du lendemain */
-function nuitDebut(jour){const n=String(V.ch_n||''),g=(cong()||jour===0||jour===6)?'we':'lv',seg=n.split('/').find(x=>x.trim().startsWith(g));
+function nuitDebut(jour){const n=String(V.ch_n||''),g=(jour===0||jour===6)?'we':'lv',seg=n.split('/').find(x=>x.trim().startsWith(g));
   if(!seg)return null;const t=seg.trim().slice(2).trim();return /^\d{1,2}:\d{2}$/.test(t)?hm2(t):null;}
 function premierConfort(d,k){const j=new Date(d);j.setDate(d.getDate()+k);const p=plages(j.getDay());return p&&p.length?p[0][0]:null;}
 function planning(){
@@ -152,9 +152,13 @@ function planning(){
   const dedans=auj.find(([a,b])=>now>=a&&now<b),hc=V.ch_hc!=null?vrai(V.ch_hc):!!dedans;
   const nuitCalc=nd!=null&&(now>=nd||(c0!=null&&now<c0));
   const hn=!hc&&(V.ch_hn!=null?vrai(V.ch_hn):nuitCalc);
-  const per=(hc?'Confort':hn?'Nuit':'Absence')+(cong()?' · congés':'');
+  const per=force()?'Confort forcé':hc?'Confort':hn?'Nuit':'Absence';
   let txt;
-  if(hc&&dedans)txt=`${nd!=null&&dedans[1]===nd?'nuit':'absence'} à ${hhmm(dedans[1])}`;
+  if(force()){/* fin du forçage = prochain évènement de l'horaire (début ou fin d'une plage confort) */
+    const bornes=auj.flat().filter(x=>x>now&&x<1440).sort((x,y)=>x-y);
+    if(bornes.length)txt=`jusqu'à ${hhmm(bornes[0])}`;
+    else{const c=premierConfort(d,1);txt=c!=null?`jusqu'à demain ${hhmm(c)}`:'';}}
+  else if(hc&&dedans)txt=`${nd!=null&&dedans[1]===nd?'nuit':'absence'} à ${hhmm(dedans[1])}`;
   else if(hn){if(c0!=null&&now<c0)txt=`confort à ${hhmm(c0)}`;
     else for(let k=1;k<=7;k++){const c=premierConfort(d,k);if(c!=null){const j=new Date(d);j.setDate(d.getDate()+k);
       txt=`confort ${k===1?'demain':j.toLocaleDateString('fr-BE',{weekday:'long'})} ${hhmm(c)}`;break;}}}
