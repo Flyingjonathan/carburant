@@ -351,7 +351,7 @@ window.afficher=afficher;
 const KEY='energie-mqtt';
 /* batteries virtuelles calculées par bOS chaque minute (Tasks\\Électricité\\Énergie en direct\\Batteries virtuelles) */
 const VB=[{k:'5',lab:'5 kWh',P:2.56,an:47,kwh:1120},{k:'10',lab:'10 kWh',P:5.12,an:53,kwh:1520},{k:'16',lab:'16 kWh',P:6,an:55,kwh:1650},{k:'32',lab:'32 kWh',P:6,an:57,kwh:1780}];
-const VD={};VB.forEach(b=>VD[b.k]={w:null,soc:null,ej:null,et:null});
+const VD={};VB.forEach(b=>VD[b.k]={w:null,soc:null,ej:null,et:null,kwh:null});
 /* « réseau » : le compteur qui tourne à l'envers (compensation jusqu'au 31/12/2029) vu comme une batterie infinie, sans perte, voiture comprise */
 VD.res={w:null,solde:null,ej:null,et:null};
 const BIL={impj:null,conj:null,impt:null,cont:null};
@@ -376,7 +376,7 @@ function btable(){
   const row=(tb,k,cells,bars)=>{const tr=document.createElement('tr');if(k===bsel)tr.className='sel';tr.onclick=()=>pick(k);
     cells.forEach((t,i)=>{const td=document.createElement('td');td.textContent=t;if(bars&&bars[i]!=null){td.className='bar';td.style.backgroundImage=`linear-gradient(color-mix(in srgb,var(--batt) 22%,transparent),color-mix(in srgb,var(--batt) 22%,transparent))`;td.style.backgroundSize=`${bars[i]}% 60%`;}tr.appendChild(td);});tb.appendChild(tr);};
   const tb=$('btb');tb.innerHTML='';
-  VB.forEach(b=>{const d=VD[b.k];row(tb,b.k,[b.lab,d.soc==null?'–':nf(d.soc)+' %',d.ej==null?'–':f(d.ej,1)+' kWh',d.et==null?'–':f(d.et,1)+' kWh']);});
+  VB.forEach(b=>{const d=VD[b.k];row(tb,b.k,[b.lab,d.kwh!=null?nf(d.kwh/(+b.k)*100)+' % · '+nf(d.kwh,1)+' kWh':d.soc==null?'–':nf(d.soc)+' %',d.ej==null?'–':f(d.ej,1)+' kWh',d.et==null?'–':f(d.et,1)+' kWh']);});
   {const d=VD.res;row(tb,'res',['Réseau',d.solde==null?'–':'solde '+f(d.solde,1)+' kWh',d.ej==null?'–':f(d.ej,1)+' kWh',d.et==null?'–':f(d.et,1)+' kWh']);}
   const t2=$('btb2');t2.innerHTML='';
   row(t2,'0',['aucune','31 %','–'],[null,31,null]);
@@ -441,12 +441,13 @@ function render(){
   }
   else if(bsel!=='0'&&bsel!=='res'&&VD[bsel].soc!=null){
     /* batterie virtuelle : état de charge calculé par bOS, puissance instantanée déduite des mesures du moment */
-    const b=VB.find(x=>x.k===bsel),soc=Math.min(1,Math.max(0,VD[bsel].soc/100)),exp=Math.max(0,pv-house),man=Math.max(0,maison-pv);
-    o.soc=soc;o.batterie=exp>0.03&&soc<0.995?Math.min(exp,b.P):man>0.03&&soc>0.005?-Math.min(man,b.P):0;sim=b.lab;o.cap=+b.k;
+    /* bOS envoie la charge en kWh (3 décimales) : % recalculé dessus, le % reçu est arrondi à l'unité */
+    const b=VB.find(x=>x.k===bsel),kwh=VD[bsel].kwh,soc=Math.min(1,Math.max(0,kwh!=null?kwh/(+bsel):VD[bsel].soc/100)),exp=Math.max(0,pv-house),man=Math.max(0,maison-pv);
+    o.soc=soc;o.batterie=exp>0.03&&soc<0.995?Math.min(exp,b.P):man>0.03&&soc>0.005?-Math.min(man,b.P):0;sim=b.lab;o.cap=+b.k;if(kwh!=null)o.stockKwh=Math.max(0,kwh);
   }
   $('sch').classList.toggle('nobatt',o.soc==null&&o.res==null);
   /* énergie stockée dans la batterie simulée = état de charge × capacité */
-  const stock=o.cap&&o.soc!=null?o.soc*o.cap:null;o.stock=stock;
+  const stock=o.stockKwh!=null?o.stockKwh:o.cap&&o.soc!=null?o.soc*o.cap:null;o.stock=stock;
   $('t-blab').textContent=sim==='Réseau'?'Réserve du réseau':stock!=null?`${nf(stock,1)} / ${o.cap} kWh (simulée)`:sim?`${sim} (simulée)`:'Batterie';
   o.sim=!!sim;
   if(BIL.impj!=null&&BIL.conj>0.05)o.autoDay=Math.max(0,1-Math.max(0,BIL.impj-(sim?VD[bsel].ej||0:0))/BIL.conj);
@@ -474,7 +475,7 @@ function connect(){
       if(k==='bilan'){for(const n in BIL)BIL[n]=fin(kv[n]);}
       else if(k==='batt_c')Object.assign(VD.res,{w:fin(kv.a),solde:fin(kv.b),ej:fin(kv.c),et:fin(kv.d)});
       else{const [b1,b2]=k==='batt_a'?['5','10']:['16','32'];
-        Object.assign(VD[b1],{w:fin(kv.a),soc:fin(kv.b),ej:fin(kv.c),et:fin(kv.d)});Object.assign(VD[b2],{w:fin(kv.e),soc:fin(kv.f),ej:fin(kv.g),et:fin(kv.h)});}
+        Object.assign(VD[b1],{w:fin(kv.a),soc:fin(kv.b),ej:fin(kv.c),et:fin(kv.d),kwh:fin(kv.i)});Object.assign(VD[b2],{w:fin(kv.e),soc:fin(kv.f),ej:fin(kv.g),et:fin(kv.h),kwh:fin(kv.j)});}
       schedule();return;}
     if(k==='etat'){const kv={};msg.toString().split(/[;&]/).forEach(p=>{const i=p.indexOf('=');if(i>0)kv[p.slice(0,i).trim()]=parseFloat(p.slice(i+1).replace(/\s/g,'').replace(',','.'));});
       if(isFinite(kv.pv))S.pv=kv.pv;if(isFinite(kv.maison))S.house=kv.maison;if(isFinite(kv.ve))S.ve=kv.ve;if(isFinite(kv.batterie))S.batt=kv.batterie;if(isFinite(kv.soc))S.soc=kv.soc;if(isFinite(kv.pvj))S.pvj=kv.pvj;if(isFinite(kv.maisonj))S.mj=kv.maisonj;if(isFinite(kv.vej))S.vej=kv.vej;
