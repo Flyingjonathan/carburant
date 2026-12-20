@@ -139,7 +139,7 @@ const txt=(map,v)=>{if(v==null||v==='')return'–';const n=num(v);if(n!=null&&ma
 /* planning de chauffe : message bOS « Chauffage horaire » reçu par MQTT (p = 'lv HH:MM-HH:MM .../we HH:MM-HH:MM', plages confort) ; jamais écrit dans cette page publique */
 const hm2=x=>{const [h,m]=x.split(':').map(Number);return h*60+m;},hhmm=m=>`${Math.floor(m/60)%24}:${String(m%60).padStart(2,'0')}`;
 /* forçage confort (fc = 1, 20/12/2026) : confort maintenu jusqu'au prochain évènement de l'horaire */
-const force=()=>vrai(V.ch_fc);
+const force=()=>vrai(V.ch_fc),forceAbs=()=>vrai(V.ch_fa);/* fa = forçage absence */
 function plages(jour){const p=String(V.ch_p||''),g=(jour===0||jour===6)?'we':'lv',seg=p.split('/').find(x=>x.trim().startsWith(g));
   if(!seg)return null;return seg.trim().slice(2).trim().split(/\s+/).filter(Boolean).map(x=>x.split('-').map(hm2));}
 /* nuit (20/12/2026) : n = 'lv HH:MM/we HH:MM' = début de la nuit ; elle dure jusqu'au premier confort du lendemain */
@@ -152,9 +152,9 @@ function planning(){
   const dedans=auj.find(([a,b])=>now>=a&&now<b),hc=V.ch_hc!=null?vrai(V.ch_hc):!!dedans;
   const nuitCalc=nd!=null&&(now>=nd||(c0!=null&&now<c0));
   const hn=!hc&&(V.ch_hn!=null?vrai(V.ch_hn):nuitCalc);
-  const per=force()?'Confort forcé':hc?'Confort':hn?'Nuit':'Absence';
+  const per=force()?'Confort forcé':forceAbs()?'Absence forcée':hc?'Confort':hn?'Nuit':'Absence';
   let txt;
-  if(force()){/* fin du forçage = prochain évènement de l'horaire (début ou fin d'une plage confort) */
+  if(force()||forceAbs()){/* fin du forçage = prochain évènement de l'horaire (début ou fin d'une plage confort) */
     const bornes=auj.flat().filter(x=>x>now&&x<1440).sort((x,y)=>x-y);
     if(bornes.length)txt=`jusqu'à ${hhmm(bornes[0])}`;
     else{const c=premierConfort(d,1);txt=c!=null?`jusqu'à demain ${hhmm(c)}`:'';}}
