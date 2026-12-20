@@ -333,7 +333,7 @@ function setFlows(f){
   $('fverdict').innerHTML=parts.length?parts.join(', ').replace(/^./,c=>c.toUpperCase())+'.':'Rien ne consomme, rien ne produit.';
   const kv=$('sideKv');kv.innerHTML='';const add=(a,b)=>{const x=document.createElement('span');x.textContent=a;const y=document.createElement('span');y.textContent=b;kv.append(x,y);};
   add('Production solaire',kw(f.pv||0));add('Maison (hors voiture)',kw(home));add('Voiture',kw(f.car||0));add('Achat réseau',kw(imp));add('Vers le réseau',kw(exp));
-  if(isRes)add('Réserve du réseau',nf(f.res,1)+' kWh');else if(hasB)add('Batterie',nf(f.soc*100)+' %');
+  if(isRes)add('Réserve du réseau',nf(f.res,1)+' kWh');else if(hasB)add('Batterie',nf(f.soc*100)+' %'+(f.stock!=null?` (${nf(f.stock,1)} kWh stockés)`:''));
   if(f.day){add('— sur la journée —','');add('Produit',nf(f.day.pv,1)+' kWh');add('Consommé',nf(f.day.cons,1)+' kWh');add('Acheté',nf(f.day.imp,1)+' kWh');}
 }
 /* API pour le futur branchement temps réel (bOS) : afficher({pv, maison, voiture, batterie (+charge / −décharge), soc (0–1)}) en kW */
@@ -343,7 +343,7 @@ function afficher(o){
   const sunHome=Math.min(pv,home),sunCar=Math.min(car,pv-sunHome),sh=sunHome+sunCar;
   const sb=Math.min(pv-sh,bc),gb=bc-sb,bh=Math.min(bd,o.batCar?need-sh:home-sunHome),gh=Math.max(0,need-sh-bh),sg=Math.max(0,pv-sh-sb);
   const carBat=Math.max(0,bh-(home-sunHome));
-  setFlows({pv,home,car,sh,sb,sg,gh,gb,bh,soc:o.soc,res:o.res,carSun:sunCar,carBat,sim:o.sim,autoDay:o.autoDay});
+  setFlows({pv,home,car,sh,sb,sg,gh,gb,bh,soc:o.soc,stock:o.stock,res:o.res,carSun:sunCar,carBat,sim:o.sim,autoDay:o.autoDay});
 }
 window.afficher=afficher;
 
@@ -442,10 +442,12 @@ function render(){
   else if(bsel!=='0'&&bsel!=='res'&&VD[bsel].soc!=null){
     /* batterie virtuelle : état de charge calculé par bOS, puissance instantanée déduite des mesures du moment */
     const b=VB.find(x=>x.k===bsel),soc=Math.min(1,Math.max(0,VD[bsel].soc/100)),exp=Math.max(0,pv-house),man=Math.max(0,maison-pv);
-    o.soc=soc;o.batterie=exp>0.03&&soc<0.995?Math.min(exp,b.P):man>0.03&&soc>0.005?-Math.min(man,b.P):0;sim=b.lab;
+    o.soc=soc;o.batterie=exp>0.03&&soc<0.995?Math.min(exp,b.P):man>0.03&&soc>0.005?-Math.min(man,b.P):0;sim=b.lab;o.cap=+b.k;
   }
   $('sch').classList.toggle('nobatt',o.soc==null&&o.res==null);
-  $('t-blab').textContent=sim==='Réseau'?'Réserve du réseau':sim?`${sim} (simulée)`:'Batterie';
+  /* énergie stockée dans la batterie simulée = état de charge × capacité */
+  const stock=o.cap&&o.soc!=null?o.soc*o.cap:null;o.stock=stock;
+  $('t-blab').textContent=sim==='Réseau'?'Réserve du réseau':stock!=null?`${nf(stock,1)} / ${o.cap} kWh (simulée)`:sim?`${sim} (simulée)`:'Batterie';
   o.sim=!!sim;
   if(BIL.impj!=null&&BIL.conj>0.05)o.autoDay=Math.max(0,1-Math.max(0,BIL.impj-(sim?VD[bsel].ej||0:0))/BIL.conj);
   if(!$('v-sim').hidden)btable();
