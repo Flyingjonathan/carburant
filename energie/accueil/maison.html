@@ -81,7 +81,7 @@ html.emb::after{content:"";position:fixed;left:0;top:0;right:2px;bottom:2px;bord
   </div>
   <div class="c" id="w3"><div class="t">Citerne</div><div class="big" id="gp" style="margin-top:calc(var(--u)*1.6)">–</div><div class="s" id="gl">–</div>
     <svg id="tank" viewBox="0 0 100 56"></svg></div>
-  <div class="c" id="w4"><div class="t">Chauffage</div><div class="big" id="hm" style="font-size:calc(var(--u)*5.2);margin-top:calc(var(--u)*1.4)">–</div><div class="s" id="hp"></div><div id="frise"></div><div class="s" id="hn"></div><div class="s">Clim <b id="clim">–</b><span id="vb"></span></div>
+  <div class="c" id="w4"><div class="t">Chauffage</div><div class="big" id="hm" style="font-size:calc(var(--u)*5.2);margin-top:calc(var(--u)*1.4)">–</div><div class="s" id="hp"></div><div id="frise"></div><div class="s"><span id="hn"></span>Clim <b id="clim">–</b><span id="vb"></span></div>
     <svg id="flame" viewBox="0 0 40 56"><path class="f f1" d="M20 2C23 13 34 18 34 33a14 14 0 0 1-28 0c0-8 5-12 7-19 3 5 2 9 5 11 0-9 2-16 2-23z" fill="url(#fg1)"/>
       <path class="f f2" d="M20 24c2 6 8 9 8 16a8 8 0 0 1-16 0c0-5 4-7 5-11 1 3 3 4 3-5z" fill="url(#fg2)"/>
       <defs><linearGradient id="fg1" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff5a1f" class="st"/><stop offset="1" stop-color="#ffb347" class="st"/></linearGradient>
@@ -140,21 +140,28 @@ const txt=(map,v)=>{if(v==null||v==='')return'–';const n=num(v);if(n!=null&&ma
 const hm2=x=>{const [h,m]=x.split(':').map(Number);return h*60+m;},hhmm=m=>`${Math.floor(m/60)%24}:${String(m%60).padStart(2,'0')}`;
 /* forçage confort (fc = 1, 20/12/2026) : confort maintenu jusqu'au prochain évènement de l'horaire */
 const force=()=>vrai(V.ch_fc),forceAbs=()=>vrai(V.ch_fa);/* fa = forçage absence */
-function plages(jour){const p=String(V.ch_p||''),g=(jour===0||jour===6)?'we':'lv',seg=p.split('/').find(x=>x.trim().startsWith(g));
+/* exception datée (22/12/2026) : v = 'AAAA-MM-JJ/AAAA-MM-JJ HH:MM-HH:MM ...' = plages confort des congés, puis retour automatique à p */
+function plages(d){const jour=d.getDay(),m=String(V.ch_v||'').trim().match(/^(\d{4}-\d\d-\d\d)\/(\d{4}-\d\d-\d\d)\s+(.+)$/);
+  if(m){const j=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    if(j>=m[1]&&j<=m[2])return m[3].trim().split(/\s+/).map(x=>x.split('-').map(hm2));}
+  const p=String(V.ch_p||''),g=(jour===0||jour===6)?'we':'lv',seg=p.split('/').find(x=>x.trim().startsWith(g));
   if(!seg)return null;return seg.trim().slice(2).trim().split(/\s+/).filter(Boolean).map(x=>x.split('-').map(hm2));}
 /* nuit (20/12/2026) : n = 'lv HH:MM/we HH:MM' = début de la nuit ; elle dure jusqu'au premier confort du lendemain */
 function nuitDebut(jour){const n=String(V.ch_n||''),g=(jour===0||jour===6)?'we':'lv',seg=n.split('/').find(x=>x.trim().startsWith(g));
   if(!seg)return null;const t=seg.trim().slice(2).trim();return /^\d{1,2}:\d{2}$/.test(t)?hm2(t):null;}
-function premierConfort(d,k){const j=new Date(d);j.setDate(d.getDate()+k);const p=plages(j.getDay());return p&&p.length?p[0][0]:null;}
+function premierConfort(d,k){const j=new Date(d);j.setDate(d.getDate()+k);const p=plages(j);return p&&p.length?p[0][0]:null;}
 function planning(){
-  const d=new Date(),now=d.getHours()*60+d.getMinutes(),auj=plages(d.getDay());if(!auj)return null;
+  const d=new Date(),now=d.getHours()*60+d.getMinutes(),auj=plages(d);if(!auj)return null;
   const nd=nuitDebut(d.getDay()),c0=auj.length?auj[0][0]:null;
   const dedans=auj.find(([a,b])=>now>=a&&now<b),hc=V.ch_hc!=null?vrai(V.ch_hc):!!dedans;
   const nuitCalc=nd!=null&&(now>=nd||(c0!=null&&now<c0));
   const hn=!hc&&(V.ch_hn!=null?vrai(V.ch_hn):nuitCalc);
   const per=force()?'Confort forcé':forceAbs()?'Absence forcée':hc?'Confort':hn?'Nuit':'Absence';
+  /* l'état réel de bOS contredit le planning reçu : on n'annonce pas de prochain changement faux */
+  const faux=V.ch_hc!=null&&hc!==!!dedans&&!force()&&!forceAbs();
   let txt;
-  if(force()||forceAbs()){/* fin du forçage = prochain évènement de l'horaire (début ou fin d'une plage confort) */
+  if(faux)txt='';
+  else if(force()||forceAbs()){/* fin du forçage = prochain évènement de l'horaire (début ou fin d'une plage confort) */
     const bornes=auj.flat().filter(x=>x>now&&x<1440).sort((x,y)=>x-y);
     if(bornes.length)txt=`jusqu'à ${hhmm(bornes[0])}`;
     else{const c=premierConfort(d,1);txt=c!=null?`jusqu'à demain ${hhmm(c)}`:'';}}
@@ -168,7 +175,7 @@ function planning(){
     else for(let k=1;k<=7;k++){const c=premierConfort(d,k);if(c!=null){const j=new Date(d);j.setDate(d.getDate()+k);
       txt=`confort ${k===1?'demain':j.toLocaleDateString('fr-BE',{weekday:'long'})} ${hhmm(c)}`;break;}}}
   const nuits=[];if(c0!=null&&c0>0)nuits.push([0,c0]);if(nd!=null)nuits.push([nd,1440]);
-  return {auj,nuits,now,hc,hn,per,txt};
+  return {auj:faux?[]:auj,nuits:faux?[]:nuits,now,hc,hn,per,txt};
 }
 function rendre(){
   const a=num(V.a),b=num(V.b),c=num(V.c),d=num(V.d),e=num(V.e),f=num(V.f),g=num(V.g),h=num(V.h),i=num(V.i),j=num(V.j);
@@ -183,7 +190,7 @@ function rendre(){
   const burn=vrai(V.n);document.body.classList.toggle('burn',burn);
   $('flame').style.opacity=burn?1:.28;$('hm').innerHTML=burn?'<span style="color:#ffb347">En chauffe</span>':'Au repos';
   const P=planning(),ci=num(V.ch_ci),mode=V.l!=null?txt(MC,V.l):'Auto';
-  if(P&&mode==='Auto'){$('hp').innerHTML=`<b>${P.per}${ci!=null?' '+nf(ci,1)+'°':''}</b>`;$('hn').textContent=P.txt?'→ '+P.txt:'';
+  if(P&&mode==='Auto'){$('hp').innerHTML=`<b>${P.per}${ci!=null?' '+nf(ci,1)+'°':''}</b>`;$('hn').textContent=P.txt?'→ '+P.txt+' · ':'';
     const seg=(arr,c)=>arr.map(([a,b])=>`<span${c?' class="'+c+'"':''} style="left:${(a/14.4).toFixed(2)}%;width:${((b-a)/14.4).toFixed(2)}%"></span>`).join('');
     $('frise').innerHTML=seg(P.nuits,'n')+seg(P.auj,'')+`<i style="left:${(P.now/14.4).toFixed(2)}%"></i>`;}
   else if(V.l!=null&&mode!=='Auto'){$('hp').innerHTML=`<b>Mode ${mode.toLowerCase()}</b>${ci!=null?' · '+nf(ci,1)+'°':''}`;$('frise').innerHTML='';$('hn').textContent='';}
@@ -225,7 +232,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&client&&!
 })();
 </script>
 <script>/* mise à jour automatique : recharge la page quand une nouvelle version est en ligne (voir energie/outils/maj_version.py) */
-(()=>{const MAJ_VERSION='202612200903';const chk=()=>fetch(new URL('../version.txt',location.href).href+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
+(()=>{const MAJ_VERSION='202612220712';const chk=()=>fetch(new URL('../version.txt',location.href).href+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
  if(!/^\d{12}$/.test(t)||t<=MAJ_VERSION)return;const u=new URL(location.href);if(u.searchParams.get('maj')===t)return;u.searchParams.set('maj',t);location.replace(u.href);}).catch(()=>{});
  setTimeout(chk,15000);setInterval(chk,3*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk();});})();</script>
 </body>

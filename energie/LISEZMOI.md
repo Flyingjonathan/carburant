@@ -26,3 +26,5 @@ calé sur la production 2026 (`energie/donnees/calage.json`, workflow « Énergi
 (installation actuelle, panneaux neufs, objectif 2030 ; batteries simulées ; quand charger la voiture), bilan 2026, prévu / réel.
 Le workflow « Énergie - suivi prévision et production » relève toutes les 30 minutes la prévision et la production du jour sur la
 branche `donnees`. Uniquement de la production solaire : la consommation n'est jamais publiée ici, elle arrive par MQTT.
+
+22/12/2026 - accueil/maison.html : clé `v` du message chauffage = exception datée (`AAAA-MM-JJ/AAAA-MM-JJ HH:MM-HH:MM`), prioritaire sur `p`. Si l'état réel (`hc`) contredit le planning reçu, la tuile n'annonce plus de prochain changement.
