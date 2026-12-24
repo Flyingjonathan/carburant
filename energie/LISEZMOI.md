@@ -29,6 +29,7 @@ branche `donnees`. Uniquement de la production solaire : la consommation n'est j
 
 22/12/2026 - accueil/maison.html : clé `v` du message chauffage = exception datée (`AAAA-MM-JJ/AAAA-MM-JJ HH:MM-HH:MM`), prioritaire sur `p`. Si l'état réel (`hc`) contredit le planning reçu, la tuile n'annonce plus de prochain changement.
 
-24/12/2026 - `energie/mur/` : accueil de l'écran mural (iiyama 15,6", processeur modeste). Une seule page remplace les 4 tuiles du thème GSM : maison, production solaire, température, 5 jours, cartes. Aucune animation ; dernières valeurs gardées sur l'appareil et affichées tout de suite ; `sw.js` met la page en cache. Essai : `#demo&chrono` (valeurs fictives, temps de chargement affiché).
 
 24/12/2026 - Écran mural : `accueil/*.html` et `vues/` passent en mode `lent` sur un Android à 4 coeurs ou moins (forçable avec `&lent`) : même dessin, sans animations d'arrivée, flux à cadence réduite, MQTT chargé après le premier affichage, dernières valeurs gardées sur l'appareil. Les téléphones gardent toutes les animations. Vue `sante` en tuile basse : les cartes en alerte passent devant.
+
+24/12/2026 - `energie/ecran/` : trois pages plein écran du thème bOS « Ecran » : `#vue=maintenant` (flux, trajet de l'énergie du jour, 7 jours), `#vue=soleil` (72 h, conseils), `#vue=batterie` (batteries simulées, compteur 2026). Même serveur MQTT en lecture seule ; démo : `&demo`. L'essai `energie/mur/` a été retiré.

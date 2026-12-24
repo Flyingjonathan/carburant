@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Énergie · écran mural</title>
+<!-- Trois pages plein écran du thème bOS « Ecran » (24/12/2026) : #vue=maintenant | soleil | batterie
+     Aucun chiffre de consommation n'est écrit ici : tout arrive par MQTT (page-lecture). Démo : ajouter &demo.
+     Écran modeste : les points des flux sont des éléments déplacés par le compositeur (transform), rien n'est redessiné en boucle. -->
+<style>
+:root{color-scheme:dark;--u:min(.5vw,.98vh);--ink:#fff;--ink2:#aebbd2;--ink3:#7f8da8;--card:#17233c;--card2:#1f2d4a;--line:#2b3b5c;
+ --sun:#ffc23d;--sun2:#f47230;--home:#7cc4ff;--buy:#5b9dff;--exp:#a996ff;--ev:#3ddc84;--bat:#38d6c4;--bad:#ff7a6b}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:#0d1626;color:var(--ink);font:calc(var(--u)*2.2)/1.28 Inter,Roboto,"Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums;-webkit-tap-highlight-color:transparent;user-select:none}
+#app{position:fixed;inset:0;padding:calc(var(--u)*1.8) calc(var(--u)*2);display:grid;grid-template-rows:auto minmax(0,1fr);gap:calc(var(--u)*1.6);
+ background:radial-gradient(50% 60% at 12% 0,var(--g1,#3a2a1c),transparent 70%),radial-gradient(45% 55% at 95% 10%,var(--g2,#14304a),transparent 70%)}
+header{display:flex;align-items:center;gap:calc(var(--u)*1.6)}
+header .ic{width:calc(var(--u)*6.4);height:calc(var(--u)*6.4);border-radius:calc(var(--u)*1.9);display:grid;place-items:center;background:linear-gradient(135deg,var(--a1,#ffc23d),var(--a2,#f47230))}header .ic svg{width:62%;height:62%}
+h1{font-size:calc(var(--u)*3.9);font-weight:700;letter-spacing:-.015em;line-height:1.05}
+#ph{font-size:calc(var(--u)*2.3);color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#ph b{color:#fff;font-weight:650}
+header .tx{flex:1;min-width:0}#clk{font-size:calc(var(--u)*4.4);font-weight:300;letter-spacing:-.02em}
+#leg{display:flex;gap:calc(var(--u)*2.2);margin-right:calc(var(--u)*2);font-size:calc(var(--u)*2);color:var(--ink2)}#leg i{display:inline-block;width:.8em;height:.8em;border-radius:3px;margin-right:.4em}
+#live{width:calc(var(--u)*1.5);height:calc(var(--u)*1.5);border-radius:50%;background:#8a94a6}#live.ok{background:var(--ev)}#live.old{background:#ffb347}
+.p{position:relative;background:var(--card);border:1px solid var(--line);border-radius:calc(var(--u)*2.6);overflow:hidden;min-width:0;min-height:0}
+.pd{padding:calc(var(--u)*1.7) calc(var(--u)*2.2)}
+.col{display:flex;flex-direction:column}.h{display:flex;justify-content:space-between;align-items:baseline;gap:1em;white-space:nowrap}
+.h b{font-size:calc(var(--u)*2.6);font-weight:650}.h span{color:var(--ink2);font-size:calc(var(--u)*2)}
+.fill{flex:1;min-height:0;width:100%;display:block}
+svg text{font-family:inherit}svg{display:block}
+.big{font-size:calc(var(--u)*5.4);font-weight:700;letter-spacing:-.025em;line-height:1.05;white-space:nowrap}.big small{font-size:.5em;font-weight:500;color:var(--ink2);letter-spacing:0;margin-left:.15em}
+.mut{color:var(--ink2);font-size:calc(var(--u)*2)}
+/* 1. maintenant */
+#v1{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(0,1fr);grid-template-rows:minmax(0,1.12fr) minmax(0,1fr);gap:calc(var(--u)*1.6)}
+#stage{grid-row:1/3;border:0;background:linear-gradient(180deg,var(--s1,#3d77b8),var(--s2,#8dbbe2) 62%,var(--s3,#cfe2f1))}
+#stage canvas{position:absolute;left:0;top:0;will-change:transform}
+#scene{position:absolute;inset:0;width:100%;height:100%}
+.dot{position:absolute;left:0;top:0;width:calc(var(--u)*1.5);height:calc(var(--u)*1.5);margin:calc(var(--u)*-.75) 0 0 calc(var(--u)*-.75);border-radius:50%;will-change:transform;border:2px solid rgba(255,255,255,.75)}
+.tag{position:absolute;background:rgba(11,20,38,.84);border:1px solid rgba(255,255,255,.16);border-left:calc(var(--u)*.6) solid var(--c);border-radius:calc(var(--u)*1.6);padding:calc(var(--u)*1) calc(var(--u)*1.8) calc(var(--u)*1.1) calc(var(--u)*1.5);white-space:nowrap}
+.tag span{display:block;font-size:calc(var(--u)*2);color:#c6d1e4}.tag i{font-style:normal;color:#c6d1e4;font-size:calc(var(--u)*1.9)}
+.tag b{display:block;font-size:calc(var(--u)*5);line-height:1.08;font-weight:700;letter-spacing:-.025em}.tag b small{font-size:.5em;font-weight:500;margin-left:.15em}
+/* 2. soleil */
+#v2{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:calc(var(--u)*1.6)}
+#cards2{display:grid;grid-template-columns:1.1fr 1.25fr 1fr .95fr;gap:calc(var(--u)*1.6)}
+.tip{display:flex;gap:calc(var(--u)*1.5);align-items:center;padding:calc(var(--u)*1.5) calc(var(--u)*1.8);min-height:calc(var(--u)*15.5)}
+.bub{flex:none;width:calc(var(--u)*6.6);height:calc(var(--u)*6.6);border-radius:calc(var(--u)*2);display:grid;place-items:center;background:color-mix(in srgb,var(--c) 22%,#17233c);color:var(--c)}.bub svg{width:62%;height:62%}
+.tip .t{font-size:calc(var(--u)*2);color:var(--ink2)}.tip b{display:block;font-size:calc(var(--u)*2.75);font-weight:650;line-height:1.18}.tip .s{font-size:calc(var(--u)*1.95);color:var(--ink2);margin-top:.15em}
+.st{display:flex;align-items:center;gap:calc(var(--u)*.7);margin-top:calc(var(--u)*.7);font-size:calc(var(--u)*2);color:var(--ink2)}.st button{width:calc(var(--u)*4.8);height:calc(var(--u)*4.4);border-radius:calc(var(--u)*1.2);border:0;background:#2b3d60;color:#fff;font:600 calc(var(--u)*2.8)/1 inherit;font-size:calc(var(--u)*2.8)}.st em{font-style:normal;color:#fff;font-weight:650;min-width:3em;text-align:center}
+#cur{position:absolute;top:0;left:0;display:none;pointer-events:none;background:#0b1426;border:1px solid #60739a;border-radius:calc(var(--u)*1.2);padding:calc(var(--u)*.8) calc(var(--u)*1.4);font-size:calc(var(--u)*2.1);line-height:1.35;white-space:nowrap;z-index:3}#curl{position:absolute;top:0;width:2px;background:#fff;display:none;pointer-events:none;z-index:2}
+/* 3. batterie */
+#v3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.18fr);gap:calc(var(--u)*1.6)}
+.chips{display:flex;gap:calc(var(--u)*.9);margin-top:calc(var(--u)*1.2)}.chips button{flex:1;height:calc(var(--u)*6);border-radius:calc(var(--u)*1.6);border:1px solid var(--line);background:var(--card2);color:#dce5f4;font:inherit;font-weight:600;font-size:calc(var(--u)*2.3);padding:0}.chips button[aria-pressed=true]{background:#167e76;border-color:#38d6c4;color:#fff}
+#bz{display:grid;grid-template-columns:calc(var(--u)*24) 1fr;gap:calc(var(--u)*2.6);align-items:center;margin:calc(var(--u)*1.4) 0;height:calc(var(--u)*31);flex:none}
+#bat{width:100%;height:100%}.sts{display:grid;gap:calc(var(--u)*1.1);min-width:0;height:100%;grid-auto-rows:1fr}.sts div{background:var(--card2);border-radius:calc(var(--u)*1.6);border-left:calc(var(--u)*.6) solid var(--c,var(--bat));padding:0 calc(var(--u)*2);display:flex;flex-direction:column;justify-content:center}.sts b{display:block;font-size:calc(var(--u)*3.7);line-height:1.08;font-weight:700;letter-spacing:-.02em}.sts span{color:var(--ink2);font-size:calc(var(--u)*2)}
+.k4{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(var(--u)*1.2);margin-top:calc(var(--u)*1.2)}.k4 div{background:var(--card2);border-radius:calc(var(--u)*1.6);padding:calc(var(--u)*.9) calc(var(--u)*1.4)}.k4 span{color:var(--ink2);font-size:calc(var(--u)*1.9)}.k4 b{display:block;font-size:calc(var(--u)*3);font-weight:650;line-height:1.15;white-space:nowrap}
+#msg{position:fixed;left:50%;bottom:calc(var(--u)*4);transform:translateX(-50%);display:none;background:#0b1426;border:1px solid #60739a;border-radius:14px;padding:.8em 1.4em;z-index:9}
+dialog{border:0;border-radius:18px;padding:20px;width:min(92vw,400px);background:#16223a;color:#fff;font-size:16px;margin:auto}dialog p{font-size:14px;color:#c3cddd;margin:6px 0 10px}dialog label{display:block;font-size:14px;margin:8px 0 3px}dialog input{width:100%;font:inherit;padding:10px;border-radius:10px;border:1px solid #3a4a6a;background:#0d1626;color:#fff}dialog menu{display:flex;justify-content:flex-end;gap:8px;padding:0;margin-top:14px}dialog button{font:inherit;padding:10px 16px;border-radius:10px;border:0;background:#2a3a5a;color:#fff}
+[hidden]{display:none!important}
+/* bOS trace un liseré gris de 2 px en haut et à gauche des tuiles web : même trait à droite et en bas */
+html.emb::after{content:"";position:fixed;left:0;top:0;right:2px;bottom:2px;border-right:2px solid #9a9a9a;border-bottom:2px solid #9a9a9a;pointer-events:none;z-index:99}
+</style>
+<script>if(window.self!==window.top)document.documentElement.classList.add("emb")</script>
+</head>
+<body>
+<div id="app">
+ <header><div class="ic" id="ic"></div><div class="tx"><h1 id="ti"></h1><div id="ph">&nbsp;</div></div><div id="leg"></div><div id="live"></div><div id="clk"></div></header>
+ <div id="v1" hidden>
+  <div class="p" id="stage"><svg id="scene" preserveAspectRatio="xMidYMid meet"></svg>
+   <div class="tag" id="g-auto" style="left:2.4%;top:3.6%;--c:var(--ev)"><span>Autonomie en ce moment</span><b id="n-auto">–</b><i id="s-auto">&nbsp;</i></div>
+   <div class="tag" id="g-sun" style="right:2.4%;top:3.6%;--c:var(--sun)"><span>Soleil</span><b id="n-sun">–</b><i id="s-sun">&nbsp;</i></div>
+   <div class="tag" id="g-grid" style="left:2.4%;bottom:4%;--c:var(--buy)"><span id="l-grid">Réseau</span><b id="n-grid">–</b><i id="s-grid">&nbsp;</i></div>
+   <div class="tag" id="g-home" style="left:37%;bottom:4%;--c:var(--home)"><span>Maison</span><b id="n-home">–</b><i>hors voiture</i></div>
+   <div class="tag" id="g-car" style="right:2.4%;bottom:4%;--c:var(--ev)"><span>Voiture</span><b id="n-car">–</b><i id="s-car">&nbsp;</i></div></div>
+  <div class="p pd col"><div class="h"><b>Le trajet de l'énergie, aujourd'hui</b></div><svg class="fill" id="sank"></svg></div>
+  <div class="p pd col"><div class="h"><b>7 derniers jours</b><span><i style="color:var(--sun);font-style:normal">■</i> produit &nbsp;<i style="color:var(--home);font-style:normal">■</i> consommé</span></div><svg class="fill" id="sem"></svg></div>
+ </div>
+ <div id="v2" hidden>
+  <div class="p" id="cp"><svg id="ch" style="width:100%;height:100%;touch-action:none"></svg><div id="curl"></div><div id="cur"></div></div>
+  <div id="cards2"></div>
+ </div>
+ <div id="v3" hidden>
+  <div class="p pd col"><div class="h"><b>Et avec une batterie ?</b><span>simulée sur tes vraies mesures</span></div><div class="chips" id="chips"></div>
+   <div id="bz"><svg id="bat" viewBox="0 0 200 250"></svg><div class="sts" id="sts"></div></div>
+   <div class="h"><b>Autonomie sur une année</b><span><i style="color:var(--home);font-style:normal">■</i> panneaux actuels &nbsp;<i style="color:var(--bat);font-style:normal">■</i> objectif 2030</span></div><svg class="fill" id="aut"></svg></div>
+  <div class="p pd col"><div class="h"><b>Ton compteur 2026</b><span id="cn"></span></div><div style="display:flex;align-items:flex-end;gap:calc(var(--u)*2)"><div class="big" id="cb">–</div><div class="mut" id="cs" style="padding-bottom:.3em"></div></div>
+   <svg class="fill" id="cpt" style="margin-top:calc(var(--u)*1)"></svg><div class="k4" id="ck"></div></div>
+ </div>
+</div>
+<div id="msg">Touchez ici pour activer les valeurs en direct</div>
+<dialog id="dlg"><form method="dialog"><b>Valeurs en direct</b><p>Utilisateur en lecture seule. Les réglages restent sur cet écran.</p><label for="c-host">Serveur</label><input id="c-host"><label for="c-user">Utilisateur</label><input id="c-user"><label for="c-pass">Mot de passe</label><input id="c-pass" type="password"><menu><button value="no">Annuler</button><button value="ok">Enregistrer</button></menu></form></dialog>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg',Q=new URLSearchParams(location.hash.slice(1)),DEMO=Q.has('demo'),VUE=({soleil:2,batterie:3})[Q.get('vue')]||1;
+const el=(t,a,p,x)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);if(x!=null)e.textContent=x;return e;};
+const NF=[0,1,2].map(d=>new Intl.NumberFormat('fr-BE',{maximumFractionDigits:d,minimumFractionDigits:d})),nf=(x,d=0)=>NF[d].format(x),kwh=(x,d)=>nf(x,d??(Math.abs(x)<100?1:0))+'\u00a0kWh',sg=(x,d=0)=>(x<0?'−':'+')+nf(Math.abs(x),d);
+const M={},put=(id,h)=>{if(M[id]!==h){M[id]=h;$(id).innerHTML=h;}};
+const num=v=>{if(v==null||v==='')return null;const x=parseFloat(String(v).replace(/\s/g,'').replace(',','.'));return isFinite(x)?x:null;};
+const LS=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v));}catch(e){return null;}};
+const pad=n=>String(n).padStart(2,'0'),jour=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`,clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const U=()=>Math.min(innerWidth*.005,innerHeight*.0098);
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function toile(id){const S=$(id),W=S.clientWidth,H=S.clientHeight;if(!(W>60&&H>40))return null;S.textContent='';S.setAttribute('viewBox',`0 0 ${W} ${H}`);const u=U();
+  return{S,W,H,u,tx:(x,y,s,o={},p)=>el('text',Object.assign({x,y,'font-size':(u*2).toFixed(1),fill:'#aebbd2'},o),p||S,s),ln:(x1,y1,x2,y2,c,o={})=>el('line',Object.assign({x1,y1,x2,y2,stroke:c},o),S)};}
+const IC={bolt:'<path d="M13 2 4 14h6l-1 8 9-12h-6z" fill="#fff"/>',sun:'<circle cx="12" cy="12" r="4.6" fill="#fff"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1" stroke="#fff" stroke-width="2" stroke-linecap="round"/>',bat:'<rect x="6" y="4.5" width="12" height="17" rx="2.5" fill="none" stroke="#fff" stroke-width="2"/><path d="M10 2.5h4" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M9 18v-5h6v5z" fill="#fff"/>',
+ wash:'<g fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="2.5"/><circle cx="12" cy="13" r="4.5"/><path d="M7.5 6.5h2"/></g>',car:'<g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 16h16v-3.5l-2.2-4.5H6.2L4 12.5z"/><circle cx="8" cy="17.5" r="1.6"/><circle cx="16" cy="17.5" r="1.6"/></g>',home:'<path d="M4 11.5 12 5l8 6.5V20h-5.5v-5h-5v5H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',cible:'<g fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></g>'};
+const TETE={1:['Énergie maintenant',IC.bolt,'#ffc23d','#f47230','#3a2a1c','#14304a'],2:['Soleil à venir',IC.sun,'#ffd257','#ff8a3d','#40301a','#1b2f52'],3:['Batterie et bilan',IC.bat,'#38d6c4','#3a8dff','#123a3d','#1f2a52']}[VUE];
+$('ti').textContent=TETE[0];$('ic').innerHTML=`<svg viewBox="0 0 24 24">${TETE[1]}</svg>`;['--a1','--a2','--g1','--g2'].forEach((k,i)=>document.documentElement.style.setProperty(k,TETE[i+2]));$('v'+VUE).hidden=false;if(VUE===2)$('leg').innerHTML=[['soleil prévu','#ffc23d'],['déjà produit','#3ddc84'],['maison','#7cc4ff'],['si ciel dégagé','#8593ad']].map(([a,c])=>`<span><i style="background:${c}"></i>${a}</span>`).join('');
+const LATr=50.69*Math.PI/180,rad=Math.PI/180;
+function soleilPos(d){const J=d.valueOf()/864e5+2440587.5-2451545,M=(357.5291+0.98560028*J)*rad,C=(1.9148*Math.sin(M)+0.02*Math.sin(2*M))*rad,L=M+C+102.9372*rad+Math.PI,
+  dec=Math.asin(Math.sin(23.4397*rad)*Math.sin(L)),ra=Math.atan2(Math.sin(L)*Math.cos(23.4397*rad),Math.cos(L)),th=(280.16+360.9856235*J)*rad+5.25*rad-ra;
+  const h=Math.asin(Math.sin(LATr)*Math.sin(dec)+Math.cos(LATr)*Math.cos(dec)*Math.cos(th)),az=Math.atan2(Math.sin(th),Math.cos(th)*Math.sin(LATr)-Math.tan(dec)*Math.cos(LATr));return{h:h/rad,az:az/rad};}
+
+/* ================= état (repris de la dernière visite si l'appli garde la mémoire) ================= */
+const V=(!DEMO&&LS('ecran-v'))||{};let T=0;const g=(t,k)=>V[t]?num(V[t][k]):null;
+let CAL=LS('ecran-cal'),PREV=null,SUIVI=null;{const m=LS('ecran-prev');if(m&&Date.now()-m.t<6*36e5)PREV=m;}
+const ST=Object.assign({batt:'10',vsoc:50,vobj:80},LS('ecran-reg')||{}),garde=()=>LS('ecran-reg',ST);
+/* ================= 1. MAINTENANT ================= */
+let SC=null;
+function decor(){
+ const svg=$('scene');
+const S=10,c30=Math.cos(Math.PI/6),s30=0.5;
+const P=(x,y,z)=>[(x-y)*c30*S,(x+y)*s30*S-z*S];
+const pts=a=>a.map(p=>P(...p).map(v=>v.toFixed(1)).join(',')).join(' ');
+const poly=(a,fill,par,extra={})=>el('polygon',Object.assign({points:pts(a),fill},extra),par);
+const defs2=el('defs',{},svg);
+const win=el('linearGradient',{id:'win',x1:0,y1:0,x2:0,y2:1},defs2);el('stop',{offset:0,'stop-color':'#ffd58a'},win);el('stop',{offset:1,'stop-color':'#ff9e45'},win);
+const ground=el('g',{},svg);
+const lawn=poly([[-14,-2,0],[15,-2,0],[15,16,0],[-14,16,0]],'#3f6a3a',ground);
+poly([[-14,16,0],[15,16,0],[15,16,-0.8],[-14,16,-0.8]],'#2c4a29',ground);poly([[15,-2,0],[15,16,0],[15,16,-0.8],[15,-2,-0.8]],'#355a31',ground);
+poly([[8.4,6,0],[12.6,6,0],[12.6,14,0],[8.4,14,0]],'#8f969e',ground);
+poly([[-3,6.6,0],[8.4,6.6,0],[8.4,8.2,0],[-3,8.2,0]],'#9aa1a9',ground);
+const B=el('g',{},svg);
+poly([[-4,6,0],[0,6,0],[0,6,5],[-4,6,5]],'#b3aca2',B);poly([[-4,6,5],[0,6,5],[0,3,8],[-4,3,8]],'#5a5e65',B);poly([[-4,0,0],[-4,6,0],[-4,6,5],[-4,3,8],[-4,0,5]],'#a39c92',B);
+const H=el('g',{},svg);
+poly([[0,6,0],[8,6,0],[8,6,5],[0,6,5]],'#efe6d9',H);
+poly([[8,0,0],[8,6,0],[8,6,5],[8,3,8],[8,0,5]],'#d9cfc2',H);
+poly([[0,6,5],[8,6,5],[8,3,8],[0,3,8]],'#4a4f57',H);poly([[0,6,5],[8,6,5],[8,6.2,4.8],[0,6.2,4.8]],'#2f3338',H);
+const W=[];const fen=(x0,x1,z0,z1)=>{W.push(poly([[x0,6.01,z0],[x1,6.01,z0],[x1,6.01,z1],[x0,6.01,z1]],'#5f7792',H));poly([[x0,6.01,z0],[x1,6.01,z0],[x1,6.01,z0+0.15],[x0,6.01,z0+0.15]],'#fff',H,{opacity:.6});};
+fen(0.8,2.6,2.8,4.4);fen(3.4,5.2,2.8,4.4);fen(6,7.4,2.8,4.4);fen(0.8,2.6,0.7,2.3);fen(5.6,7.4,0.7,2.3);
+poly([[3.4,6.01,0],[4.8,6.01,0],[4.8,6.01,2.4],[3.4,6.01,2.4]],'#6b4f3a',H);
+W.push(poly([[8.01,2.2,1.2],[8.01,3.8,1.2],[8.01,3.8,3],[8.01,2.2,3]],'#5f7792',H));
+const PV=el('g',{},svg);
+for(let r=0;r<3;r++)for(let c=0;c<7;c++){const x0=0.45+c*1.05,x1=x0+0.95,t0=0.12+r*0.3,t1=t0+0.27;const A=(x,t)=>[x,6-3*t,5+3*t];
+  poly([A(x0,t0),A(x1,t0),A(x1,t1),A(x0,t1)],'#1d3557',PV,{stroke:'#8aa6c8','stroke-width':.5});}
+const pvShine=poly([[0.4,5.6,5.4],[7.8,5.6,5.4],[7.8,3.35,7.65],[0.4,3.35,7.65]],'#fff',PV,{opacity:0});
+const G=el('g',{},svg);
+poly([[8,6,0],[12.4,6,0],[12.4,6,3.2],[8,6,3.2]],'#e4dbce',G);poly([[12.4,1.5,0],[12.4,6,0],[12.4,6,3.2],[12.4,1.5,3.2]],'#cbc1b4',G);
+poly([[8,1.5,3.2],[12.4,1.5,3.2],[12.4,6,3.2],[8,6,3.2]],'#5b6068',G);poly([[8.6,6.01,0],[11.8,6.01,0],[11.8,6.01,2.5],[8.6,6.01,2.5]],'#a8a29a',G);
+for(let i=1;i<5;i++)poly([[8.6,6.02,i*0.5],[11.8,6.02,i*0.5],[11.8,6.02,i*0.5+0.05],[8.6,6.02,i*0.5+0.05]],'#8d877f',G);
+poly([[12.41,6.6,0.9],[12.41,7.2,0.9],[12.41,7.2,2],[12.41,6.6,2]],'#30343a',G);
+const borneLed=el('circle',{r:2.2,fill:'#3a3f45'},G);{const [x,y]=P(12.41,6.9,1.7);borneLed.setAttribute('cx',x);borneLed.setAttribute('cy',y);}
+const V=el('g',{},svg);
+(function car(x0,y0){const L=4.4,Wd=2,hb=0.9;
+  poly([[x0+Wd,y0,0.35],[x0+Wd,y0+L,0.35],[x0+Wd,y0+L,hb],[x0+Wd,y0,hb]],'#23262c',V);
+  poly([[x0,y0+L,0.35],[x0+Wd,y0+L,0.35],[x0+Wd,y0+L,hb],[x0,y0+L,hb]],'#1a1c21',V);
+  poly([[x0,y0,hb],[x0+Wd,y0,hb],[x0+Wd,y0+L,hb],[x0,y0+L,hb]],'#2e323a',V);
+  poly([[x0+0.25,y0+1,hb],[x0+Wd-0.25,y0+1,hb],[x0+Wd-0.3,y0+1.4,1.45],[x0+0.3,y0+1.4,1.45]],'#4d5b70',V);
+  poly([[x0+0.3,y0+1.4,1.45],[x0+Wd-0.3,y0+1.4,1.45],[x0+Wd-0.3,y0+3.1,1.45],[x0+0.3,y0+3.1,1.45]],'#262a31',V);
+  poly([[x0+Wd-0.3,y0+3.1,1.45],[x0+Wd-0.3,y0+1.4,1.45],[x0+Wd-0.25,y0+1,hb],[x0+Wd-0.25,y0+3.6,hb]],'#4d5b70',V);
+  poly([[x0+0.3,y0+3.1,1.45],[x0+Wd-0.3,y0+3.1,1.45],[x0+Wd-0.25,y0+3.6,hb],[x0+0.25,y0+3.6,hb]],'#3d4858',V);
+  [[x0+Wd,y0+0.9],[x0+Wd,y0+3.5]].forEach(([x,y])=>{const [cx,cy]=P(x,y,0.35);el('ellipse',{cx,cy,rx:5.5,ry:6,fill:'#0c0d0f',stroke:'#3a3f47','stroke-width':.8},V);el('ellipse',{cx,cy,rx:2.6,ry:2.9,fill:'#8d939c'},V);});})(9.4,7.4);
+const T=el('g',{},svg);
+(function tower(x,y){const top=[x,y,9],c='#c4ccd6';
+  [[x-0.8,y,0],[x+0.8,y,0],[x,y-0.8,0],[x,y+0.8,0]].forEach(b=>{const a=P(...b),t=P(...top);el('line',{x1:a[0],y1:a[1],x2:t[0],y2:t[1],stroke:c,'stroke-width':1.3},T);});
+  [[3,1.4],[6,1.0],[8,1.6]].forEach(([z,w])=>{const a=P(x-w,y,z),b=P(x+w,y,z);el('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:c,'stroke-width':1.3},T);});})(-10,12);
+const WA=P(-11.6,12,8),WB=P(0,6,4.6),WQ=`Q${(WA[0]+WB[0])/2},${(WA[1]+WB[1])/2+28}`;
+el('path',{d:`M${WA} ${WQ} ${WB}`,fill:'none',stroke:'#9aa6b4','stroke-width':1,opacity:.8},T);
+
+
+ const vert=el('g',{},svg);const arbre=(x,y,t)=>{const [a,b]=P(x,y,0),G=el('g',{transform:`translate(${a},${b}) scale(${t})`},vert);el('ellipse',{cx:3,cy:1,rx:15,ry:6,fill:'#16301c',opacity:.35},G);el('rect',{x:-1.8,y:-13,width:3.6,height:14,rx:1.2,fill:'#5d4632'},G);[[0,-24,12.5,'#2f6b3a'],[-6,-19,9,'#2a6034'],[7,-18,8.5,'#28592f'],[-2,-30,9.5,'#3b7d45'],[-4,-32,5,'#4c9455']].forEach(([cx,cy,r,f])=>el('circle',{cx,cy,r,fill:f},G));};
+ arbre(-10.6,-.2,1);arbre(-6.6,14,.85);arbre(-11.6,5.6,.7);
+ for(let i=0;i<7;i++){const [a,b]=P(1.1+i*.95-(i>2?0:.2),7.05,0);if(i===3||i===2)continue;el('circle',{cx:a,cy:b-3,r:4.4,fill:i%2?'#34713c':'#2d6435'},vert);el('circle',{cx:a-1.2,cy:b-5,r:1.1,fill:'#ffd1e0'},vert);}
+ const roof=P(4,4.5,6.5);
+ const F={sun:`M${roof[0]+118},${roof[1]-92} L${roof[0]+4},${roof[1]-2}`,achat:`M${WA} ${WQ} ${WB}`,envoi:`M${WB} ${WQ} ${WA}`,car:'M'+[[12.41,6.9,1.6],[12.41,7.6,1.1],[11.4,8.6,.9]].map(p=>P(...p)).join(' L'),toit:'M'+[[4,4.5,6.5],[4,5.2,3.6],[4,6,2.2]].map(p=>P(...p)).join(' L')},TR={};
+ const co={sun:'#ffc23d',achat:'#5b9dff',envoi:'#a996ff',car:'#3ddc84',toit:'#ffc23d'};
+ for(const k in F)TR[k]=el('path',{d:F[k],fill:'none',stroke:co[k],'stroke-width':k==='sun'?3.4:2.6,'stroke-linecap':'round',opacity:0},svg);
+ const vb=[-262,-150,470,330];svg.setAttribute('viewBox',vb.join(' '));
+ return{svg,W,lawn,vert,ground,borneLed,TR,co,vb,dots:{},night:null};}
+/* points des flux : trajectoire échantillonnée une fois, puis animée par le compositeur */
+function flux(k,pw,max){const on=pw>.03,tr=SC.TR[k],n=on?Math.max(2,Math.min(6,Math.round(tr.getTotalLength()/34))):0,dur=on?Math.round(clamp(3.6-2.4*Math.sqrt(pw/max),1,3.6)*2)/2:0,key=n+'|'+dur+'|'+SC.k;
+ if(SC.dots[k]&&SC.dots[k].key===key)return;(SC.dots[k]?.e||[]).forEach(e=>e.remove());tr.setAttribute('opacity',on?.55:0);const e=[];
+ if(on){const L=tr.getTotalLength(),m=SC.map,K=[];for(let i=0;i<=16;i++){const p=tr.getPointAtLength(L*i/16),q=m(p.x,p.y);K.push({transform:`translate(${q[0].toFixed(1)}px,${q[1].toFixed(1)}px)`,opacity:i===0||i===16?0:1});}
+  for(let j=0;j<n;j++){const d=document.createElement('div');d.className='dot';d.style.background=SC.co[k];$('stage').insertBefore(d,$('g-auto'));d.animate(K,{duration:dur*1000,iterations:Infinity,delay:-dur*1000*j/n});e.push(d);}}
+ SC.dots[k]={key,e};}
+function mesurer(){const b=$('stage'),W=b.clientWidth,H=b.clientHeight,v=SC.vb,s=Math.min(W/v[2],H/v[3]),ox=(W-v[2]*s)/2,oy=(H-v[3]*s)/2;SC.k=W+'x'+H;SC.map=(x,y)=>[ox+(x-v[0])*s,oy+(y-v[1])*s];}
+/* ciel : dégradé selon la hauteur du soleil, nuages peints une fois puis déplacés lentement */
+let NUA=null;function ciel(){const s=soleilPos(new Date()),h=s.h,d=clamp((h+6)/12,0,1),mix=(a,b,t)=>'rgb('+a.map((v,i)=>Math.round(v+(b[i]-v)*t))+')',lum=(PREV&&PREV.cc!=null)?PREV.cc/100:.5,
+  J=[[52,112,184],[126,178,224],[206,226,240]],G=[[92,110,136],[142,158,178],[190,200,212]],N=[[9,17,38],[20,33,64],[38,52,84]],C=[[58,66,122],[212,128,108],[250,196,146]],cr=clamp(1-Math.abs(h-1)/7,0,1);
+  ['--s1','--s2','--s3'].forEach((k,i)=>{const jr=J[i].map((v,j)=>v+(G[i][j]-v)*Math.max(0,lum-.45)*1.6);const b=N[i].map((v,j)=>v+(jr[j]-v)*d);const c=b.map((v,j)=>v+(C[i][j]-v)*cr*.75*(1-lum*.6));$('stage').style.setProperty(k,'rgb('+c.map(Math.round)+')');});
+  SC.W.forEach(e=>e.setAttribute('fill',h<4?'url(#win)':'#5f7792'));SC.lawn.setAttribute('fill',mix([26,46,36],[74,122,66],d));SC.vert.style.filter=`brightness(${(.5+.5*d).toFixed(2)})`;SC.ground.style.filter=`brightness(${(.75+.25*d).toFixed(2)})`;
+  const key=(d>.5)+'|'+Math.round(lum*4)+'|'+SC.k;if(NUA===key)return;NUA=key;$('stage').querySelectorAll('canvas').forEach(c=>c.remove());
+  const W=$('stage').clientWidth,H=$('stage').clientHeight;let sd=11;const r=()=>(sd=sd*16807%2147483647)/2147483647;
+  if(d<.4){const c=document.createElement('canvas');c.width=W;c.height=Math.round(H*.6);const x=c.getContext('2d');for(let i=0;i<110;i++){x.fillStyle=`rgba(255,255,255,${(.25+r()*.6)*(1-lum*.7)})`;x.beginPath();x.arc(r()*W,r()*H*.55,r()*1.5+.4,0,7);x.fill();}$('stage').prepend(c);}
+  const n=1+Math.round(lum*5);for(let i=0;i<n;i++){const w=Math.round(W*(.26+r()*.2)),hh=Math.round(w*.42),c=document.createElement('canvas');c.width=w;c.height=hh;const x=c.getContext('2d');x.filter=`blur(${Math.round(w/60)}px)`;
+   const base=hh*.74,lgt=d>.5?(lum>.8?[222,228,236]:[255,255,255]):[84,98,128],om=d>.5?(lum>.8?[150,162,180]:[190,206,226]):[40,50,76];
+   const gr=x.createLinearGradient(0,hh*.1,0,base);gr.addColorStop(0,`rgb(${lgt})`);gr.addColorStop(1,`rgb(${om})`);x.fillStyle=gr;x.beginPath();for(let j=0;j<7;j++){const q=j/6,R=hh*(.13+.2*Math.sin(Math.PI*q)*(.8+r()*.4));x.moveTo(w*(.16+.68*q)+R,base-R*.8);x.arc(w*(.16+.68*q),base-R*.8,R,0,7);}x.rect(w*.14,base-hh*.12,w*.72,hh*.12);x.fill();
+   c.style.top=(H*(.02+r()*.2))+'px';c.style.opacity=d>.5?.92:.7;$('stage').prepend(c);const x0=-w,x1=W,du=(150+r()*120)*1000;c.animate([{transform:`translateX(${x0}px)`},{transform:`translateX(${x1}px)`}],{duration:du,iterations:Infinity,delay:-du*(i+.35+r()*.3)/n});}
+}
+const kW=(id,x)=>put(id,`${nf(Math.abs(x)<.05?0:x,1)}<small>kW</small>`);
+function v1(){
+ if(!SC){SC=decor();}mesurer();ciel();
+ const pv0=g('etat','pv');if(pv0==null){put('ph','Les mesures arrivent…');sankey();semaine();return;}
+ const pv=Math.max(0,pv0/1e3),ho=Math.max(0,(g('etat','maison')||0)/1e3),ve=Math.max(0,(g('etat','ve')||0)/1e3),m=Math.max(0,ho-ve),imp=Math.max(0,ho-pv),exp=Math.max(0,pv-ho),au=ho>.02?Math.min(1,pv/ho):1;
+ kW('n-sun',pv);kW('n-home',m);kW('n-car',ve);put('n-auto',nf(au*100)+'<small>%</small>');put('s-auto',au>.995?'le soleil suffit':au<.02?'tout vient du réseau':'couvert par le soleil');
+ const ps=g('etat','pvj');put('s-sun',ps!=null?`${kwh(ps)} aujourd'hui`:'&nbsp;');put('l-grid',exp>.05?'Envoyé au réseau':'Acheté au réseau');kW('n-grid',exp>.05?exp:imp);$('g-grid').style.setProperty('--c',exp>.05?'var(--exp)':'var(--buy)');
+ const f=g('v_elec','j');put('s-grid',f?`${nf(f,1)} Hz · ${nf(g('v_elec','i')||0)} V`:'&nbsp;');
+ const vj=g('etat','vej');put('s-car',ve>.05?(pv-m>.1?(pv-m>=ve-.05?'charge au soleil':'soleil + réseau'):'charge sur le réseau'):vj>.05?`${kwh(vj)} chargés aujourd'hui`:'pas en charge');
+ flux('sun',pv,4.6);flux('toit',Math.min(pv,ho),4.6);flux('achat',imp,8);flux('envoi',exp,4.6);flux('car',ve,7.4);SC.borneLed.setAttribute('fill',ve>.05?'#3ddc84':'#3a3f45');
+ const b=x=>`<b>${nf(x,1)} kW</b>`;put('ph',exp>.05?`Le soleil couvre toute la maison${ve>.05?' et la voiture':''}, ${b(exp)} partent sur le réseau.`:pv>.05?`Le soleil fournit ${b(pv)}, le réseau ajoute ${b(imp)}.`:`Pas de soleil : la maison tire ${b(imp)} du réseau${ve>.05?`, dont ${b(ve)} pour la voiture`:''}.`);
+ sankey();semaine();}
+function sankey(){
+ const pj=g('etat','pvj'),mj=g('etat','maisonj'),vj=Math.max(0,g('etat','vej')||0),ij=g('bilan','impj');const key=[pj,mj,vj,ij,innerWidth,innerHeight].join();if(M.sk===key)return;const c=toile('sank');if(!c)return;M.sk=key;const {S,W,H,u,tx}=c;
+ if(pj==null||mj==null){tx(W/2,H/2,'En attente des compteurs du jour',{'text-anchor':'middle'});return;}
+ const ach=ij!=null?Math.min(mj,ij):Math.max(0,mj-pj),dir=clamp(mj-ach,0,pj),env=Math.max(0,pj-dir),mai=Math.max(0,mj-vj),tot=Math.max(.01,pj+ach),top=u*1.2,gap=u*3.2,ech=(H-top*2-gap*2)/tot;
+ const w=u*1.3,xL=0,xM=W*.47,xR=W-w,lab=u*17,mn=v=>Math.max(v*ech,v>.005?3:0);
+ const rect=(x,y,h,f)=>el('rect',{x,y,width:w,height:Math.max(0,h),rx:Math.min(4,w/3),fill:f},S),df=el('defs',{},S);let gi=0;
+ const ruban=(x1,y1,x2,y2,h,a,b)=>{if(h<=0)return;const id='g'+gi++,q=el('linearGradient',{id,x1,x2,y1:0,y2:0,gradientUnits:'userSpaceOnUse'},df);el('stop',{offset:0,'stop-color':a,'stop-opacity':.62},q);el('stop',{offset:1,'stop-color':b,'stop-opacity':.62},q);const m=(x1+x2)/2;
+  el('path',{d:`M${x1},${y1} C${m},${y1} ${m},${y2} ${x2},${y2} L${x2},${y2+h} C${m},${y2+h} ${m},${y1+h} ${x1},${y1+h}Z`,fill:`url(#${id})`},S);};
+ const SU='#ffc23d',AC='#5b9dff',HO='#7cc4ff',EV='#3ddc84',EX='#a996ff';
+ /* gauche : soleil (direct + envoyé) puis réseau ; milieu : consommé ; droite : envoyé, maison, voiture */
+ const hE=mn(env),hD=mn(dir),hA=mn(ach),hM=mn(mai),hV=mn(vj),sy=top,ay=top+hE+hD+gap*1.6,cy=top+hE+gap*1.1,rE=top,rM=top+hE+gap,rV=rM+hM+gap,hC=hD+hA;
+ const x0=xL+w;ruban(x0,sy,xR,rE,hE,SU,EX);ruban(x0,sy+hE,xM,cy,hD,SU,SU);ruban(x0,ay,xM,cy+hD,hA,AC,AC);ruban(xM+w,cy,xR,rM,Math.min(hM,hC),HO,HO);ruban(xM+w,cy+Math.min(hM,hC),xR,rV,hV,HO,EV);
+ rect(xL,sy,hE+hD,SU);rect(xL,ay,hA,AC);rect(xM,cy,hC,'#fff');if(env>.005)rect(xR,rE,hE,EX);rect(xR,rM,hM,HO);if(vj>.005)rect(xR,rV,hV,EV);
+ const et=(x,y,h,l,v,an)=>{const t=clamp(y+h/2,u*2.4,H-u*2.6);tx(x,t-u*.2,l,{'text-anchor':an,'font-size':u*1.95,fill:'#e4ebf7'});tx(x,t+u*2.5,v,{'text-anchor':an,'font-size':u*2.7,'font-weight':700,fill:'#fff'});};
+ et(x0+u*1,sy,hE+hD,'Soleil',kwh(pj),'start');et(x0+u*1,ay,hA,'Acheté',kwh(ach),'start');et(xM+w+u*1,cy,hC,'Consommé',kwh(mj),'start');
+ if(env>.05)et(xR-u*1,rE,hE,'Envoyé',kwh(env),'end');et(xR-u*1,rM,hM,'Maison',kwh(mai),'end');if(vj>.05)et(xR-u*1,rV,hV,'Voiture',kwh(vj),'end');}
+function semaine(){
+ const L=['g','f','e','d','c','b','a'],P=L.map(k=>g('v_h_pv',k)),C=L.map(k=>g('v_h_maison',k));const key=[...P,...C,g('etat','pvj'),g('etat','maisonj'),innerWidth,innerHeight].join();if(M.se===key)return;const c=toile('sem');if(!c)return;M.se=key;const {S,W,H,u,tx,ln}=c;
+ if(P.every(x=>x==null)){tx(W/2,H/2,"En attente de l'historique",{'text-anchor':'middle'});return;}
+ P.push(g('etat','pvj'));C.push(g('etat','maisonj'));const mx=Math.max(1,...P.map(x=>x||0),...C.map(x=>x||0)),bot=H-u*3,top=u*3,cw=W/8,bw=cw*.33,Y=v=>bot-(bot-top)*v/mx,now=new Date();ln(0,bot,W,bot,'#3a4c72');
+ for(let i=0;i<8;i++){const d=new Date(now);d.setDate(now.getDate()-7+i);const x=cw*(i+.5),a=i===7;if(a)el('rect',{x:cw*i+2,y:0,width:cw-4,height:H,rx:u*1.2,fill:'#223152'},S);
+  [[P[i],'#ffc23d',-1],[C[i],'#7cc4ff',1]].forEach(([v,f,s])=>{if(v==null)return;const h=Math.max(2,bot-Y(v)),X=x+(s<0?-bw-1:1);el('rect',{x:X,y:bot-h,width:bw,height:h,rx:3,fill:f,opacity:a?.75:1},S);tx(X+bw/2,bot-h-u*.7,nf(v,v<10?1:0),{'text-anchor':'middle','font-size':u*1.75,fill:'#dbe4f3'});});
+  tx(x,H-u*.7,a?'auj.':d.toLocaleDateString('fr-BE',{weekday:'short'}).replace('.',''),{'text-anchor':'middle','font-size':u*1.95,fill:a?'#fff':'#aebbd2'});}}
+/* ================= 2. SOLEIL (même modèle que la page Prévision, installation actuelle) ================= */
+const M0={kc:3.75,gamma:-0.004,kt:0.03,facteur_mois:[.72,1.05,1.06,1.1,1.11,1.25,1.08,1.06,1.13,1.05,.8,.61]},PROF0=[.42,.38,.36,.35,.35,.38,.5,.62,.6,.55,.55,.6,.6,.55,.52,.55,.65,.85,.95,.9,.8,.7,.6,.5];
+function modele(gi,t,mo){if(!(gi>0))return 0;const m=CAL?CAL.modele:M0;return Math.min(m.kc*gi*(1+m.gamma*((t??10)+m.kt*gi-25))/1000*(m.facteur_mois[mo]??1),4.6);}
+const profil=(mo,h)=>{const p=V.bilan2026&&V.bilan2026['p'+(mo+1)];const x=p?num(p.split(',')[h]):null;return x??PROF0[h];};
+function clair(d){const s=soleilPos(d);if(s.h<=1)return 0;const hr=s.h*rad,dni=1353*Math.pow(.7,Math.pow(1/Math.sin(hr),.678)),dhi=.1*dni,ti=35*rad,ta=20*rad,ci=Math.sin(hr)*Math.cos(ti)+Math.cos(hr)*Math.sin(ti)*Math.cos(s.az*rad-ta);return Math.max(0,dni*ci)+dhi*(1+Math.cos(ti))/2;}
+let HS=[],D3=[],PL=null;
+function calcul(){HS=[];D3=[];if(!PREV)return false;const d0=new Date();d0.setHours(0,0,0,0);
+ for(let i=0;i<72;i++){const d=new Date(d0);d.setHours(i);const k=`${jour(d)}T${pad(d.getHours())}:00`,j=PREV.h.indexOf(k);if(j<0)break;const mo=d.getMonth(),t=PREV.t[j],m=new Date(d);m.setMinutes(30);
+  HS.push({d,i,h:d.getHours(),pv:modele(PREV.g[j]||0,t,mo),cl:modele(clair(m),t,mo),mai:profil(mo,d.getHours()),c:PREV.c[j],r:SUIVI&&SUIVI.heures&&SUIVI.heures[k]?SUIVI.heures[k].r:null,alt:soleilPos(m).h,car:0,src:''});}
+ for(let j=0;j<3;j++){const q=HS.slice(j*24,j*24+24);if(q.length<24)break;const s=f=>q.reduce((a,o)=>a+f(o),0),pk=q.reduce((a,o)=>o.pv>a.pv?o:a),dj=q.filter(o=>o.h>=9&&o.h<=15&&o.c!=null);
+  D3.push({d:q[12].d,pv:s(o=>o.pv),cl:s(o=>o.cl),mai:s(o=>o.mai),pk,cc:dj.length?dj.reduce((a,o)=>a+o.c,0)/dj.length:null});}
+ const now=Date.now(),fut=HS.filter(o=>+o.d+36e5>now);let need=Math.max(0,75*(ST.vobj-ST.vsoc)/100),rem=need;
+ fut.forEach(o=>{const w=o.d.getDay()%6===0,s=o.pv-o.mai;if(rem>.05&&w&&o.h>=8&&o.h<18&&s>=1.4){o.car=Math.min(s,7.4,rem);o.src='sol';rem-=o.car;}});const sol=need-rem;
+ fut.forEach(o=>{if(rem>.05&&o.h>=1&&o.h<7&&!o.car){o.car=Math.min(7.4,rem);o.src='nuit';rem-=o.car;}});PL={need,sol,q:fut.filter(o=>o.car>0)};return D3.length>0;}
+const nomJ=d=>{const a=new Date(),k=jour(d);if(k===jour(a))return"aujourd'hui";a.setDate(a.getDate()+1);return k===jour(a)?'demain':d.toLocaleDateString('fr-BE',{weekday:'long'});},cap=s=>s[0].toUpperCase()+s.slice(1);
+function meteoIc(c,x,y,s,p){const G=el('g',{transform:`translate(${x},${y}) scale(${s})`},p);if(c==null||c<75){const q=el('g',{transform:c<30||c==null?'':'translate(-5,-5) scale(.85)'},G);el('circle',{r:7,fill:'#ffc23d'},q);for(let a=0;a<8;a++)el('line',{y1:-10.5,y2:-14,stroke:'#ffc23d','stroke-width':2.6,'stroke-linecap':'round',transform:`rotate(${a*45})`},q);}
+ if(c>=30){if(c>=75)el('path',{d:'M-8 3h20a6 6 0 0 0 1-12 9 9 0 0 0-17 2A5 5 0 0 0-8 3z',fill:'#8fa0bb',transform:'translate(3,-3) scale(.9)'},G);el('path',{d:'M-10 9h21a6.5 6.5 0 0 0 1-13A10 10 0 0 0-7-2 5.6 5.6 0 0 0-10 9z',fill:'#e6ecf5'},G);}}
+let CX=null;
+function courbe(){const c=toile('ch');if(!c)return;const {S,W,H,u,tx,ln}=c,n=HS.length,cw=W/n,top=u*19,bot=H-u*4.2,mx=Math.max(1,...HS.map(o=>Math.max(o.pv,o.mai,o.r||0,o.cl*.0)))*1.12,X=i=>cw*i,Y=v=>bot-(bot-top)*Math.min(v,mx*1.02)/mx,df=el('defs',{},S);
+ /* fond : nuit, aube et jour réels de Waremme */
+ const lg=el('linearGradient',{id:'cj',x1:0,x2:1,y1:0,y2:0},df),col=h=>{const a=[14,23,42],b=[70,58,92],d=[38,84,138],m=(p,q,t)=>p.map((v,i)=>Math.round(v+(q[i]-v)*t));return 'rgb('+(h<-8?a:h<0?m(a,b,(h+8)/8):h<9?m(b,d,h/9):d)+')';};HS.forEach((o,i)=>el('stop',{offset:(i+.5)/n,'stop-color':col(o.alt)},lg));el('rect',{width:W,height:H,fill:'url(#cj)'},S);
+ const lv=el('linearGradient',{id:'cv',x1:0,x2:0,y1:0,y2:1},df);el('stop',{offset:0,'stop-color':'#0d1626','stop-opacity':.25},lv);el('stop',{offset:1,'stop-color':'#0d1626','stop-opacity':.72},lv);el('rect',{width:W,height:H,fill:'url(#cv)'},S);
+ const pas=mx>5?2:mx>2.4?1:.5;for(let v=pas;v<mx;v+=pas){ln(0,Y(v),W,Y(v),'#fff',{opacity:.13});tx(u*1.2,Y(v)-u*.6,nf(v,pas<1?1:0)+' kW',{'font-size':u*1.8,fill:'#c6d1e4'});}
+ const pt=f=>HS.map((o,i)=>[X(i+.5),Y(f(o))]),li=(p)=>{const n=p.length,m=p.map((q,i)=>{if(!i||i===n-1)return 0;const a=q[1]-p[i-1][1],b=p[i+1][1]-q[1];return a*b<=0?0:2*a*b/(a+b);});let s=`M${p[0].map(v=>v.toFixed(1))}`;for(let i=1;i<n;i++){const [a,b]=p[i-1],[x,y]=p[i],w=(x-a)/3;s+=` C${(a+w).toFixed(1)},${(b+m[i-1]/3).toFixed(1)} ${(x-w).toFixed(1)},${(y-m[i]/3).toFixed(1)} ${x.toFixed(1)},${y.toFixed(1)}`;}return s;};
+ const pv=pt(o=>o.pv),ga=el('linearGradient',{id:'ca',x1:0,x2:0,y1:top,y2:bot,gradientUnits:'userSpaceOnUse'},df);el('stop',{offset:0,'stop-color':'#ffc23d','stop-opacity':.95},ga);el('stop',{offset:1,'stop-color':'#f47230','stop-opacity':.35},ga);
+ const cp=el('clipPath',{id:'cc'},df);el('rect',{x:0,y:top,width:W,height:bot-top},cp);
+ el('path',{d:li(HS.map((o,i)=>[X(i+.5),bot-(bot-top)*o.cl/mx])),fill:'none',stroke:'#fff','stroke-width':2,'stroke-dasharray':'3 7','stroke-linecap':'round',opacity:.5,'clip-path':'url(#cc)'},S);
+ el('path',{d:li(pv)+` L${W},${bot} L0,${bot}Z`,fill:'url(#ca)'},S);el('path',{d:li(pv),fill:'none',stroke:'#ffd98a','stroke-width':3},S);
+ HS.forEach((o,i)=>{if(o.r!=null&&o.r>.01)el('rect',{x:X(i+.22),y:Y(o.r),width:cw*.56,height:bot-Y(o.r),rx:3,fill:'#3ddc84'},S);});
+ el('path',{d:li(pt(o=>o.mai)),fill:'none',stroke:'#7cc4ff','stroke-width':3},S);
+ PL.q.forEach(o=>el('rect',{x:X(o.i)+1,y:bot+2,width:cw-2,height:u*.9,rx:2,fill:o.src==='sol'?'#3ddc84':'#5b9dff'},S));
+ for(let i=0;i<n;i+=6)if(i%24)tx(X(i),H-u*1,(i%24)+' h',{'text-anchor':'middle','font-size':u*1.9,fill:'#c6d1e4'});
+ D3.forEach((b,j)=>{const x=X(j*24),w=cw*24;if(j)ln(x,0,x,H,'#fff',{opacity:.22,'stroke-width':1.5});const r=b.cl>0?b.pv/b.cl:0,q=r<.2?['Gris','#94a5c2']:r<.45?['Timide','#ffd98a']:r<.7?['Lumineux','#ffc23d']:['Grand soleil','#ff9a3d'];
+  meteoIc(b.cc,x+u*6,u*8.6,u*.27,S);tx(x+u*12,u*4.3,cap(nomJ(b.d)),{'font-size':u*2.6,'font-weight':650,fill:'#fff'});const t=tx(x+u*12,u*10.4,'',{'font-size':u*6,'font-weight':700,fill:'#fff'});el('tspan',{},t,nf(b.pv,b.pv<10?1:0));el('tspan',{'font-size':u*2.6,'font-weight':500,dx:u*.7,fill:'#d6dfee'},t,'kWh');
+  tx(x+u*12,u*13.8,`${q[0]} · au mieux ${nf(b.pk.pv,1)} kW vers ${b.pk.h} h`,{'font-size':u*2,fill:'#dbe4f3'});});
+ const N=(Date.now()-HS[0].d)/36e5;ln(X(N),top-u*1.5,X(N),bot,'#fff',{'stroke-width':2.5});el('circle',{cx:X(N),cy:top-u*1.5,r:u*.7,fill:'#fff'},S);
+ CX={cw,bot,top};}
+function v2(){const ok=calcul();if(!ok){put('ph','La météo arrive…');return;}
+ const T3=D3.reduce((a,b)=>a+b.pv,0),MA=D3.reduce((a,b)=>a+b.mai,0),best=D3.reduce((a,b)=>b.pv>a.pv?b:a);
+ put('ph',best.pv<.5?'Presque pas de soleil ces trois jours.':`Le plus de soleil : <b>${nomJ(best.d)}</b>, avec ${kwh(best.pv)} attendus.`);
+ const fut=HS.filter(o=>+o.d+36e5>Date.now()),s=fut.filter(o=>o.pv-o.mai>=1),B=(c,ic,t,b,x,extra='')=>`<div class="p tip" style="--c:${c}"><div class="bub"><svg viewBox="0 0 24 24">${ic}</svg></div><div style="min-width:0"><div class="t">${t}</div><b>${b}</b>${x?`<div class="s">${x}</div>`:''}${extra}</div></div>`;
+ let h='';if(s.length){const a=s[0];let z=a;s.forEach(o=>{if(jour(o.d)===jour(a.d))z=o;});h+=B('#ffc23d',IC.wash,'Lessive, vaisselle',`${cap(nomJ(a.d))}, de ${a.h} à ${z.h+1} h`,'le soleil couvre une machine');}
+ else{const p=fut.reduce((a,o)=>o.pv>a.pv?o:a,fut[0]);h+=B('#ffc23d',IC.wash,'Lessive, vaisselle',"L'heure ne change rien",p.pv>.1?`au mieux ${nf(p.pv,1)} kW, ${nomJ(p.d)} vers ${p.h} h`:'pas assez de soleil');}
+ const f=PL.q.find(o=>o.src==='sol')||PL.q[0],reg=`<div class="st">actuelle <button data-v="-10">−</button><em>${ST.vsoc} %</em><button data-v="10">+</button></div>`;
+ h+=B('#3ddc84',IC.car,`Voiture, jusqu'à ${ST.vobj} %`,PL.need<.1?'Rien à charger':PL.sol>.5?`Branche-la ${nomJ(f.d)} vers ${f.h} h`:'Charge-la la nuit',PL.need<.1?'':PL.sol>.5?`${kwh(PL.sol)} au soleil sur ${kwh(PL.need)}`:`${kwh(PL.need)}, trop peu de surplus`,reg);
+ h+=B('#7cc4ff',IC.home,'La maison sur 3 jours',`${nf(Math.min(100,T3/Math.max(.1,MA)*100))} % de ses besoins`,`${kwh(T3)} de soleil pour ${kwh(MA)}`);
+ let fi='';if(SUIVI&&SUIVI.heures){const y=new Date();y.setDate(y.getDate()-1);const k=jour(y);let p=0,r=0,n=0;for(const q in SUIVI.heures)if(q.startsWith(k)){const e=SUIVI.heures[q];if(e.g1!=null||e.g0!=null){p+=modele(e.g1??e.g0,e.g1!=null?e.t1:e.t0,y.getMonth());n++;}if(e.r!=null)r+=e.r;}const rj=g('v_h_pv','a')??(SUIVI.jours||{})[k]??(r||null);if(n>5&&rj!=null)fi=B('#a996ff',IC.cible,'Hier, la prévision',`${nf(p,1)} prévus, ${nf(rj,1)} réels`,`en kWh · écart moyen ${nf((CAL?CAL.ecart_journalier.median:.15)*100)} %`);}
+ h+=fi||B('#a996ff',IC.cible,'Fiabilité',`± ${nf((CAL?CAL.ecart_journalier.median:.15)*100)} % par jour`,'écart moyen mesuré en 2026');put('cards2',h);courbe();}
+$('cards2').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ST.vsoc=clamp(ST.vsoc+ +b.dataset.v,0,ST.vobj);garde();v2();});
+let tc=0;{const f=e=>{if(!CX||(e.type==='pointermove'&&!e.buttons&&e.pointerType!=='mouse'))return;const b=$('cp').getBoundingClientRect(),x=clamp(e.clientX-b.left,0,b.width-1),o=HS[Math.floor(x/CX.cw)];if(!o)return;const c=$('cur'),l=$('curl');
+ c.innerHTML=`<b>${cap(nomJ(o.d))}, ${o.h} h</b><br>Soleil prévu ${nf(o.pv,2)} kW${o.r!=null?`<br>Produit ${nf(o.r,2)} kWh`:''}<br>Maison ${nf(o.mai,2)} kW${o.car?`<br>Voiture ${nf(o.car,1)} kW ${o.src==='sol'?'au soleil':'du réseau'}`:''}${o.c!=null?`<br>Nuages ${nf(o.c)} %`:''}`;c.style.display=l.style.display='block';
+ const X=CX.cw*(o.i+.5);l.style.cssText+=`;left:${X}px;top:${CX.top}px;height:${CX.bot-CX.top}px`;c.style.top=CX.top+'px';c.style.left=clamp(X+16+c.offsetWidth>b.width?X-16-c.offsetWidth:X+16,4,b.width)+'px';clearTimeout(tc);tc=setTimeout(()=>{c.style.display=l.style.display='none';},4000);};$('cp').addEventListener('pointerdown',f);$('cp').addEventListener('pointermove',f);}
+/* ================= 3. BATTERIE ET BILAN ================= */
+const BT=[['0','sans',0,31,39,0],['5','5',5.12,47,58,1120],['10','10',10.24,53,66,1520],['16','16',16,55,69,1650],['32','32',32,57,70.5,1780]];
+function etatB(k){const [t,o]={'5':['batt_a','abcdi'],'10':['batt_a','efghj'],'16':['batt_b','abcdi'],'32':['batt_b','efghj']}[k]||[];return t?{w:g(t,o[0]),soc:g(t,o[1]),ej:g(t,o[2]),et:g(t,o[3]),e:g(t,o[4])}:null;}
+function v3(){
+ const C=$('chips');if(!C.children.length)BT.forEach(b=>{const e=document.createElement('button');e.textContent=b[0]==='0'?'Sans':b[1]+' kWh';e.onclick=()=>{ST.batt=b[0];garde();v3();};C.appendChild(e);});[...C.children].forEach((e,i)=>e.setAttribute('aria-pressed',String(BT[i][0]===ST.batt)));
+ const b=BT.find(x=>x[0]===ST.batt)||BT[2],s=etatB(b[0]),cap0=+b[0],pc=s&&s.e!=null?clamp(s.e/cap0*100,0,100):s&&s.soc!=null?s.soc:null,ij=g('bilan','impj'),cj=g('bilan','conj');
+ const key=[b[0],pc==null?'':pc.toFixed(1)].join();if(M.bt!==key){M.bt=key;const S=$('bat');S.textContent='';const df=el('defs',{},S),q=el('linearGradient',{id:'bf',x1:0,x2:1,y1:0,y2:0},df);[[0,'#1c8f84'],[.35,'#5af0dc'],[1,'#1a857b']].forEach(([o,c])=>el('stop',{offset:o,'stop-color':c},q));const q2=el('linearGradient',{id:'bc',x1:0,x2:1,y1:0,y2:0},df);[[0,'#22314f'],[.3,'#3a4d75'],[1,'#1b2842']].forEach(([o,c])=>el('stop',{offset:o,'stop-color':c},q2));
+  el('ellipse',{cx:100,cy:240,rx:76,ry:8,fill:'#0a1222',opacity:.7},S);el('rect',{x:74,y:4,width:52,height:18,rx:6,fill:'#50648e'},S);el('rect',{x:30,y:18,width:140,height:220,rx:22,fill:'url(#bc)',stroke:'#5a709c','stroke-width':2.5},S);const y0=30,h=196,f=pc==null?0:Math.max(pc>0.4?5:0,h*pc/100);
+  if(cap0&&f){const cl=el('clipPath',{id:'bk'},df);el('rect',{x:42,y:y0,width:116,height:h,rx:13},cl);const G=el('g',{'clip-path':'url(#bk)'},S);el('rect',{x:42,y:y0+h-f,width:116,height:f,fill:'url(#bf)'},G);el('rect',{x:42,y:y0+h-f,width:116,height:3,fill:'#c9fff6'},G);}
+  for(let i=1;i<5;i++)el('line',{x1:42,x2:158,y1:y0+h*i/5,y2:y0+h*i/5,stroke:'#0d1626','stroke-width':3,opacity:.55},S);
+  el('text',{x:100,y:128,'text-anchor':'middle','font-size':cap0?44:30,'font-weight':700,fill:'#fff',stroke:'#0d1626','stroke-width':6,'paint-order':'stroke'},S,cap0?(pc==null?'–':nf(pc)+' %'):'Sans');if(cap0)el('text',{x:100,y:156,'text-anchor':'middle','font-size':17,fill:'#fff',stroke:'#0d1626','stroke-width':4,'paint-order':'stroke'},S,pc==null?'en attente':nf(cap0*pc/100,1)+' / '+b[1]+' kWh');}
+ const reel=ij!=null&&cj>.05?clamp(1-ij/cj,0,1)*100:null,avec=reel!=null&&s&&s.ej!=null?clamp(1-Math.max(0,ij-s.ej)/cj,0,1)*100:null,L=(c,v,t)=>`<div style="--c:${c}"><b>${v}</b><span>${t}</span></div>`;
+ put('sts',cap0?L('var(--bat)',s&&s.ej!=null?kwh(s.ej):'–',"achat évité aujourd'hui")+L('var(--home)',avec!=null?`${nf(reel)} → ${nf(avec)} %`:'–',"autonomie du jour, sans → avec")+L('var(--sun)',s&&s.et!=null?kwh(s.et):'–','évités depuis le 17 décembre')
+  :L('var(--home)',reel!=null?nf(reel)+' %':'–',"autonomie réelle aujourd'hui")+L('var(--buy)',ij!=null?kwh(ij):'–',"achetés au réseau aujourd'hui"));
+ put('ph',cap0?`Avec ${b[1]} kWh, ton autonomie annuelle passerait de 31 à <b>${b[3]} %</b>, soit ${nf(b[5])} kWh d'achats évités par an.`:`Sans batterie, tes panneaux actuels couvrent <b>31 %</b> de ta consommation sur une année.`);
+ autonomie();compteur();}
+function autonomie(){const k=[ST.batt,innerWidth,innerHeight].join();if(M.au===k)return;const c=toile('aut');if(!c)return;M.au=k;const {S,W,H,u,tx,ln}=c,bot=H-u*3,top=u*2.6,cw=W/5,bw=cw*.3,Y=v=>bot-(bot-top)*v/75;ln(0,bot,W,bot,'#3a4c72');
+ BT.forEach((b,i)=>{const x=cw*(i+.5),on=b[0]===ST.batt;if(on)el('rect',{x:cw*i+4,y:0,width:cw-8,height:H,rx:u*1.4,fill:'#24406a',opacity:.75},S);[[b[3],'#7cc4ff',-1],[b[4],'#38d6c4',1]].forEach(([v,f,s])=>{const X=x+(s<0?-bw-2:2);el('rect',{x:X,y:Y(v),width:bw,height:bot-Y(v),rx:4,fill:f,opacity:on?1:.55},S);tx(X+bw/2,Y(v)-u*.6,nf(v)+' %',{'text-anchor':'middle','font-size':u*1.95,'font-weight':on?700:500,fill:'#fff'});});tx(x,H-u*.6,b[0]==='0'?'sans':b[1]+' kWh',{'text-anchor':'middle','font-size':u*2,fill:on?'#fff':'#aebbd2'});});}
+function compteur(){const B=V.bilan2026;if(!B){put('cs','En attente du bilan envoyé par bOS (toutes les 10 minutes)');return;}const k=[B.m1,B.m12,innerWidth,innerHeight].join();if(M.cp===k)return;
+ const R=[];for(let i=1;i<=12;i++)R.push(B['m'+i]?B['m'+i].split(',').map(Number):null);let cum=0,P=0,C=0,A=0,E=0,VO=0,Pe=0,Ce=0;const cu=[];R.forEach((m,i)=>{if(!m){cu.push(null);return;}cum+=m[0]-m[3];cu.push(cum);P+=m[0];C+=m[3];A+=m[4];E+=m[5];VO+=m[2];const dm=new Date(2026,i+1,0).getDate(),f=m[6]<dm-.5?dm/m[6]:1;Pe+=m[0]*f;Ce+=m[3]*f;});
+ const b=P-C;put('cb',`<span style="color:${b<0?'#ff9a8d':'#5fe6a0'}">${sg(b)}</span><small>kWh</small>`);put('cs',(b<0?"consommés de plus que produits":'produits de plus que consommés')+`<br>environ ${sg(Pe-Ce)} kWh attendus au 31 décembre`);put('cn','mesuré au 17/12');
+ put('ck',[['Produit',P],['Consommé',C],['Acheté',A],['Envoyé',E]].map(([l,v])=>`<div><span>${l}</span><b>${nf(v)}<small style="font-size:.6em;font-weight:500;color:var(--ink2)"> kWh</small></b></div>`).join(''));const c=toile('cpt');if(!c)return;M.cp=k;
+ const {S,W,H,u,tx,ln}=c,l=u*7,cw=(W-l)/12,h1=H*.56,top=u*3.6,b1=h1,mx=Math.max(...R.map(m=>m?Math.max(m[0],m[3]):0))*1.05,Y=v=>b1-(b1-top)*v/mx,nice=mx>900?500:250;
+ for(let v=nice;v<mx;v+=nice){ln(l,Y(v),W,Y(v),'#2b3b5c');tx(l-u*.8,Y(v)+u*.7,nf(v),{'text-anchor':'end','font-size':u*1.8});}ln(l,b1,W,b1,'#3a4c72');
+ let xl=l;[['produit','#ffc23d'],['maison','#7cc4ff'],['voiture','#3ddc84']].forEach(([a,f])=>{el('rect',{x:xl,y:u*.4,width:u*1.4,height:u*1.4,rx:2,fill:f},S);tx(xl+u*2.1,u*1.7,a,{'font-size':u*1.9});xl+=u*12;});tx(W,u*1.7,'kWh par mois',{'text-anchor':'end','font-size':u*1.9});
+ R.forEach((m,i)=>{if(!m)return;const x=l+cw*(i+.5),bw=cw*.36;el('rect',{x:x-bw-1,y:Y(m[0]),width:bw,height:b1-Y(m[0]),rx:3,fill:'#ffc23d'},S);const ho=m[3]-m[2];el('rect',{x:x+1,y:Y(ho),width:bw,height:b1-Y(ho),rx:3,fill:'#7cc4ff'},S);if(m[2]>1)el('rect',{x:x+1,y:Y(m[3]),width:bw,height:Y(ho)-Y(m[3])-1.5,rx:3,fill:'#3ddc84'},S);});
+ /* solde cumulé du compteur */
+ const t2=h1+u*5.4,b2=H-u*3,hi=Math.max(0,...cu.filter(x=>x!=null)),lo=Math.min(0,...cu.filter(x=>x!=null)),Z=v=>b2-(b2-t2)*(v-lo)/Math.max(1,hi-lo);tx(l,h1+u*3.2,'Solde du compteur depuis janvier',{'font-size':u*2,'font-weight':650,fill:'#fff'});
+ const p=cu.map((v,i)=>v==null?null:[l+cw*(i+.5),Z(v)]).filter(Boolean),d='M'+p.map(q=>q.map(v=>v.toFixed(1))).join(' L'),df=el('defs',{},S),z0=Z(0);[['h',0,z0,'#3ddc84'],['b',z0,H-z0,'#ff7a6b']].forEach(([n,y,h,f])=>{const q=el('clipPath',{id:'z'+n},df);el('rect',{x:0,y,width:W,height:h},q);el('path',{d:d+` L${p[p.length-1][0]},${z0} L${p[0][0]},${z0}Z`,fill:f,opacity:.3,'clip-path':`url(#z${n})`},S);el('path',{d,fill:'none',stroke:f,'stroke-width':3.5,'stroke-linejoin':'round','clip-path':`url(#z${n})`},S);});
+ ln(l,z0,W,z0,'#8ea0c0',{'stroke-dasharray':'4 5'});tx(l-u*.8,z0+u*.7,'0',{'text-anchor':'end','font-size':u*1.8});
+ const im=cu.indexOf(hi),fi=p[p.length-1];if(hi>0)tx(l+cw*(im+.5),Z(hi)-u*.9,sg(hi),{'text-anchor':'middle','font-size':u*2,'font-weight':700,fill:'#5fe6a0'});el('circle',{cx:fi[0],cy:fi[1],r:u*.6,fill:'#fff'},S);
+ 'JFMAMJJASOND'.split('').forEach((m,i)=>tx(l+cw*(i+.5),H-u*.6,m,{'text-anchor':'middle','font-size':u*1.95}));}
+/* ================= rendu, météo, MQTT ================= */
+const rendre=()=>{const d=new Date();put('clk',d.getHours()+':'+pad(d.getMinutes()));$('live').className=DEMO||Date.now()-T<18e4?'ok':T?'old':'';try{[v1,v2,v3][VUE-1]();}catch(e){console.error(e);}};
+const js=u=>fetch(u).then(r=>r.ok?r.json():null).catch(()=>null);
+async function charger(){if(VUE===3)return;const [c,s,p]=await Promise.all([VUE===2?js('../donnees/calage.json'):null,VUE===2?js('https://raw.githubusercontent.com/Flyingjonathan/carburant/donnees/energie/suivi.json?'+Math.floor(Date.now()/3e5)):null,js('https://api.open-meteo.com/v1/forecast?latitude=50.69&longitude=5.25&current=cloud_cover&hourly=global_tilted_irradiance,temperature_2m,cloud_cover&tilt=35&azimuth=20&timezone=Europe%2FBrussels&past_days=1&forecast_days=4')]);
+ if(c){CAL=c;LS('ecran-cal',c);}if(s)SUIVI=s;if(p&&p.hourly){const x=p.hourly;/* rayonnement Open-Meteo = moyenne de l'heure qui se termine : décalage d'une heure */PREV={t0:Date.now(),h:x.time.map(v=>{const d=new Date(v);d.setHours(d.getHours()-1);return`${jour(d)}T${pad(d.getHours())}:00`;}),g:x.global_tilted_irradiance,t:x.temperature_2m,c:x.cloud_cover,cc:p.current&&p.current.cloud_cover};LS('ecran-prev',Object.assign({},PREV,{t:PREV.t}));}rendre();}
+const KEY='energie-mqtt';let cl=null;const cfgL=()=>{const c=Object.assign({host:'',user:'',pass:'',pre:'maison/energie'},LS(KEY)||{});for(const [k,f] of [['h','host'],['u','user'],['p','pass']]){const v=Q.get(k);if(v)c[f]=v;}return c;};let cfg=cfgL(),rt=0,gt=0;
+const SUJ={1:['etat','bilan','v_elec','v_h_pv','v_h_maison'],2:['etat','bilan2026','v_h_pv'],3:['etat','batt_a','batt_b','bilan','bilan2026']}[VUE];
+function connecter(){if(DEMO)return;$('msg').style.display=cfg.host&&cfg.pass?'none':'block';if(!cfg.host||!cfg.pass)return;if(!window.mqtt){const s=document.createElement('script');s.src='../mqtt.min.js';s.onload=connecter;s.onerror=()=>setTimeout(connecter,15000);document.body.appendChild(s);return;}
+ if(cl)try{cl.end(true);}catch(e){}const h=cfg.host.replace(/^wss?:\/\//,'').replace(/\/.*$/,''),m=h.match(/^(.*?)(?::(\d+))?$/),pre=(cfg.pre||'maison/energie').replace(/\/$/,'');
+ cl=mqtt.connect(/^wss?:\/\/.+:\d+/.test(cfg.host)?cfg.host:`wss://${m[1]}:${m[2]||'8084'}/mqtt`,{username:cfg.user,password:cfg.pass,clientId:'ecran-'+Math.random().toString(16).slice(2,10),reconnectPeriod:5000,connectTimeout:12000,clean:true,protocolVersion:4});
+ cl.on('connect',()=>cl.subscribe(SUJ.map(t=>pre+'/'+t),{qos:0}));cl.on('message',(tp,b)=>{const k=tp.split('/').pop(),o=V[k]=V[k]||{};b.toString().split(';').forEach(p=>{const i=p.indexOf('=');if(i>0)o[p.slice(0,i).trim()]=p.slice(i+1).trim();});T=Date.now();if(VUE===2&&k!=='bilan2026')return;clearTimeout(rt);rt=setTimeout(()=>{rendre();if(Date.now()-gt>15000){gt=Date.now();LS('ecran-v',V);}},120);});
+ cl.on('error',e=>{if(/auth|password/i.test(e&&e.message||''))$('msg').style.display='block';});}
+$('msg').onclick=()=>{$('c-host').value=cfg.host||'';$('c-user').value=cfg.user||'';$('dlg').showModal();};$('dlg').addEventListener('close',()=>{if($('dlg').returnValue!=='ok')return;cfg={pre:'maison/energie',host:$('c-host').value.trim(),user:$('c-user').value.trim(),pass:$('c-pass').value};LS(KEY,cfg);connecter();});
+if(DEMO)Object.assign(V,{etat:{pv:Q.get('pv')||'2840',maison:Q.get('maison')||'1150',ve:Q.get('ve')||'0',pvj:'9.4',maisonj:'14.8',vej:Q.get('vej')||'5.2'},bilan:{impj:'8.1',conj:'14.8'},v_elec:{i:'236',j:'50'},v_h_pv:{a:'7.2',b:'3.1',c:'9.8',d:'5.5',e:'1.2',f:'6.7',g:'8.1'},v_h_maison:{a:'15.3',b:'12.1',c:'14.8',d:'28.2',e:'13.3',f:'16.1',g:'12.9'},batt_a:{b:'70',c:'1,1',d:'6,2',f:'46',g:'2,1',h:'9,4',i:'3,5',j:'4,71'},batt_b:{b:'30',c:'2,1',d:'9,6',f:'15',g:'2,1',h:'9,6',i:'4,8',j:'4,8'},
+ bilan2026:{m1:'110,430,0,430,360,48,31',m2:'200,415,0,415,318,106,28',m3:'500,470,0,470,298,330,31',m4:'650,410,0,410,200,445,30',m5:'620,455,0,455,218,384,31',m6:'690,410,0,410,146,423,30',m7:'730,420,0,420,150,450,31',m8:'580,430,300,730,420,300,31',m9:'460,440,260,700,440,200,30',m10:'360,460,320,780,560,120,31',m11:'170,470,350,820,700,40,30',m12:'40,270,210,480,450,8,16'}});
+rendre();charger();setTimeout(connecter,60);setInterval(rendre,30000);setInterval(charger,15*6e4);let rz=0;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{NUA=null;rendre();},150);});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){rendre();if(cl&&!cl.connected)try{cl.reconnect();}catch(e){}}});
+})();
+</script>
+<script>/* mise à jour automatique (voir energie/outils/maj_version.py) */
+(()=>{const MAJ_VERSION='202612241345';const chk=()=>fetch(new URL('../version.txt',location.href).href+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
+ if(!/^\d{12}$/.test(t)||t<=MAJ_VERSION)return;const u=new URL(location.href);if(u.searchParams.get('maj')===t)return;u.searchParams.set('maj',t);location.replace(u.href);}).catch(()=>{});
+ setTimeout(chk,15000);setInterval(chk,3*60000);})();</script>
+</body>
+</html>

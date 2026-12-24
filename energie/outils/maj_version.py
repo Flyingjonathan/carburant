@@ -4,7 +4,7 @@ Si la version en ligne est plus récente, la page se recharge d'elle-même avec 
 Usage : python3 energie/outils/maj_version.py  -> nouvelle version partout (à lancer à chaque modification de page)."""
 import re,datetime,pathlib
 R=pathlib.Path(__file__).resolve().parents[1]
-PAGES=['accueil/index.html','accueil/ciel.html','accueil/maison.html','accueil/temp.html','accueil/eclairage.html','vues/index.html','mur/index.html']
+PAGES=['accueil/index.html','accueil/ciel.html','accueil/maison.html','accueil/temp.html','accueil/eclairage.html','vues/index.html','ecran/index.html']
 V=datetime.datetime.now().strftime('%Y%m%d%H%M')
 SNIP='''<script>/* mise à jour automatique : recharge la page quand une nouvelle version est en ligne (voir energie/outils/maj_version.py) */
 (()=>{const MAJ_VERSION='__V__';const chk=()=>fetch(new URL('../version.txt',location.href).href+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
