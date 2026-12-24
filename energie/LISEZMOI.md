@@ -28,3 +28,5 @@ Le workflow « Énergie - suivi prévision et production » relève toutes les 3
 branche `donnees`. Uniquement de la production solaire : la consommation n'est jamais publiée ici, elle arrive par MQTT.
 
 22/12/2026 - accueil/maison.html : clé `v` du message chauffage = exception datée (`AAAA-MM-JJ/AAAA-MM-JJ HH:MM-HH:MM`), prioritaire sur `p`. Si l'état réel (`hc`) contredit le planning reçu, la tuile n'annonce plus de prochain changement.
+
+24/12/2026 - `energie/mur/` : accueil de l'écran mural (iiyama 15,6", processeur modeste). Une seule page remplace les 4 tuiles du thème GSM : maison, production solaire, température, 5 jours, cartes. Aucune animation ; dernières valeurs gardées sur l'appareil et affichées tout de suite ; `sw.js` met la page en cache. Essai : `#demo&chrono` (valeurs fictives, temps de chargement affiché).
