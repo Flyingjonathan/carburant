@@ -210,9 +210,10 @@ function v1(){
  const b=x=>`<b>${nf(x,1)} kW</b>`;put('ph',exp>.05?`Le soleil couvre toute la maison${ve>.05?' et la voiture':''}, ${b(exp)} partent sur le réseau.`:pv>.05?`Le soleil fournit ${b(pv)}, le réseau ajoute ${b(imp)}.`:`Pas de soleil : la maison tire ${b(imp)} du réseau${ve>.05?`, dont ${b(ve)} pour la voiture`:''}.`);
  sankey();semaine();}
 function sankey(){
- const pj=g('etat','pvj'),mj=g('etat','maisonj'),vj=Math.max(0,g('etat','vej')||0),ij=g('bilan','impj');const key=[pj,mj,vj,ij,innerWidth,innerHeight].join();if(M.sk===key)return;const c=toile('sank');if(!c)return;M.sk=key;const {S,W,H,u,tx}=c;
+ const pj=g('etat','pvj'),mj=g('etat','maisonj'),vj=Math.max(0,g('etat','vej')||0),ij=g('bilan','impj'),cj=g('bilan','conj');const key=[pj,mj,vj,ij,cj,innerWidth,innerHeight].join();if(M.sk===key)return;const c=toile('sank');if(!c)return;M.sk=key;const {S,W,H,u,tx}=c;
  if(pj==null||mj==null){tx(W/2,H/2,'En attente des compteurs du jour',{'text-anchor':'middle'});return;}
- const ach=ij!=null?Math.min(mj,ij):Math.max(0,mj-pj),dir=clamp(mj-ach,0,pj),env=Math.max(0,pj-dir),mai=Math.max(0,mj-vj),tot=Math.max(.01,pj+ach),top=u*1.2,gap=u*3.2,ech=(H-top*2-gap*2)/tot;
+ /* part solaire directe : conso et achat du même calcul (chaque minute) ; mj, relevé par paliers, ferait reculer « Envoyé » */
+ const dir=clamp(ij!=null&&cj!=null?cj-ij:Math.min(pj,mj),0,Math.min(pj,mj)),ach=Math.max(0,mj-dir),env=Math.max(0,pj-dir),mai=Math.max(0,mj-vj),tot=Math.max(.01,pj+ach),top=u*1.2,gap=u*3.2,ech=(H-top*2-gap*2)/tot;
  const w=u*1.3,xL=0,xM=W*.47,xR=W-w,lab=u*17,mn=v=>Math.max(v*ech,v>.005?3:0);
  const rect=(x,y,h,f)=>el('rect',{x,y,width:w,height:Math.max(0,h),rx:Math.min(4,w/3),fill:f},S),df=el('defs',{},S);let gi=0;
  const ruban=(x1,y1,x2,y2,h,a,b)=>{if(h<=0)return;const id='g'+gi++,q=el('linearGradient',{id,x1,x2,y1:0,y2:0,gradientUnits:'userSpaceOnUse'},df);el('stop',{offset:0,'stop-color':a,'stop-opacity':.62},q);el('stop',{offset:1,'stop-color':b,'stop-opacity':.62},q);const m=(x1+x2)/2;
@@ -339,7 +340,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){rendre();
 })();
 </script>
 <script>/* mise à jour automatique (voir energie/outils/maj_version.py) */
-(()=>{const MAJ_VERSION='202612241355';const chk=()=>fetch(new URL('../version.txt',location.href).href+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
+(()=>{const MAJ_VERSION='202612241356';const chk=()=>fetch(new URL('../version.txt',location.href).href+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
  if(!/^\d{12}$/.test(t)||t<=MAJ_VERSION)return;const u=new URL(location.href);if(u.searchParams.get('maj')===t)return;u.searchParams.set('maj',t);location.replace(u.href);}).catch(()=>{});
  setTimeout(chk,15000);setInterval(chk,3*60000);})();</script>
 </body>
