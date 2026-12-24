@@ -64,8 +64,14 @@ body{background:linear-gradient(180deg,var(--c0,#1b2b4a),var(--c1,#22406b) 55%,v
 
 /* bOS dessine un trait gris de 2 px en haut et a gauche de toute tuile Web Browser (bordure par defaut, non reglable) et rogne 2 px a droite et en bas : on trace le meme trait a droite et en bas pour un liseré regulier. Seulement quand la page est integree. */
 html.emb::after{content:"";position:fixed;left:0;top:0;right:2px;bottom:2px;border-right:2px solid #9a9a9a;border-bottom:2px solid #9a9a9a;pointer-events:none;z-index:2147483647}
+.lent .day,.vu .day{animation:none;opacity:1;transform:none}.lent .draw,.vu .draw{animation:none;stroke-dashoffset:0;stroke-dasharray:none}.lent .grow,.vu .grow{animation:none;transform:none}.lent .bar i,.vu .bar i{transition:none!important}.lent .pulse,.lent .rays,.lent .cl{animation:none}
 </style>
 <script>if(window.self!==window.top)document.documentElement.classList.add("emb")</script>
+<script>/* 24/12/2026 : appareil modeste (écran mural) = mêmes dessins, sans animations d'arrivée ni flou */
+if((/Android/.test(navigator.userAgent)&&(navigator.hardwareConcurrency||8)<=4)||/[#&]lent/.test(location.hash))document.documentElement.classList.add("lent");
+window.MEMO={lire(k,max){try{const x=JSON.parse(localStorage.getItem(k)||"null");return x&&Date.now()-x.t<max?x.d:null;}catch(e){return null;}},garder(k,d){try{localStorage.setItem(k,JSON.stringify({t:Date.now(),d}));}catch(e){}}};
+window.avecMqtt=f=>{if(window.mqtt)return f();const s=document.createElement("script");s.src="../mqtt.min.js";s.onload=f;s.onerror=()=>setTimeout(()=>avecMqtt(f),15000);document.body.appendChild(s);};
+if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
 </head>
 <body>
 <div class="w">
@@ -202,8 +208,10 @@ async function charger(){
   try{const u='https://api.open-meteo.com/v1/forecast?latitude=50.69&longitude=5.25&current=temperature_2m,apparent_temperature,weather_code,cloud_cover,is_day,wind_speed_10m,relative_humidity_2m'+
       '&hourly=temperature_2m,global_tilted_irradiance&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max&tilt=35&azimuth=20&timezone=Europe%2FBrussels&forecast_days=5';
     const r=await fetch(u);if(r.ok)DATA=await r.json();}catch(e){}
-  rendre();
+  if(DATA)MEMO.garder('acc-ciel',{DATA,SUIVI,CAL});if(VU)document.documentElement.classList.add('vu');
+  rendre();VU=1;
 }
+let VU=0;
 function rendre(){
   if(!DATA)return;const c=DATA.current,dl=DATA.daily,hr=DATA.hourly;
   const jour=c.is_day===1;fond(jour,c.cloud_cover);
@@ -226,12 +234,13 @@ function rendre(){
 }
 addEventListener('resize',()=>rendre());
 if(window.ResizeObserver){let rw=0,rh=0;new ResizeObserver(e=>{const r=e[0].contentRect;if(GA&&(Math.abs(r.width-rw)>1||Math.abs(r.height-rh)>1)){rw=r.width;rh=r.height;graphique(...GA);}}).observe($('chart'));}
+{const m=MEMO.lire('acc-ciel',3*36e5);if(m&&m.DATA&&m.DATA.daily.time[0]===keyOf(new Date()).slice(0,10)){DATA=m.DATA;SUIVI=m.SUIVI;CAL=m.CAL;rendre();VU=1;}}
 charger();setInterval(charger,20*60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)rendre();});
 })();
 </script>
 <script>/* mise à jour automatique : recharge la page quand une nouvelle version est en ligne (voir energie/outils/maj_version.py) */
-(()=>{const MAJ_VERSION='202612241250';const chk=()=>fetch(new URL('../version.txt',location.href).href+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
+(()=>{const MAJ_VERSION='202612241322';const chk=()=>fetch(new URL('../version.txt',location.href).href+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
  if(!/^\d{12}$/.test(t)||t<=MAJ_VERSION)return;const u=new URL(location.href);if(u.searchParams.get('maj')===t)return;u.searchParams.set('maj',t);location.replace(u.href);}).catch(()=>{});
  setTimeout(chk,15000);setInterval(chk,3*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk();});})();</script>
 </body>

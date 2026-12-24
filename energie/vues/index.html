@@ -101,9 +101,15 @@ html.emb::after{content:"";position:fixed;left:0;top:0;right:2px;bottom:2px;bord
 /* tuile réduite (commandes bOS en dessous) : moins de cartes */
 body.c2 #kpi .k:nth-child(n+3){display:none}body.c2 .k.w{grid-column:auto}
 body.c0{--u:min(1vw,1.05vh)}body.c0 #kpi{display:none}body.c0 #hero{min-height:0}body.c0 #app{grid-template-rows:auto 1fr}
+/* écran mural */
+.lent body::before,.lent .glow,.lent .flk,.lent .wave,.lent .warm,.lent #live.ok{animation:none}.lent #hero,.lent .k{animation:none;opacity:1}
+.lent .flow,.lent .air,.lent .drop,.lent .rise,.lent .smk,.lent .blow,.lent .snowf,.lent .spin{animation-timing-function:steps(12)}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important}}
 </style>
 <script>if(window.self!==window.top)document.documentElement.classList.add("emb")</script>
+<script>/* 24/12/2026 : appareil modeste (écran mural) = mêmes dessins, mouvements d'ambiance arrêtés, flux à cadence réduite ; MQTT chargé après le premier affichage */
+if((/Android/.test(navigator.userAgent)&&(navigator.hardwareConcurrency||8)<=4)||/[#&]lent/.test(location.hash))document.documentElement.classList.add("lent");
+window.avecMqtt=f=>{if(window.mqtt)return f();const s=document.createElement("script");s.src="../mqtt.min.js";s.onload=f;s.onerror=()=>setTimeout(()=>avecMqtt(f),15000);document.body.appendChild(s);};</script>
 </head>
 <body>
 <div id="app">
@@ -117,7 +123,6 @@ body.c0{--u:min(1vw,1.05vh)}body.c0 #kpi{display:none}body.c0 #hero{min-height:0
   <label for="c-host">Serveur</label><input id="c-host" autocomplete="off"><label for="c-user">Utilisateur</label><input id="c-user" autocomplete="username">
   <label for="c-pass">Mot de passe</label><input id="c-pass" type="password" autocomplete="current-password">
   <menu><button value="no">Annuler</button><button value="ok">Enregistrer</button></menu></form></dialog>
-<script src="../mqtt.min.js"></script>
 <script>
 (()=>{
 'use strict';
@@ -138,10 +143,10 @@ function tcol(t){if(t==null)return'#6b7a94';const st=[[12,[90,150,255]],[18,[90,
   return`rgb(${ca.map((c,j)=>Math.round(lerp(c,cb[j],k))).join(',')})`;}return`rgb(${st[st.length-1][1]})`;}
 /* nombres qui défilent jusqu'à leur valeur */
 const CNT=new WeakMap();
-function count(el,x,d=0,suf=''){if(!el)return;if(x==null){el.innerHTML='–';return;}const from=CNT.get(el)??x*0.0,t0=performance.now(),dur=1100;CNT.set(el,x);
+function count(el,x,d=0,suf=''){if(!el)return;if(x==null){el.innerHTML='–';return;}const from=CNT.get(el)??x*0.0,t0=performance.now(),dur=LENT?1:1100;CNT.set(el,x);
   const step=n=>{const k=Math.min(1,(n-t0)/dur),e=1-Math.pow(1-k,3);el.innerHTML=nf(lerp(from,x,e),d)+(suf?`<small>${suf}</small>`:'');if(k<1)requestAnimationFrame(step);};requestAnimationFrame(step);}
 function countSvg(el,x,d=0,suf=''){if(!el)return;if(x==null){el.textContent='–';return;}const from=CNT.get(el)??0,t0=performance.now();CNT.set(el,x);
-  const step=n=>{const k=Math.min(1,(n-t0)/1100),e=1-Math.pow(1-k,3);el.textContent=nf(lerp(from,x,e),d)+suf;if(k<1)requestAnimationFrame(step);};requestAnimationFrame(step);}
+  const step=n=>{const k=LENT?1:Math.min(1,(n-t0)/1100),e=1-Math.pow(1-k,3);el.textContent=nf(lerp(from,x,e),d)+suf;if(k<1)requestAnimationFrame(step);};requestAnimationFrame(step);}
 /* cartes du bas */
 const K={};
 function card(id,label,o={}){const c=H('div','k'+(o.w?' w':''),$('kpi'));H('div','l',c,label);const v=H('div','v',c,'–');let s=null,b=null,m=null;
@@ -169,8 +174,8 @@ function waves(g,x,y,w,h,col1,col2){const p1=S('path',{fill:col1},g),p2=S('path'
   const wv=(ph,a,yy)=>{let d=`M${x-2},${yy}`;for(let i=0;i<=20;i++){const xx=x+w*i/20;d+=` L${xx.toFixed(2)},${(yy+Math.sin(i/20*Math.PI*3+ph)*a).toFixed(2)}`;}return d+` L${x+w+2},${y+h+2} L${x-2},${y+h+2} Z`;};
   TICK.push(dt=>{ph+=dt*2.1;lv+=(tgt-lv)*Math.min(1,dt*1.6);const yy=y+h*(1-lv/100);p1.setAttribute('d',wv(ph+1.2,1.1,yy+.4));p2.setAttribute('d',wv(-ph*1.2,.8,yy+1.2));});
   return pct=>{tgt=clamp(pct??0,0,100);};}
-const TICK=[];let last=performance.now();
-function frame(t){const dt=Math.min(.1,(t-last)/1000);last=t;TICK.forEach(f=>f(dt,t/1000));requestAnimationFrame(frame);}
+const LENT=document.documentElement.classList.contains('lent');const TICK=[];let last=performance.now();
+function frame(t){const dt=Math.min(.1,(t-last)/1000);last=t;TICK.forEach(f=>f(dt,t/1000));if(!TICK.length)return;if(LENT)setTimeout(()=>requestAnimationFrame(frame),120);else requestAnimationFrame(frame);}
 /* vitesse d'un flux (animation des pointillés) selon la puissance */
 function speed(el,w,max){if(!el)return;const on=w!=null&&Math.abs(w)>max*0.01;el.style.opacity=on?1:.12;el.style.animationDuration=on?(clamp(2.6-2.2*Math.sqrt(Math.abs(w)/max),.35,2.6)).toFixed(2)+'s':'0s';
   el.style.animationDirection=(w??0)<0?'reverse':'normal';}
@@ -619,6 +624,9 @@ VUES.sante={t:'Santé de la maison',acc:['#3ddc84','#38d6c4'],topics:['v_sante',
   else set('prix',ag>54?'bad':ag>30?'warn':'ok',ag<1?'à jour':ag<48?`${nf(ag,0)} h`:`${nf(ag/24,0)} j`,`relevé du <b>${String(h).replace(/\s+\d{1,2}:\d{2}$/,'')}</b>`);
   /* fraîcheur des données en direct */
   const age=T?(Date.now()-T)/1000:null;set('data',age==null?'bad':age<180?'ok':age<900?'warn':'bad',age==null?'Aucune':age<180?'OK':nf(age/60,0)+' min',age==null?'pas de connexion au serveur MQTT':'dernière mesure il y a '+(age<60?nf(age,0)+' s':nf(age/60,0)+' min'));
+  /* tuile basse : seulement 2 cartes visibles, donc les alertes d'abord */
+  if(/\bc[02]\b/.test(document.body.className)){const O=['bad','warn','na','ok'],ids=['chaud','eau','vmc','gaz','prix','data'],o=ids.map((x,i)=>[O.indexOf(R[i]),i,x]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(x=>x[2]),k=o.join();
+    if(this.o!==k){this.o=k;o.forEach(x=>$('kpi').appendChild(K[x].c));}}
   const nb=R.filter(x=>x==='bad').length,nw=R.filter(x=>x==='warn').length,col=nb?'#ff5a5a':nw?'#ffb347':'#3ddc84';
   [this.heart,this.pulse].forEach(x=>x.setAttribute(x===this.heart?'fill':'stroke',col));this.ring.setAttribute('stroke',col);
   this.tN.textContent=nb+nw?String(nb+nw):'✓';this.heart.style.animationDuration=nb?'.5s':'1.1s';
@@ -637,7 +645,7 @@ function cfgLoad(){let st=null;try{st=JSON.parse(localStorage.getItem(KEY)||'nul
 let cfg=cfgLoad(),client=null;
 function connecter(){
   if(DEMO)return;if(client){try{client.end(true);}catch(e){}client=null;}
-  if(!cfg.host||!cfg.pass||!window.mqtt){$('msg').classList.add('on');$('st').textContent='mot de passe à saisir (⚙)';return;}$('msg').classList.remove('on');
+  if(!cfg.host||!cfg.pass){$('msg').classList.add('on');$('st').textContent='mot de passe à saisir (⚙)';return;}if(!window.mqtt){avecMqtt(connecter);return;}$('msg').classList.remove('on');
   const h=cfg.host.replace(/^wss?:\/\//,'').replace(/\/.*$/,''),m=h.match(/^(.*?)(?::(\d+))?$/),url=/^wss?:\/\/.+:\d+/.test(cfg.host)?cfg.host:`wss://${m[1]}:${m[2]||'8084'}/mqtt`;
   client=mqtt.connect(url,{username:cfg.user,password:cfg.pass,clientId:'vue-'+VUE+'-'+Math.random().toString(16).slice(2,8),reconnectPeriod:5000,connectTimeout:12000,clean:true,protocolVersion:4});
   const pre=(cfg.pre||'maison/energie').replace(/\/$/,'');
@@ -671,12 +679,12 @@ if(DEMO){Object.assign(V,{
 /* taille de la tuile : plus elle est basse, moins on affiche de cartes (les commandes bOS sont en dessous) */
 function taille(){const r=innerHeight/Math.max(1,innerWidth);document.body.classList.toggle('c0',r<.95);document.body.classList.toggle('c2',r>=.95&&r<1.3);}
 addEventListener('resize',taille);taille();
-rendre();requestAnimationFrame(frame);connecter();setInterval(rendre,20000);
+rendre();requestAnimationFrame(frame);setTimeout(connecter,60);setInterval(rendre,20000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){rendre();if(client&&!client.connected)try{client.reconnect();}catch(e){}}});
 })();
 </script>
 <script>/* mise à jour automatique : recharge la page quand une nouvelle version est en ligne (voir energie/outils/maj_version.py) */
-(()=>{const MAJ_VERSION='202612241250';const chk=()=>fetch(new URL('../version.txt',location.href).href+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
+(()=>{const MAJ_VERSION='202612241322';const chk=()=>fetch(new URL('../version.txt',location.href).href+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
  if(!/^\d{12}$/.test(t)||t<=MAJ_VERSION)return;const u=new URL(location.href);if(u.searchParams.get('maj')===t)return;u.searchParams.set('maj',t);location.replace(u.href);}).catch(()=>{});
  setTimeout(chk,15000);setInterval(chk,3*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk();});})();</script>
 </body>

@@ -37,14 +37,19 @@ html,body{height:100%;overflow:hidden;background:radial-gradient(120% 90% at 50%
 
 /* bOS dessine un trait gris de 2 px en haut et a gauche de toute tuile Web Browser (bordure par defaut, non reglable) et rogne 2 px a droite et en bas : on trace le meme trait a droite et en bas pour un liseré regulier. Seulement quand la page est integree. */
 html.emb::after{content:"";position:fixed;left:0;top:0;right:2px;bottom:2px;border-right:2px solid #9a9a9a;border-bottom:2px solid #9a9a9a;pointer-events:none;z-index:2147483647}
+.lent .c,.vu .c,.lent .fade,.vu .fade{animation:none;opacity:1;transform:none}.lent .draw,.vu .draw{animation:none;stroke-dashoffset:0;stroke-dasharray:none}.lent .pulse{animation:none}
 </style>
 <script>if(window.self!==window.top)document.documentElement.classList.add("emb")</script>
+<script>/* 24/12/2026 : appareil modeste (écran mural) = mêmes dessins, sans animations d'arrivée ni flou */
+if((/Android/.test(navigator.userAgent)&&(navigator.hardwareConcurrency||8)<=4)||/[#&]lent/.test(location.hash))document.documentElement.classList.add("lent");
+window.MEMO={lire(k,max){try{const x=JSON.parse(localStorage.getItem(k)||"null");return x&&Date.now()-x.t<max?x.d:null;}catch(e){return null;}},garder(k,d){try{localStorage.setItem(k,JSON.stringify({t:Date.now(),d}));}catch(e){}}};
+window.avecMqtt=f=>{if(window.mqtt)return f();const s=document.createElement("script");s.src="../mqtt.min.js";s.onload=f;s.onerror=()=>setTimeout(()=>avecMqtt(f),15000);document.body.appendChild(s);};
+if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
 </head>
 <body>
 <div class="w">
   <div class="ch"><div class="h"><span><b>Dehors</b> · 24 h passées et 24 h à venir</span><span id="ec"></span></div><svg id="chart" preserveAspectRatio="none"></svg></div>
 </div>
-<script src="../mqtt.min.js"></script>
 <script>
 (()=>{
 const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg',Q=new URLSearchParams(location.hash.slice(1)),DEMO=Q.has('demo');
@@ -137,26 +142,27 @@ function rendre(){
 }
 async function meteo(){
   try{const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=50.69&longitude=5.25&current=temperature_2m&hourly=temperature_2m&daily=temperature_2m_min,temperature_2m_max,sunrise,sunset&past_days=1&forecast_days=3&timezone=Europe%2FBrussels');
-    if(r.ok)OM=await r.json();}catch(e){}rendre();}
+    if(r.ok){OM=await r.json();MEMO.garder('acc-temp',OM);}}catch(e){}if(VU)document.documentElement.classList.add('vu');rendre();VU=1;}
 /* MQTT : températures dedans (messages bOS « Confort maison ») */
 const KEY='energie-mqtt';
 function cfgLoad(){let st=null;try{st=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){}const c=Object.assign({host:'',user:'',pass:'',pre:'maison/energie'},st||{});
   for(const [k,f] of [['h','host'],['u','user'],['p','pass']]){const v=Q.get(k);if(v)c[f]=v;}return c;}
-function connecter(){const cfg=cfgLoad();if(DEMO||!cfg.host||!cfg.pass||!window.mqtt)return;
+function connecter(){const cfg=cfgLoad();if(DEMO||!cfg.host||!cfg.pass)return;if(!window.mqtt){avecMqtt(connecter);return;}
   const h=cfg.host.replace(/^wss?:\/\//,'').replace(/\/.*$/,''),m=h.match(/^(.*?)(?::(\d+))?$/),url=/^wss?:\/\/.+:\d+/.test(cfg.host)?cfg.host:`wss://${m[1]}:${m[2]||'8084'}/mqtt`;
   const c=mqtt.connect(url,{username:cfg.user,password:cfg.pass,clientId:'temp-'+Math.random().toString(16).slice(2,10),reconnectPeriod:5000,connectTimeout:12000,clean:true,protocolVersion:4});
   c.on('connect',()=>c.subscribe((cfg.pre||'maison/energie').replace(/\/$/,'')+'/confort',{qos:0}));
   let last=0;c.on('message',(tp,msg)=>{msg.toString().split(';').forEach(p=>{const i=p.indexOf('=');if(i>0)V[p.slice(0,i).trim()]=p.slice(i+1).trim();});
-    if(Date.now()-last>60000){last=Date.now();rendre();}});}
+    if(Date.now()-last>60000){last=Date.now();MEMO.garder('acc-temp-v',V);document.documentElement.classList.add('vu');rendre();}});}
 if(DEMO)Object.assign(V,{a:'21.7',b:'20.8',d:'9.8'});
 addEventListener('resize',()=>graphique());
 if(window.ResizeObserver){let rw=0,rh=0;new ResizeObserver(e=>{const r=e[0].contentRect;if(Math.abs(r.width-rw)>1||Math.abs(r.height-rh)>1){rw=r.width;rh=r.height;graphique();}}).observe($('chart'));}
-meteo();setInterval(meteo,30*60000);connecter();
+let VU=0;if(!DEMO){Object.assign(V,MEMO.lire('acc-temp-v',36e5)||{});OM=MEMO.lire('acc-temp',6*36e5);if(OM){rendre();VU=1;}}
+meteo();setInterval(meteo,30*60000);setTimeout(connecter,60);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)graphique();});
 })();
 </script>
 <script>/* mise à jour automatique : recharge la page quand une nouvelle version est en ligne (voir energie/outils/maj_version.py) */
-(()=>{const MAJ_VERSION='202612241250';const chk=()=>fetch(new URL('../version.txt',location.href).href+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
+(()=>{const MAJ_VERSION='202612241322';const chk=()=>fetch(new URL('../version.txt',location.href).href+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
  if(!/^\d{12}$/.test(t)||t<=MAJ_VERSION)return;const u=new URL(location.href);if(u.searchParams.get('maj')===t)return;u.searchParams.set('maj',t);location.replace(u.href);}).catch(()=>{});
  setTimeout(chk,15000);setInterval(chk,3*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk();});})();</script>
 </body>

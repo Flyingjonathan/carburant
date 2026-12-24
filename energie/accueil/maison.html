@@ -70,8 +70,14 @@ dialog button{font:inherit;font-weight:600;padding:9px 14px;border-radius:10px;b
 
 /* bOS dessine un trait gris de 2 px en haut et a gauche de toute tuile Web Browser (bordure par defaut, non reglable) et rogne 2 px a droite et en bas : on trace le meme trait a droite et en bas pour un liseré regulier. Seulement quand la page est integree. */
 html.emb::after{content:"";position:fixed;left:0;top:0;right:2px;bottom:2px;border-right:2px solid #9a9a9a;border-bottom:2px solid #9a9a9a;pointer-events:none;z-index:2147483647}
+.lent .c{animation:none;opacity:1;transform:none}.lent #bulbs i.on{animation:none}.lent .burn #flame{filter:none}
 </style>
 <script>if(window.self!==window.top)document.documentElement.classList.add("emb")</script>
+<script>/* 24/12/2026 : appareil modeste (écran mural) = mêmes dessins, sans animations d'arrivée ni flou */
+if((/Android/.test(navigator.userAgent)&&(navigator.hardwareConcurrency||8)<=4)||/[#&]lent/.test(location.hash))document.documentElement.classList.add("lent");
+window.MEMO={lire(k,max){try{const x=JSON.parse(localStorage.getItem(k)||"null");return x&&Date.now()-x.t<max?x.d:null;}catch(e){return null;}},garder(k,d){try{localStorage.setItem(k,JSON.stringify({t:Date.now(),d}));}catch(e){}}};
+window.avecMqtt=f=>{if(window.mqtt)return f();const s=document.createElement("script");s.src="../mqtt.min.js";s.onload=f;s.onerror=()=>setTimeout(()=>avecMqtt(f),15000);document.body.appendChild(s);};
+if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
 </head>
 <body>
 <div class="g">
@@ -96,7 +102,6 @@ html.emb::after{content:"";position:fixed;left:0;top:0;right:2px;bottom:2px;bord
   <label for="c-host">Serveur</label><input id="c-host" autocomplete="off"><label for="c-user">Utilisateur</label><input id="c-user" autocomplete="username">
   <label for="c-pass">Mot de passe</label><input id="c-pass" type="password" autocomplete="current-password">
   <menu><button value="no">Annuler</button><button value="ok">Enregistrer</button></menu></form></dialog>
-<script src="../mqtt.min.js"></script>
 <script>
 (()=>{
 const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg',Q=new URLSearchParams(location.hash.slice(1)),DEMO=Q.has('demo');
@@ -206,7 +211,7 @@ function rendre(){
 }
 let ph=0,last=performance.now();
 function frame(t){const dt=Math.min(.1,(t-last)/1000);last=t;ph+=dt*2.2;lvl+=(lvlT-lvl)*Math.min(1,dt*1.5);
-  const y=6+44*(1-lvl/100);w1.setAttribute('d',vague(ph+1.3,1.6,y+.6));w2.setAttribute('d',vague(-ph*1.25,1.2,y+1.6));requestAnimationFrame(frame);}
+  const y=6+44*(1-lvl/100);w1.setAttribute('d',vague(ph+1.3,1.6,y+.6));w2.setAttribute('d',vague(-ph*1.25,1.2,y+1.6));if(LENT)setTimeout(()=>requestAnimationFrame(frame),120);else requestAnimationFrame(frame);}
 /* ---------- MQTT (même réglage que la page en direct) ---------- */
 const KEY='energie-mqtt';
 function cfgLoad(){let st=null;try{st=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){}const c=Object.assign({host:'',user:'',pass:'',pre:'maison/energie'},st||{});
@@ -214,25 +219,28 @@ function cfgLoad(){let st=null;try{st=JSON.parse(localStorage.getItem(KEY)||'nul
 let cfg=cfgLoad(),client=null;
 function connecter(){
   if(DEMO)return;if(client){try{client.end(true);}catch(e){}client=null;}
-  if(!cfg.host||!cfg.pass||!window.mqtt){$('msg').classList.add('on');return;}$('msg').classList.remove('on');
+  if(!cfg.host||!cfg.pass){$('msg').classList.add('on');return;}if(!window.mqtt){avecMqtt(connecter);return;}$('msg').classList.remove('on');
   const h=cfg.host.replace(/^wss?:\/\//,'').replace(/\/.*$/,''),m=h.match(/^(.*?)(?::(\d+))?$/),url=/^wss?:\/\/.+:\d+/.test(cfg.host)?cfg.host:`wss://${m[1]}:${m[2]||'8084'}/mqtt`;
   client=mqtt.connect(url,{username:cfg.user,password:cfg.pass,clientId:'maison-'+Math.random().toString(16).slice(2,10),reconnectPeriod:5000,connectTimeout:12000,clean:true,protocolVersion:4});
   const pre=(cfg.pre||'maison/energie').replace(/\/$/,'');
   client.on('connect',()=>client.subscribe([pre+'/confort',pre+'/confort2',pre+'/chauffage'],{qos:0}));
   client.on('message',(tp,msg)=>{const ns=/\/chauffage$/.test(tp)?'ch_':'';/* clés du message chauffage préfixées ch_ (sinon p = planning écrase p = pluie de confort2) */
-    msg.toString().split(';').forEach(p=>{const i=p.indexOf('=');if(i>0)V[ns+p.slice(0,i).trim()]=p.slice(i+1).trim();});T=Date.now();rendre();});
+    msg.toString().split(';').forEach(p=>{const i=p.indexOf('=');if(i>0)V[ns+p.slice(0,i).trim()]=p.slice(i+1).trim();});T=Date.now();garder();rendre();});
   client.on('error',e=>{if(/auth|not authorized|password/i.test(e&&e.message||''))$('msg').classList.add('on');});
 }
 $('msg').onclick=()=>{$('c-host').value=cfg.host||'';$('c-user').value=cfg.user||'';$('c-pass').value='';$('dlg').showModal();};
 $('dlg').addEventListener('close',()=>{if($('dlg').returnValue!=='ok')return;let st=null;try{st=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){}
   cfg=Object.assign({pre:'maison/energie'},st||{},{host:$('c-host').value.trim(),user:$('c-user').value.trim(),pass:$('c-pass').value});try{localStorage.setItem(KEY,JSON.stringify(cfg));}catch(e){}connecter();});
 if(DEMO){Object.assign(V,{a:'21.15',b:'19.8',c:'20.5',d:'7.1',e:'58',f:'54.7',g:'1071.9',h:'38',i:'3.48',j:Q.get('j')??'3',k:'Presence',l:'AUTOMATIC',m:'0',n:Q.get('burn')??'True',o:'False',p:'True',q:'False',r:'100',s:'40',t:'False',ch_hc:Q.get('hc')??'False',ch_hn:Q.get('hn')??'False',ch_ci:'18.5',ch_cc:'21.5',ch_ce:'18.5',ch_cn:'19',ch_p:'lv 06:30-08:30 17:00-22:00/we 08:00-22:30',ch_n:'lv 22:00/we 22:30'});}
-rendre();requestAnimationFrame(frame);connecter();setInterval(rendre,15000);
+if(!DEMO){const m=MEMO.lire('acc-maison',864e5);if(m){Object.assign(V,m.V);T=m.T;lvl=num(V.f)||0;}}
+const LENT=document.documentElement.classList.contains('lent');if(LENT)gNow=Math.max(0,Math.min(1,((num(V.a)??TMIN)-TMIN)/(TMAX-TMIN)));
+let gt=0;function garder(){clearTimeout(gt);gt=setTimeout(()=>MEMO.garder('acc-maison',{V,T}),1500);}
+rendre();requestAnimationFrame(frame);setTimeout(connecter,60);setInterval(rendre,15000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&client&&!client.connected)try{client.reconnect();}catch(e){}});
 })();
 </script>
 <script>/* mise à jour automatique : recharge la page quand une nouvelle version est en ligne (voir energie/outils/maj_version.py) */
-(()=>{const MAJ_VERSION='202612241250';const chk=()=>fetch(new URL('../version.txt',location.href).href+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
+(()=>{const MAJ_VERSION='202612241322';const chk=()=>fetch(new URL('../version.txt',location.href).href+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
  if(!/^\d{12}$/.test(t)||t<=MAJ_VERSION)return;const u=new URL(location.href);if(u.searchParams.get('maj')===t)return;u.searchParams.set('maj',t);location.replace(u.href);}).catch(()=>{});
  setTimeout(chk,15000);setInterval(chk,3*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk();});})();</script>
 </body>
