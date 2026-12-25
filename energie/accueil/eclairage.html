@@ -8,7 +8,7 @@
 <style>
 :root{color-scheme:dark;--u:min(1vw,1vh);--ink:#fff;--ink2:rgba(255,255,255,.66);--ok:#3ddc84;--warm:#ffb347}
 *{box-sizing:border-box;margin:0}
-html,body{height:100%;overflow:hidden;background:radial-gradient(120% 90% at 50% 0%,#1b2b4a 0%,#0f1a30 55%,#0b1426 100%);color:var(--ink);
+html,body{height:100%;overflow:hidden;background:radial-gradient(130% 85% at 50% 0%,#20365f 0%,#152544 42%,#0d1626 88%);color:var(--ink);
  font:calc(var(--u)*3.6)/1.25 Inter,"Segoe UI",Roboto,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none}
 #plan{position:fixed;inset:calc(var(--u)*2.4);width:calc(100% - var(--u)*4.8);height:calc(100% - var(--u)*4.8)}
 .room{transition:fill .7s ease,stroke .7s ease}
@@ -16,7 +16,7 @@ html,body{height:100%;overflow:hidden;background:radial-gradient(120% 90% at 50%
 .room.on{fill:url(#glow);stroke:rgba(255,205,120,.9)}
 .halo{opacity:0;transition:opacity .7s ease}.on+.halo,.halo.on{opacity:1}
 .lbl{font-size:10.5px;font-weight:600;fill:rgba(255,255,255,.55);text-anchor:middle;transition:fill .7s}
-.lbl.on{fill:#fff}.lbl.sub{font-size:8px}
+.lbl.on{fill:#13213d}.lbl.sub{font-size:8px}
 .fl{font-size:8.5px;font-weight:700;letter-spacing:.08em;fill:rgba(255,255,255,.35)}
 .strip{transition:opacity .7s}
 #live{position:fixed;right:calc(var(--u)*3.6);top:calc(var(--u)*3.2);width:calc(var(--u)*1.8);height:calc(var(--u)*1.8);border-radius:50%;background:#8a94a6}
@@ -37,7 +37,7 @@ html.emb::after{content:"";position:fixed;left:0;top:0;right:2px;bottom:2px;bord
 <body>
 <svg id="plan" viewBox="0 0 400 272" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Plan de la maison : pièces allumées en direct">
   <defs>
-    <radialGradient id="glow" cx="50%" cy="40%" r="75%"><stop offset="0" stop-color="#ffe2a3" stop-opacity=".95"/><stop offset=".55" stop-color="#ffb347" stop-opacity=".72"/><stop offset="1" stop-color="#f47230" stop-opacity=".45"/></radialGradient>
+    <radialGradient id="glow" cx="50%" cy="40%" r="75%"><stop offset="0" stop-color="#fff3cf" stop-opacity=".98"/><stop offset=".55" stop-color="#ffd884" stop-opacity=".94"/><stop offset="1" stop-color="#ffc65c" stop-opacity=".9"/></radialGradient>
     <radialGradient id="ext" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffd27a" stop-opacity=".75"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient>
   </defs>
   <!-- sol -->
@@ -131,7 +131,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&client&&!
 })();
 </script>
 <script>/* mise à jour automatique : recharge la page quand une nouvelle version est en ligne (voir energie/outils/maj_version.py) */
-(()=>{const MAJ_VERSION='202612241356';const chk=()=>fetch(new URL('../version.txt',location.href).href+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
+(()=>{const MAJ_VERSION='202612251105';const chk=()=>fetch(new URL('../version.txt',location.href).href+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
  if(!/^\d{12}$/.test(t)||t<=MAJ_VERSION)return;const u=new URL(location.href);if(u.searchParams.get('maj')===t)return;u.searchParams.set('maj',t);location.replace(u.href);}).catch(()=>{});
  setTimeout(chk,15000);setInterval(chk,3*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk();});})();</script>
 </body>

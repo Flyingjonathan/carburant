@@ -14,7 +14,7 @@
 *{box-sizing:border-box;margin:0}
 html,body{height:100%;overflow:hidden;background:#0d1626;color:var(--ink);font:calc(var(--u)*2.2)/1.28 Inter,Roboto,"Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums;-webkit-tap-highlight-color:transparent;user-select:none}
 #app{position:fixed;inset:0;padding:calc(var(--u)*1.8) calc(var(--u)*2);display:grid;grid-template-rows:auto minmax(0,1fr);gap:calc(var(--u)*1.6);
- background:radial-gradient(50% 60% at 12% 0,var(--g1,#3a2a1c),transparent 70%),radial-gradient(45% 55% at 95% 10%,var(--g2,#14304a),transparent 70%)}
+ background:radial-gradient(110% 75% at 50% 0,#20365f 0%,#152544 45%,#0d1626 90%)}
 header{display:flex;align-items:center;gap:calc(var(--u)*1.6)}
 header .ic{width:calc(var(--u)*6.4);height:calc(var(--u)*6.4);border-radius:calc(var(--u)*1.9);display:grid;place-items:center;background:linear-gradient(135deg,var(--a1,#ffc23d),var(--a2,#f47230))}header .ic svg{width:62%;height:62%}
 h1{font-size:calc(var(--u)*3.9);font-weight:700;letter-spacing:-.015em;line-height:1.05}
@@ -104,8 +104,8 @@ function toile(id){const S=$(id),W=S.clientWidth,H=S.clientHeight;if(!(W>60&&H>4
   return{S,W,H,u,tx:(x,y,s,o={},p)=>el('text',Object.assign({x,y,'font-size':(u*2).toFixed(1),fill:'#aebbd2'},o),p||S,s),ln:(x1,y1,x2,y2,c,o={})=>el('line',Object.assign({x1,y1,x2,y2,stroke:c},o),S)};}
 const IC={bolt:'<path d="M13 2 4 14h6l-1 8 9-12h-6z" fill="#fff"/>',sun:'<circle cx="12" cy="12" r="4.6" fill="#fff"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1" stroke="#fff" stroke-width="2" stroke-linecap="round"/>',bat:'<rect x="6" y="4.5" width="12" height="17" rx="2.5" fill="none" stroke="#fff" stroke-width="2"/><path d="M10 2.5h4" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M9 18v-5h6v5z" fill="#fff"/>',
  wash:'<g fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="2.5"/><circle cx="12" cy="13" r="4.5"/><path d="M7.5 6.5h2"/></g>',car:'<g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 16h16v-3.5l-2.2-4.5H6.2L4 12.5z"/><circle cx="8" cy="17.5" r="1.6"/><circle cx="16" cy="17.5" r="1.6"/></g>',home:'<path d="M4 11.5 12 5l8 6.5V20h-5.5v-5h-5v5H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',cible:'<g fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></g>'};
-const TETE={1:['Énergie maintenant',IC.bolt,'#ffc23d','#f47230','#3a2a1c','#14304a'],2:['Soleil à venir',IC.sun,'#ffd257','#ff8a3d','#40301a','#1b2f52'],3:['Batterie et bilan',IC.bat,'#38d6c4','#3a8dff','#123a3d','#1f2a52']}[VUE];
-$('ti').textContent=TETE[0];$('ic').innerHTML=`<svg viewBox="0 0 24 24">${TETE[1]}</svg>`;['--a1','--a2','--g1','--g2'].forEach((k,i)=>document.documentElement.style.setProperty(k,TETE[i+2]));$('v'+VUE).hidden=false;if(VUE===2)$('leg').innerHTML=[['soleil prévu','#ffc23d'],['déjà produit','#3ddc84'],['maison','#7cc4ff'],['si ciel dégagé','#8593ad']].map(([a,c])=>`<span><i style="background:${c}"></i>${a}</span>`).join('');
+const TETE={1:['Énergie maintenant',IC.bolt,'#ffc23d','#f47230'],2:['Soleil à venir',IC.sun,'#ffd257','#ff8a3d'],3:['Batterie et bilan',IC.bat,'#38d6c4','#3a8dff']}[VUE];
+$('ti').textContent=TETE[0];$('ic').innerHTML=`<svg viewBox="0 0 24 24">${TETE[1]}</svg>`;['--a1','--a2'].forEach((k,i)=>document.documentElement.style.setProperty(k,TETE[i+2]));$('v'+VUE).hidden=false;if(VUE===2)$('leg').innerHTML=[['soleil prévu','#ffc23d'],['déjà produit','#3ddc84'],['maison','#7cc4ff'],['si ciel dégagé','#8593ad']].map(([a,c])=>`<span><i style="background:${c}"></i>${a}</span>`).join('');
 const LATr=50.69*Math.PI/180,rad=Math.PI/180;
 function soleilPos(d){const J=d.valueOf()/864e5+2440587.5-2451545,M=(357.5291+0.98560028*J)*rad,C=(1.9148*Math.sin(M)+0.02*Math.sin(2*M))*rad,L=M+C+102.9372*rad+Math.PI,
   dec=Math.asin(Math.sin(23.4397*rad)*Math.sin(L)),ra=Math.atan2(Math.sin(L)*Math.cos(23.4397*rad),Math.cos(L)),th=(280.16+360.9856235*J)*rad+5.25*rad-ra;
@@ -216,22 +216,22 @@ function sankey(){
  const dir=clamp(ij!=null&&cj!=null?cj-ij:Math.min(pj,mj),0,Math.min(pj,mj)),ach=Math.max(0,mj-dir),env=Math.max(0,pj-dir),mai=Math.max(0,mj-vj),tot=Math.max(.01,pj+ach),top=u*1.2,gap=u*3.2,ech=(H-top*2-gap*2)/tot;
  const w=u*1.3,xL=0,xM=W*.47,xR=W-w,lab=u*17,mn=v=>Math.max(v*ech,v>.005?3:0);
  const rect=(x,y,h,f)=>el('rect',{x,y,width:w,height:Math.max(0,h),rx:Math.min(4,w/3),fill:f},S),df=el('defs',{},S);let gi=0;
- const ruban=(x1,y1,x2,y2,h,a,b)=>{if(h<=0)return;const id='g'+gi++,q=el('linearGradient',{id,x1,x2,y1:0,y2:0,gradientUnits:'userSpaceOnUse'},df);el('stop',{offset:0,'stop-color':a,'stop-opacity':.62},q);el('stop',{offset:1,'stop-color':b,'stop-opacity':.62},q);const m=(x1+x2)/2;
+ const ruban=(x1,y1,x2,y2,h,a,b)=>{if(h<=0)return;const id='g'+gi++,op=c=>c===SU?.95:.62,q=el('linearGradient',{id,x1,x2,y1:0,y2:0,gradientUnits:'userSpaceOnUse'},df);el('stop',{offset:0,'stop-color':a,'stop-opacity':op(a)},q);el('stop',{offset:1,'stop-color':b,'stop-opacity':op(b)},q);const m=(x1+x2)/2;
   el('path',{d:`M${x1},${y1} C${m},${y1} ${m},${y2} ${x2},${y2} L${x2},${y2+h} C${m},${y2+h} ${m},${y1+h} ${x1},${y1+h}Z`,fill:`url(#${id})`},S);};
  const SU='#ffc23d',AC='#5b9dff',HO='#7cc4ff',EV='#3ddc84',EX='#a996ff';
  /* gauche : soleil (direct + envoyé) puis réseau ; milieu : consommé ; droite : envoyé, maison, voiture */
  const hE=mn(env),hD=mn(dir),hA=mn(ach),hM=mn(mai),hV=mn(vj),sy=top,ay=top+hE+hD+gap*1.6,cy=top+hE+gap*1.1,rE=top,rM=top+hE+gap,rV=rM+hM+gap,hC=hD+hA;
  const x0=xL+w;ruban(x0,sy,xR,rE,hE,SU,EX);ruban(x0,sy+hE,xM,cy,hD,SU,SU);ruban(x0,ay,xM,cy+hD,hA,AC,AC);ruban(xM+w,cy,xR,rM,Math.min(hM,hC),HO,HO);ruban(xM+w,cy+Math.min(hM,hC),xR,rV,hV,HO,EV);
  rect(xL,sy,hE+hD,SU);rect(xL,ay,hA,AC);rect(xM,cy,hC,'#fff');if(env>.005)rect(xR,rE,hE,EX);rect(xR,rM,hM,HO);if(vj>.005)rect(xR,rV,hV,EV);
- const et=(x,y,h,l,v,an)=>{const t=clamp(y+h/2,u*2.4,H-u*2.6);tx(x,t-u*.2,l,{'text-anchor':an,'font-size':u*1.95,fill:'#e4ebf7'});tx(x,t+u*2.5,v,{'text-anchor':an,'font-size':u*2.7,'font-weight':700,fill:'#fff'});};
- et(x0+u*1,sy,hE+hD,'Soleil',kwh(pj),'start');et(x0+u*1,ay,hA,'Acheté',kwh(ach),'start');et(xM+w+u*1,cy,hC,'Consommé',kwh(mj),'start');
+ const et=(x,y,h,l,v,an,som)=>{/* texte bleu nuit sur le ruban solaire s'il est assez haut */const cl=som&&h>u*6?'#13213d':null,t=clamp(y+h/2,u*2.4,H-u*2.6);tx(x,t-u*.2,l,{'text-anchor':an,'font-size':u*1.95,fill:cl||'#e4ebf7'});tx(x,t+u*2.5,v,{'text-anchor':an,'font-size':u*2.7,'font-weight':700,fill:cl||'#fff'});};
+ et(x0+u*1,sy,hE+hD,'Soleil',kwh(pj),'start',true);et(x0+u*1,ay,hA,'Acheté',kwh(ach),'start');et(xM+w+u*1,cy,hC,'Consommé',kwh(mj),'start');
  if(env>.05)et(xR-u*1,rE,hE,'Envoyé',kwh(env),'end');et(xR-u*1,rM,hM,'Maison',kwh(mai),'end');if(vj>.05)et(xR-u*1,rV,hV,'Voiture',kwh(vj),'end');}
 function semaine(){
  const L=['g','f','e','d','c','b','a'],P=L.map(k=>g('v_h_pv',k)),C=L.map(k=>g('v_h_maison',k));const key=[...P,...C,g('etat','pvj'),g('etat','maisonj'),innerWidth,innerHeight].join();if(M.se===key)return;const c=toile('sem');if(!c)return;M.se=key;const {S,W,H,u,tx,ln}=c;
  if(P.every(x=>x==null)){tx(W/2,H/2,"En attente de l'historique",{'text-anchor':'middle'});return;}
  P.push(g('etat','pvj'));C.push(g('etat','maisonj'));const mx=Math.max(1,...P.map(x=>x||0),...C.map(x=>x||0)),bot=H-u*3,top=u*3,cw=W/8,bw=cw*.33,Y=v=>bot-(bot-top)*v/mx,now=new Date();ln(0,bot,W,bot,'#3a4c72');
  for(let i=0;i<8;i++){const d=new Date(now);d.setDate(now.getDate()-7+i);const x=cw*(i+.5),a=i===7;if(a)el('rect',{x:cw*i+2,y:0,width:cw-4,height:H,rx:u*1.2,fill:'#223152'},S);
-  [[P[i],'#ffc23d',-1],[C[i],'#7cc4ff',1]].forEach(([v,f,s])=>{if(v==null)return;const h=Math.max(2,bot-Y(v)),X=x+(s<0?-bw-1:1);el('rect',{x:X,y:bot-h,width:bw,height:h,rx:3,fill:f,opacity:a?.75:1},S);tx(X+bw/2,bot-h-u*.7,nf(v,v<10?1:0),{'text-anchor':'middle','font-size':u*1.75,fill:'#dbe4f3'});});
+  [[P[i],'#ffc23d',-1],[C[i],'#7cc4ff',1]].forEach(([v,f,s])=>{if(v==null)return;const h=Math.max(2,bot-Y(v)),X=x+(s<0?-bw-1:1);el('rect',{x:X,y:bot-h,width:bw,height:h,rx:3,fill:f},S);tx(X+bw/2,bot-h-u*.7,nf(v,v<10?1:0),{'text-anchor':'middle','font-size':u*1.75,fill:'#dbe4f3'});});
   tx(x,H-u*.7,a?'auj.':d.toLocaleDateString('fr-BE',{weekday:'short'}).replace('.',''),{'text-anchor':'middle','font-size':u*1.95,fill:a?'#fff':'#aebbd2'});}}
 /* ================= 2. SOLEIL (même modèle que la page Prévision, installation actuelle) ================= */
 const M0={kc:3.75,gamma:-0.004,kt:0.03,facteur_mois:[.72,1.05,1.06,1.1,1.11,1.25,1.08,1.06,1.13,1.05,.8,.61]},PROF0=[.42,.38,.36,.35,.35,.38,.5,.62,.6,.55,.55,.6,.6,.55,.52,.55,.65,.85,.95,.9,.8,.7,.6,.5];
@@ -340,7 +340,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){rendre();
 })();
 </script>
 <script>/* mise à jour automatique (voir energie/outils/maj_version.py) */
-(()=>{const MAJ_VERSION='202612241356';const chk=()=>fetch(new URL('../version.txt',location.href).href+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
+(()=>{const MAJ_VERSION='202612251105';const chk=()=>fetch(new URL('../version.txt',location.href).href+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
  if(!/^\d{12}$/.test(t)||t<=MAJ_VERSION)return;const u=new URL(location.href);if(u.searchParams.get('maj')===t)return;u.searchParams.set('maj',t);location.replace(u.href);}).catch(()=>{});
  setTimeout(chk,15000);setInterval(chk,3*60000);})();</script>
 </body>

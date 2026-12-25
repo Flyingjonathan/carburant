@@ -14,18 +14,18 @@
 -->
 <style>
 :root{color-scheme:dark;--u:min(1vw,.64vh);--ink:#fff;--ink2:rgba(255,255,255,.64);--ink3:rgba(255,255,255,.38);
- --card:rgba(255,255,255,.055);--line:rgba(255,255,255,.09);--acc:#ffb347;--acc2:#f47230;
+ --card:rgba(112,156,236,.10);--line:rgba(142,182,255,.17);--acc:#ffb347;--acc2:#f47230;
  --sun:#ffc23d;--home:#7cc4ff;--grid:#b7c3d9;--ev:#3ddc84;--water:#3fa9ff;--rain:#38d6c4;--gas:#ff8a3d;--ok:#3ddc84;--warn:#ffb347;--bad:#ff5a5a;--cold:#5ab4ff}
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;overflow:hidden;background:#0d1626;color:var(--ink);
+html{background:#0d1626}
+html,body{height:100%;overflow:hidden;color:var(--ink);
  font:calc(var(--u)*3.4)/1.22 Inter,"Segoe UI",Roboto,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none}
-body::before{content:"";position:fixed;inset:-20%;background:radial-gradient(60% 45% at 30% 10%,color-mix(in srgb,var(--acc) 22%,transparent),transparent 70%),
- radial-gradient(55% 40% at 85% 35%,color-mix(in srgb,var(--acc2) 14%,transparent),transparent 70%);animation:drift 18s ease-in-out infinite alternate;pointer-events:none}
-@keyframes drift{to{transform:translate(4%,3%) rotate(4deg)}}
+/* 25/12/2026 : fond bleu nuit identique sur toutes les vues (avant : halo à la couleur du sujet, brun quand l'orange se mélangeait au bleu) */
+body{background:radial-gradient(130% 85% at 50% 0%,#20365f 0%,#152544 42%,#0d1626 88%)}
 #app{position:fixed;inset:0;display:grid;grid-template-rows:auto 1fr auto;gap:calc(var(--u)*2);padding:calc(var(--u)*3) calc(var(--u)*3) calc(var(--u)*2.6)}
 header{display:flex;align-items:center;gap:calc(var(--u)*2)}
 header .ic{width:calc(var(--u)*8);height:calc(var(--u)*8);border-radius:calc(var(--u)*2.4);display:grid;place-items:center;
- background:linear-gradient(135deg,var(--acc),var(--acc2));box-shadow:0 calc(var(--u)*1) calc(var(--u)*4) color-mix(in srgb,var(--acc) 45%,transparent)}
+ background:linear-gradient(135deg,var(--acc),var(--acc2));box-shadow:0 calc(var(--u)*.8) calc(var(--u)*2.4) rgba(4,10,24,.55)}
 header .ic svg{width:62%;height:62%}
 header h1{font-size:calc(var(--u)*5);font-weight:700;letter-spacing:-.01em;line-height:1.05}
 header p{font-size:calc(var(--u)*3);color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -33,7 +33,7 @@ header .tx{flex:1;min-width:0}
 #live{width:calc(var(--u)*2.4);height:calc(var(--u)*2.4);border-radius:50%;background:#8a94a6;flex:none}
 #live.ok{background:var(--ok);box-shadow:0 0 0 0 rgba(61,220,132,.6);animation:pulse 2s infinite}#live.old{background:var(--warn)}
 @keyframes pulse{70%{box-shadow:0 0 0 calc(var(--u)*2) rgba(61,220,132,0)}100%{box-shadow:0 0 0 0 rgba(61,220,132,0)}}
-#hero{position:relative;min-height:34vh;border-radius:calc(var(--u)*5);background:linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.02));
+#hero{position:relative;min-height:34vh;border-radius:calc(var(--u)*5);background:linear-gradient(170deg,rgba(124,168,255,.13),rgba(124,168,255,.035));
  border:1px solid var(--line);overflow:hidden;animation:in .7s cubic-bezier(.2,.8,.2,1) both}
 #hero>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 #kpi{overflow:hidden;display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*2)}
@@ -56,7 +56,7 @@ header .tx{flex:1;min-width:0}
 .mbar{height:calc(var(--u)*1.5);border-radius:99px;background:rgba(255,255,255,.08);margin-top:calc(var(--u)*1.2);overflow:hidden}
 .mbar b{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--acc2),var(--acc));transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
 .chip{display:inline-block;padding:.1em .55em;border-radius:99px;font-size:calc(var(--u)*2.6);font-weight:600;background:rgba(255,255,255,.08);color:var(--ink2)}
-.chip.on{background:color-mix(in srgb,var(--acc) 30%,transparent);color:#fff}.chip.good{background:rgba(61,220,132,.22);color:#fff}.chip.warn{background:rgba(255,179,71,.28);color:#fff}.chip.bad{background:rgba(255,90,90,.3);color:#fff}
+.chip.on{background:rgba(90,170,255,.28);color:#fff}.chip.good{background:rgba(61,220,132,.22);color:#fff}.chip.warn{background:rgba(124,168,255,.16);color:#ffc97a}.chip.bad{background:rgba(255,90,90,.3);color:#fff}
 svg text{font-family:Inter,"Segoe UI",Roboto,system-ui,sans-serif;fill:#fff}
 .lbl{font-size:4.2px;fill:rgba(255,255,255,.62);font-weight:600;letter-spacing:.2px;text-transform:uppercase}
 .val{font-size:7px;font-weight:700;font-variant-numeric:tabular-nums}
@@ -96,13 +96,13 @@ dialog button{font:inherit;font-weight:600;padding:9px 14px;border-radius:10px;b
 /* liseré de la vue web bOS (2 px gris en haut/à gauche, non réglable) : même trait à droite et en bas pour un cadre régulier */
 html.emb::after{content:"";position:fixed;left:0;top:0;right:2px;bottom:2px;border-right:2px solid #9a9a9a;border-bottom:2px solid #9a9a9a;pointer-events:none;z-index:2147483647}
 .k .h7{position:absolute;right:calc(var(--u)*2.2);top:calc(var(--u)*5.2);width:34%;height:calc(var(--u)*6.5);display:flex;align-items:flex-end;gap:2px}
-.k .h7 i{flex:1;border-radius:2px 2px 0 0;background:var(--c,var(--acc));opacity:.35;height:0;transition:height 1s cubic-bezier(.2,.8,.2,1)}.k .h7 i:last-child{opacity:.9}
+.k .h7 i{flex:1;border-radius:2px 2px 0 0;background:#4c6aa3;height:0;transition:height 1s cubic-bezier(.2,.8,.2,1)}.k .h7 i:last-of-type{background:var(--c,var(--acc))}
 .k .h7 em{position:absolute;right:0;top:calc(var(--u)*-1.4);font:600 calc(var(--u)*2.1)/1 Inter,sans-serif;color:var(--ink3);font-style:normal}
 /* tuile réduite (commandes bOS en dessous) : moins de cartes */
 body.c2 #kpi .k:nth-child(n+3){display:none}body.c2 .k.w{grid-column:auto}
 body.c0{--u:min(1vw,1.05vh)}body.c0 #kpi{display:none}body.c0 #hero{min-height:0}body.c0 #app{grid-template-rows:auto 1fr}
 /* écran mural */
-.lent body::before,.lent .glow,.lent .flk,.lent .wave,.lent .warm,.lent #live.ok{animation:none}.lent #hero,.lent .k{animation:none;opacity:1}
+.lent .glow,.lent .flk,.lent .wave,.lent .warm,.lent #live.ok{animation:none}.lent #hero,.lent .k{animation:none;opacity:1}
 .lent .flow,.lent .air,.lent .drop,.lent .rise,.lent .smk,.lent .blow,.lent .snowf,.lent .spin{animation-timing-function:steps(12)}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important}}
 </style>
@@ -237,7 +237,7 @@ VUES.elec={t:'Électricité',acc:['#ffc23d','#f47230'],topics:['etat','v_elec','
     const path=i=>h.map((p,j)=>`${j?'L':'M'}${(6+88*(p[0]-t0)/1800000).toFixed(1)},${(97-9*p[i]/mx).toFixed(1)}`).join(' ');
     this.spPv.setAttribute('d',path(1));this.spH.setAttribute('d',path(2));}
   const a=n('v_elec','a'),b=n('v_elec','b'),c=n('v_elec','c'),dd=n('v_elec','d'),e=n('v_elec','e'),f=n('v_elec','f'),gg=n('v_elec','g'),hh=n('v_elec','h');
-  count(K.pj.v,pvj,1,'kWh');bars('pj',[['auj.',pvj,'#ffc23d'],['hier',a,'rgba(255,194,61,.55)'],['moyenne',b,'rgba(255,194,61,.35)']],'',1);
+  count(K.pj.v,pvj,1,'kWh');bars('pj',[['auj.',pvj,'#ffc23d'],['hier',a,'#7f9ccf'],['moyenne',b,'#4c6aa3']],'',1);
   count(K.cj.v,hj,1,'kWh');bars('cj',[['auj.',hj,'#7cc4ff'],['hier',e,'rgba(124,196,255,.55)'],['moyenne',f,'rgba(124,196,255,.35)']],'',1);
   hist7('pj','v_h_pv',pvj);hist7('cj','v_h_maison',hj);
   count(K.pm.v,c,0,'kWh');sub('pm',dd!=null?`mois dernier <b>${nf(dd,0)} kWh</b>`:'');meter('pm',dd?c/dd*100:null,'linear-gradient(90deg,#f47230,#ffc23d)');
@@ -281,7 +281,7 @@ VUES.gaz={t:'Gaz propane',acc:['#ff8a3d','#ff5a1f'],topics:['v_gaz','confort','c
   const cx=40,cy=56,R=30,A0=200,A1=340,mn=60,mx=140,pol=(a,r)=>[cx+r*Math.cos(a*Math.PI/180),cy+r*Math.sin(a*Math.PI/180)];
   const ang=v=>A0+(clamp(v,mn,mx)-mn)/(mx-mn)*(A1-A0);
   const arc=(a,b,r,col,w)=>{const p=pol(a,r),q=pol(b,r);S('path',{d:`M${p[0]},${p[1]} A${r},${r} 0 0 1 ${q[0]},${q[1]}`,fill:'none',stroke:col,'stroke-width':w},svg);};
-  arc(ang(60),ang(83),R,'rgba(255,90,90,.55)',6);arc(ang(83),ang(91),R,'rgba(255,179,71,.55)',6);arc(ang(91),ang(105),R,'rgba(255,255,255,.18)',6);arc(ang(105),ang(140),R,'rgba(61,220,132,.55)',6);
+  arc(ang(60),ang(83),R,'#ff6b6b',6);arc(ang(83),ang(91),R,'#ffc04d',6);arc(ang(91),ang(105),R,'#5f7cb3',6);arc(ang(105),ang(140),R,'#3ddc84',6);
   const t100=pol(ang(100),R+5),t1=pol(ang(100),R-5);S('line',{x1:t100[0],y1:t100[1],x2:t1[0],y2:t1[1],stroke:'#fff','stroke-width':.8},svg);
   const tl=pol(ang(100),R+8);S('text',{x:tl[0],y:tl[1],'text-anchor':'middle',class:'lbl'},svg).textContent='100 %';
   this.nd={};[['f','#ffffff',R-3,1.4],['g','#ffb347',R-8,1.8],['h','#ff8a3d',R-13,2.4]].forEach(([k,col,len,w])=>{const gN=S('g',{style:'transition:transform 1.6s cubic-bezier(.3,1.3,.5,1);transform-origin:'+cx+'px '+cy+'px'},svg);
@@ -345,8 +345,8 @@ VUES.auto={t:'Autonomie',acc:['#ffc23d','#3ddc84'],topics:['etat','v_auto'],
   const a=n('v_auto','a'),b=n('v_auto','b'),c=n('v_auto','c'),d=n('v_auto','d'),e=n('v_auto','e'),f=n('v_auto','f'),gg=n('v_auto','g'),h=n('v_auto','h'),i=n('v_auto','i'),j=n('v_auto','j');
   this.r1(a);this.r2(e);countSvg(this.t1,a,0,' %');
   const pv=n('etat','pv'),ho=n('etat','maison');const now=pv>30&&ho!=null?clamp(Math.min(pv,ho)/pv*100,0,100):null;
-  this.inst.textContent=now==null?'pas de soleil en ce moment':`maintenant : ${nf(now,0)} % du solaire consommé sur place`;
-  bars('pv',[['auj.',a,'#ffc23d'],['mois',b,'rgba(255,194,61,.6)'],['moy./j',c,'rgba(255,194,61,.38)']],'%');K.pv.v.innerHTML=a!=null?nf(a,0)+'<small>%</small>':'–';
+  this.inst.textContent=now==null?'pas de soleil en ce moment':`maintenant : ${nf(now,0)} % du solaire utilisé`;
+  bars('pv',[['auj.',a,'#ffc23d'],['mois',b,'#7f9ccf'],['moy./j',c,'#4c6aa3']],'%');K.pv.v.innerHTML=a!=null?nf(a,0)+'<small>%</small>':'–';
   bars('eau',[['auj.',e,'#38d6c4'],['mois',f,'rgba(56,214,196,.6)'],['total',j,'rgba(56,214,196,.38)']],'%');K.eau.v.innerHTML=e!=null?nf(e,0)+'<small>%</small>':'–';
   count(K.prod.v,i,1,'kWh');sub('prod',d!=null?`ce mois <b>${nf(d,0)} kWh</b>`:'');count(K.pomp.v,gg,0,'L');sub('pomp',h!=null?`ce mois <b>${nf(h,0)} L</b>`:'');
   $('st').textContent=a!=null?`${nf(a,0)} % du solaire utilisé aujourd'hui`:'en attente des mesures';
@@ -372,7 +372,7 @@ VUES.chaud={t:'Chaudière',acc:['#ff8a3d','#ff5a1f'],topics:['v_chaud'],
   const pg=S('g',{transform:'translate(16,62)'},svg);S('circle',{r:10,fill:'#18243b',stroke:'rgba(255,255,255,.3)','stroke-width':.8},pg);
   const pol=(a,r)=>[r*Math.cos(a*Math.PI/180),r*Math.sin(a*Math.PI/180)];const ang=v=>135+clamp(v,0,3)/3*270;
   const arc=(a,b,col)=>{const p=pol(ang(a),8),q=pol(ang(b),8);S('path',{d:`M${p[0]},${p[1]} A8,8 0 ${ang(b)-ang(a)>180?1:0} 1 ${q[0]},${q[1]}`,fill:'none',stroke:col,'stroke-width':1.6},pg);};
-  arc(0,1,'rgba(255,90,90,.7)');arc(1,2.2,'rgba(61,220,132,.7)');arc(2.2,3,'rgba(255,179,71,.7)');
+  arc(0,1,'#ff6b6b');arc(1,2.2,'#3ddc84');arc(2.2,3,'#ffc04d');
   const nd=S('line',{x1:0,y1:0,x2:6.5,y2:0,stroke:'#fff','stroke-width':1,'stroke-linecap':'round',style:'transition:transform 1.4s cubic-bezier(.3,1.3,.5,1)'},pg);S('circle',{r:1.3,fill:'#fff'},pg);
   this.pr=v=>nd.style.transform=`rotate(${ang(v??0)}deg)`;this.tP=S('text',{x:16,y:80,'text-anchor':'middle',class:'val2'},svg);S('text',{x:16,y:84.5,'text-anchor':'middle',class:'lbl'},svg).textContent='pression';
   /* eau chaude */
@@ -497,7 +497,7 @@ VUES.ve={t:'Voiture',acc:['#3ddc84','#1fae6a'],topics:['etat','v_ve','v_h_voitur
 VUES.volets={t:'Volets',acc:['#ffb347','#5ab4ff'],topics:['v_volets'],
  build(svg){
   this.sky=S('rect',{x:0,y:0,width:100,height:100,fill:'#0d1626',opacity:.0,style:'transition:fill 2s,opacity 2s'},svg);
-  this.sun=S('g',{transform:'translate(86,13)'},svg);this.halo=S('circle',{r:9,fill:'#ffc23d',opacity:.25,class:'glow'},this.sun);S('circle',{r:4.4,fill:'#ffc23d'},this.sun);
+  this.sun=S('g',{transform:'translate(86,13)'},svg);{const g=S('radialGradient',{id:'volS'},S('defs',{},svg));S('stop',{offset:.3,'stop-color':'#ffe39a','stop-opacity':.6},g);S('stop',{offset:.62,'stop-color':'#ffe39a','stop-opacity':.16},g);S('stop',{offset:1,'stop-color':'#ffe39a','stop-opacity':0},g);}this.halo=S('circle',{r:9,fill:'url(#volS)',class:'glow'},this.sun);S('circle',{r:4.4,fill:'#ffc23d'},this.sun);
   this.tLux=S('text',{x:8,y:15,class:'val2'},svg);S('text',{x:8,y:19.5,class:'lbl'},svg).textContent='luminosité';
   this.w=[];[['Cuisine',8],['Parents',38],['Raphaël',68]].forEach(([t,x])=>{const gW=S('g',{},svg);
     S('rect',{x,y:28,width:24,height:44,rx:1.5,fill:'url(#gl)'},gW);const sl=S('rect',{x,y:28,width:24,height:0,fill:'url(#sl)',style:'transition:height 1.6s cubic-bezier(.3,.8,.3,1)'},gW);
@@ -529,7 +529,7 @@ VUES.climat={t:'Chauffage & clim',acc:['#ff8a3d','#5ab4ff'],topics:['v_climat'],
  build(svg){
   const d=S('defs',{},svg);
   const lin=(id,stops,v=true)=>{const g=S('linearGradient',{id,x1:0,y1:v?1:0,x2:0,y2:v?0:1},d);stops.forEach(([o,c,a])=>S('stop',{offset:o,'stop-color':c,'stop-opacity':a},g));};
-  lin('cl-heat',[[0,'#ff7a2f',.62],[.55,'#ff9a4a',.18],[1,'#ffb347',0]]);
+  lin('cl-heat',[[0,'#ff9a5c',.30],[.28,'#ff9a5c',.07],[.5,'#ff9a5c',0]]);
   lin('cl-cool',[[0,'#5ab4ff',.55],[.6,'#5ab4ff',.15],[1,'#5ab4ff',0]],false);
   lin('cl-roof',[[0,'#2a3858',1],[1,'#1b2640',1]],false);
   lin('cl-grass',[[0,'#1f6b4a',.9],[1,'#123a2a',0]],false);
@@ -543,11 +543,11 @@ VUES.climat={t:'Chauffage & clim',acc:['#ff8a3d','#5ab4ff'],topics:['v_climat'],
   /* pièces */
   const fit=(t,w,base)=>{t.style.fontSize=base+'px';let f=base,k=0;try{while(t.getComputedTextLength()>w&&f>2.6&&k++<20){f-=.2;t.style.fontSize=f+'px';}}catch(e){}};
   const room=(k,x,y,w,h,lab)=>{const g=S('g',{},svg),cp=S('clipPath',{id:'cl-c'+k},d);S('rect',{x,y,width:w,height:h,rx:2.2},cp);
-    const base=S('rect',{x,y,width:w,height:h,rx:2.2,fill:'#6b7a94',opacity:.26,style:'transition:fill 1.5s'},g);
+    const base=S('rect',{x,y,width:w,height:h,rx:2.2,fill:'#34538c',opacity:.5},g);
     const gc=S('g',{'clip-path':`url(#cl-c${k})`},g);
     const heat=S('g',{display:'none'},gc);S('rect',{x,y,width:w,height:h,fill:'url(#cl-heat)',class:'warm'},heat);
     const cool=S('g',{display:'none'},gc);S('rect',{x,y,width:w,height:h,fill:'url(#cl-cool)',class:'warm'},cool);
-    const brd=S('rect',{x,y,width:w,height:h,rx:2.2,fill:'none',stroke:'#6b7a94','stroke-width':.6,opacity:.8,style:'transition:stroke 1.5s'},g);
+    const brd=S('rect',{x,y,width:w,height:h,rx:2.2,fill:'none',stroke:'#6b7a94','stroke-width':.9,opacity:.95,style:'transition:stroke 1.5s'},g);
     /* radiateur sous la fenêtre, à gauche, et chaleur qui monte */
     const rx=x+w-12.5,ry=y+h-5,rad=S('g',{},g);S('rect',{x:rx,y:ry,width:9,height:3.4,rx:.6,fill:'#5d6a84'},rad);
     for(let i=1;i<6;i++)S('line',{x1:rx+i*1.5,y1:ry+.5,x2:rx+i*1.5,y2:ry+2.9,stroke:'rgba(0,0,0,.35)','stroke-width':.35},rad);
@@ -571,7 +571,7 @@ VUES.climat={t:'Chauffage & clim',acc:['#ff8a3d','#5ab4ff'],topics:['v_climat'],
   const a=n('v_climat','a'),b=n('v_climat','b'),c=n('v_climat','c'),d=n('v_climat','d'),e=n('v_climat','e'),f=n('v_climat','f'),gm=g('v_climat','g'),hs=g('v_climat','h'),im=n('v_climat','i'),burn=vrai(g('v_climat','j'));
   /* PAC : chauffe (mode chauffage), refroidit (froid), autres modes = souffle neutre */
   const pacOn=im!=null&&im!==0,pacChaud=im===6,pacFroid=im===3;const [mt,mc]=CLM[im]||['–','#fff'];
-  for(const [k,R] of Object.entries(this.R)){const t=n('v_climat',k),col=tcol(t);R.base.setAttribute('fill',col);R.brd.setAttribute('stroke',col);countSvg(R.v,t,1,'°');
+  for(const [k,R] of Object.entries(this.R)){const t=n('v_climat',k),col=tcol(t);R.brd.setAttribute('stroke',col);countSvg(R.v,t,1,'°');
     const chaud=burn||(k==='a'&&pacChaud),froid=k==='a'&&pacFroid&&!burn;
     R.heat.setAttribute('display',chaud?'':'none');R.cool.setAttribute('display',froid?'':'none');
     R.waves.setAttribute('display',burn?'':'none');R.rad.setAttribute('fill',burn?'#ff8a3d':'#5d6a84');}
@@ -684,7 +684,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){rendre();
 })();
 </script>
 <script>/* mise à jour automatique : recharge la page quand une nouvelle version est en ligne (voir energie/outils/maj_version.py) */
-(()=>{const MAJ_VERSION='202612241356';const chk=()=>fetch(new URL('../version.txt',location.href).href+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
+(()=>{const MAJ_VERSION='202612251105';const chk=()=>fetch(new URL('../version.txt',location.href).href+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
  if(!/^\d{12}$/.test(t)||t<=MAJ_VERSION)return;const u=new URL(location.href);if(u.searchParams.get('maj')===t)return;u.searchParams.set('maj',t);location.replace(u.href);}).catch(()=>{});
  setTimeout(chk,15000);setInterval(chk,3*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk();});})();</script>
 </body>

@@ -6,10 +6,10 @@
 <meta name="robots" content="noindex">
 <title>Maison · en un coup d'œil</title>
 <style>
-:root{color-scheme:dark;--u:min(1vw,1vh);--ink:#fff;--ink2:rgba(255,255,255,.66);--card:rgba(255,255,255,.055);--line:rgba(255,255,255,.1);
+:root{color-scheme:dark;--u:min(1vw,1vh);--ink:#fff;--ink2:rgba(255,255,255,.66);--card:rgba(112,156,236,.10);--line:rgba(142,182,255,.17);
  --sun:#f47230;--warm:#ffb347;--cold:#5ab4ff;--ok:#3ddc84;--gas:#38c6b0;--lamp:#ffd36b}
 *{box-sizing:border-box;margin:0}
-html,body{height:100%;overflow:hidden;background:radial-gradient(120% 90% at 50% 0%,#1b2b4a 0%,#0f1a30 55%,#0b1426 100%);color:var(--ink);
+html,body{height:100%;overflow:hidden;background:radial-gradient(130% 85% at 50% 0%,#20365f 0%,#152544 42%,#0d1626 88%);color:var(--ink);
  font:calc(var(--u)*3.6)/1.25 Inter,"Segoe UI",Roboto,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none}
 .g{position:fixed;inset:0;padding:calc(var(--u)*2.6);display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1.05fr 1fr 1fr;gap:calc(var(--u)*2.2)}
 .c{position:relative;background:var(--card);border:1px solid var(--line);border-radius:calc(var(--u)*4.2);padding:calc(var(--u)*2.6) calc(var(--u)*3);overflow:hidden;
@@ -240,7 +240,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&client&&!
 })();
 </script>
 <script>/* mise à jour automatique : recharge la page quand une nouvelle version est en ligne (voir energie/outils/maj_version.py) */
-(()=>{const MAJ_VERSION='202612241356';const chk=()=>fetch(new URL('../version.txt',location.href).href+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
+(()=>{const MAJ_VERSION='202612251105';const chk=()=>fetch(new URL('../version.txt',location.href).href+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
  if(!/^\d{12}$/.test(t)||t<=MAJ_VERSION)return;const u=new URL(location.href);if(u.searchParams.get('maj')===t)return;u.searchParams.set('maj',t);location.replace(u.href);}).catch(()=>{});
  setTimeout(chk,15000);setInterval(chk,3*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk();});})();</script>
 </body>
