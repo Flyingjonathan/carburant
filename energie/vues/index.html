@@ -423,7 +423,7 @@ VUES.vmc={t:'Ventilation',acc:['#38d6c4','#5ab4ff'],topics:['v_vmc','v_vmc2'],
  build(svg){
   S('rect',{x:38,y:28,width:24,height:24,rx:3,transform:'rotate(45 50 40)',fill:'#18243b',stroke:'rgba(255,255,255,.3)','stroke-width':.8},svg);
   for(let i=-3;i<=3;i++)S('line',{x1:41,y1:40+i*3,x2:59,y2:40+i*3,stroke:'rgba(255,255,255,.08)','stroke-width':.6},svg);
-  S('line',{x1:50,y1:10,x2:50,y2:72,stroke:'rgba(255,255,255,.12)','stroke-width':.6,'stroke-dasharray':'1.5 1.5'},svg);
+  S('line',{x1:50,y1:10,x2:50,y2:61,stroke:'rgba(255,255,255,.12)','stroke-width':.6,'stroke-dasharray':'1.5 1.5'},svg);
   S('text',{x:24,y:9,'text-anchor':'middle',class:'lbl'},svg).textContent='dehors';S('text',{x:76,y:9,'text-anchor':'middle',class:'lbl'},svg).textContent='maison';
   /* couleurs selon le sens de la chaleur : neuf froid (bleu) -> soufflé réchauffé (orange/rouge selon rendement) ; extrait chaud (rouge) -> rejeté refroidi */
   const df=S('defs',{},svg),lg=(id,x1,x2)=>{const g0=S('linearGradient',{id,gradientUnits:'userSpaceOnUse',x1,y1:0,x2,y2:0},df);return [S('stop',{offset:'.18','stop-color':'#4aa8ff'},g0),S('stop',{offset:'.82','stop-color':'#ff8a3d'},g0)];};
@@ -433,9 +433,11 @@ VUES.vmc={t:'Ventilation',acc:['#38d6c4','#5ab4ff'],topics:['v_vmc','v_vmc2'],
   const tx=(x,y,anc,lb)=>{const t=S('text',{x,y,'text-anchor':anc,class:'val2'},svg);S('text',{x,y:y+4.6,'text-anchor':anc,class:'lbl'},svg).textContent=lb;return t;};
   this.tN=tx(6,28,'start','air neuf');this.tS=tx(94,70,'end','air soufflé');this.tE=tx(94,28,'end','air extrait');this.tR=tx(6,70,'start','air rejeté');
   this.tRend=S('text',{x:50,y:88,'text-anchor':'middle',class:'val'},svg);S('text',{x:50,y:93,'text-anchor':'middle',class:'lbl'},svg).textContent='rendement de l’échangeur';
+  this.tQ=S('text',{x:50,y:68,'text-anchor':'middle',class:'val2'},svg);S('text',{x:50,y:72.6,'text-anchor':'middle',class:'lbl'},svg).textContent='débit';
   this.fan=S('g',{transform:'translate(50,40)'},svg);const fg=S('g',{class:'spin',style:'animation-duration:2s'},this.fan);
   for(let i=0;i<4;i++)S('path',{d:'M0,0 C1.5,-2 4,-3 5,-1 C3,0 1.5,0 0,0Z',fill:'#38d6c4',transform:`rotate(${i*90})`},fg);S('circle',{r:1,fill:'#fff'},this.fan);
-  card('hum','Humidité',{});card('prof','Profil',{});card('filt','Filtres',{meter:true,w:true});card('boost','Débit d’air',{});card('err','État',{});},
+  /* débit en premier : la tuile du téléphone, réduite, ne garde que les 2 premières cartes (25/12/2026) */
+  card('boost','Débit d’air',{});card('hum','Humidité',{});card('filt','Filtres',{meter:true,w:true});card('prof','Profil',{});card('err','État',{});},
  render(){
   const a=n('v_vmc','a'),b=n('v_vmc','b'),c=n('v_vmc','c'),d=n('v_vmc','d'),e=n('v_vmc','e'),f=n('v_vmc','f'),bo=vrai(g('v_vmc','g')),fj=n('v_vmc','h'),er=vrai(g('v_vmc','i')),pr=g('v_vmc','j');
   countSvg(this.tN,c,1,'°');countSvg(this.tS,a,1,'°');countSvg(this.tE,b,1,'°');countSvg(this.tR,d,1,'°');
@@ -449,7 +451,7 @@ VUES.vmc={t:'Ventilation',acc:['#38d6c4','#5ab4ff'],topics:['v_vmc','v_vmc2'],
   const q=n('v_vmc2','a'),pal=n('v_vmc2','b'),abs=vrai(g('v_vmc2','c')),bo2=vrai(g('v_vmc2','e'))||bo;
   const kq=q!=null&&q>0?Math.pow(180/q,.6):null,sp=kq!=null?clamp(1.1*kq*(q<80?1.15:1),.6,4):(bo?.45:1.1);  /* 180 m³/h = vitesse normale ; un peu plus vite au-dessus, plus lent en dessous, encore plus sous 80 */[this.f.neuf,this.f.ext].forEach(p=>{p.style.animationDuration=sp.toFixed(2)+'s';p.style.opacity=q===0?.25:1;});
   this.fan.firstChild.style.animationDuration=(kq!=null?clamp(2*kq,.9,6):(bo?.6:2)).toFixed(2)+'s';
-  countSvg(this.tRend,r,0,' %');
+  countSvg(this.tRend,r,0,' %');countSvg(this.tQ,q,0,' m³/h');
   count(K.hum.v,e,0,'%');sub('hum',f!=null?`dedans · dehors <b>${nf(f,0)} %</b>`:'air extrait');
   K.prof.v.textContent=pr?String(pr).replace(/^\[\[|\]\]$/g,''):'–';sub('prof','mode température');
   count(K.filt.v,fj,0,'jours');sub('filt','avant remplacement des filtres');meter('filt',fj!=null?fj/180*100:null,fj!=null&&fj<15?'linear-gradient(90deg,#ff5a5a,#ffb347)':'linear-gradient(90deg,#1aa89a,#38d6c4)');
@@ -457,7 +459,7 @@ VUES.vmc={t:'Ventilation',acc:['#38d6c4','#5ab4ff'],topics:['v_vmc','v_vmc2'],
   if(q!=null)count(K.boost.v,q,0,'m³/h');else K.boost.v.textContent='–';
   sub('boost',bo2?'<b style="color:#38d6c4">boost en cours</b>'+(pt?' · '+pt:''):(abs?'mode absence':(pt||'débit normal')));
   K.err.v.innerHTML=er?'<span style="color:#ff5a5a">Alarme</span>':'<span style="color:#3ddc84">OK</span>';sub('err',er?'signal « Erreur VMC » actif':'aucune alarme');
-  $('st').textContent=r!=null?`Échangeur : ${nf(r,0)} % de chaleur récupérée`:'en attente des mesures';
+  $('st').textContent=[q!=null?`${nf(q,0)} m³/h`:'',r!=null?`${nf(r,0)} % de chaleur récupérée`:''].filter(Boolean).join(' · ')||'en attente des mesures';
  }};
 /* ===== VOITURE ===== */
 VUES.ve={t:'Voiture',acc:['#3ddc84','#1fae6a'],topics:['etat','v_ve','v_h_voiture'],
@@ -684,7 +686,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){rendre();
 })();
 </script>
 <script>/* mise à jour automatique : recharge la page quand une nouvelle version est en ligne (voir energie/outils/maj_version.py) */
-(()=>{const MAJ_VERSION='202612251105';const chk=()=>fetch(new URL('../version.txt',location.href).href+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
+(()=>{const MAJ_VERSION='202612251732';const chk=()=>fetch(new URL('../version.txt',location.href).href+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
  if(!/^\d{12}$/.test(t)||t<=MAJ_VERSION)return;const u=new URL(location.href);if(u.searchParams.get('maj')===t)return;u.searchParams.set('maj',t);location.replace(u.href);}).catch(()=>{});
  setTimeout(chk,15000);setInterval(chk,3*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk();});})();</script>
 </body>
