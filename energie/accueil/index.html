@@ -11,7 +11,7 @@
 *{box-sizing:border-box;margin:0}
 html,body{height:100%;background:#0d1626;color:var(--ink);font:15px/1.35 Inter,"Segoe UI",Roboto,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 #sky{position:fixed;inset:0;width:100%;height:100%}
-#scene{position:fixed;left:0;right:0;width:100%;overflow:visible}
+#scene,#vals{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 .ov{position:fixed;left:0;right:0;pointer-events:none;padding:12px 14px}
 #top{top:0;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .clock{text-shadow:0 1px 6px rgba(0,0,0,.45)}.clock b{display:block;font-size:36px;font-weight:300;letter-spacing:-1px;line-height:1;font-variant-numeric:tabular-nums;text-shadow:0 2px 12px rgba(0,0,0,.3)}
@@ -20,7 +20,7 @@ html,body{height:100%;background:#0d1626;color:var(--ink);font:15px/1.35 Inter,"
 .clock em i{display:inline-block;width:7px;height:7px;border-radius:50%;margin:0 4px 1px 2px;background:#8a94a6;vertical-align:middle}
 .clock em.ok i{background:#3ddc84;box-shadow:0 0 6px #3ddc84}.clock em.old i{background:#ffb347}
 .glass{background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line)}
-.wx{text-align:right;border-radius:14px;padding:5px 10px;min-width:96px}
+.clock{min-width:0;white-space:nowrap}.wx{flex:none;text-align:right;border-radius:14px;padding:5px 10px;min-width:96px}
 .wx b{font-size:21px;font-weight:600;font-variant-numeric:tabular-nums}
 .wx span{display:block;font-size:11.5px;color:var(--ink2);white-space:nowrap}
 .wx .ic{width:22px;height:22px;vertical-align:-4px;margin-right:4px}
@@ -56,6 +56,8 @@ if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWor
 <body>
 <svg id="sky" aria-hidden="true"></svg>
 <svg id="scene" preserveAspectRatio="xMidYMid meet" role="img" aria-label="La maison en 3D et ses flux d'énergie en direct"></svg>
+<!-- valeurs et flux : à part, sans assombrissement. Safari (iPhone) rogne ce qui dépasse d'un svg filtré (27/12/2026) -->
+<svg id="vals" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
 <div class="ov" id="top">
   <div class="clock"><b id="hh">--:--</b><span><span id="dd" style="display:inline;margin:0;font-size:inherit"></span> <em id="live"><i></i><span id="livet" style="display:inline;margin:0;font-size:inherit">connexion…</span></em></span></div>
   <div class="wx glass"><div><svg class="ic" id="wxi" viewBox="0 0 24 24"></svg><b id="wxt">–</b></div><span id="wxd">Météo…</span><span id="wxm"></span></div>
@@ -85,7 +87,7 @@ const rnd=(()=>{let s=7;return()=>(s=(s*16807)%2147483647)/2147483647;})();
 const SK=$('sky');let SW=400,SH=500;
 const defs=el('defs',{},SK);
 const skyg=el('linearGradient',{id:'skyg',x1:0,y1:0,x2:0,y2:1},defs);const s1=el('stop',{offset:0},skyg),s2=el('stop',{offset:.6},skyg),s3=el('stop',{offset:1},skyg);
-const glow=el('radialGradient',{id:'sunglow'},defs);el('stop',{offset:0,'stop-color':'#fff6d8','stop-opacity':.95},glow);el('stop',{offset:.35,'stop-color':'#ffcf6b','stop-opacity':.5},glow);el('stop',{offset:1,'stop-color':'#ffb347','stop-opacity':0},glow);
+const glow=el('radialGradient',{id:'sunglow'},defs),GS=[[0,.95,[255,246,216],[232,240,255]],[.35,.5,[255,220,140],[196,214,248]],[1,0,[255,214,130],[170,196,240]]].map(([o,a,c,g])=>({e:el('stop',{offset:o,'stop-opacity':a},glow),c,g}));
 const fogg=el('linearGradient',{id:'fogg',x1:0,y1:0,x2:0,y2:1},defs);el('stop',{offset:0,'stop-color':'#cfd6e0','stop-opacity':0},fogg);el('stop',{offset:1,'stop-color':'#cfd6e0','stop-opacity':.75},fogg);
 const skyR=el('rect',{x:0,y:0,width:400,height:500,fill:'url(#skyg)'},SK);
 const stars=el('g',{},SK);const STARS=[];for(let i=0;i<70;i++)STARS.push([rnd(),rnd()*.62,rnd()*1.1+.3,rnd()*.7+.2]);
@@ -107,6 +109,14 @@ function nuage(x,y,sc,loin){const img=el('image',{preserveAspectRatio:'none'},lo
 [[.18,.75,.95],[.5,.3,1.05],[.78,.85,.9],[.97,.5,1],[.33,1,.85]].forEach(([x,y,s])=>nuage(x,y,s,false));
 for(let i=0;i<4;i++)STRAT.push({img:el('image',{preserveAspectRatio:'none'},stratG),x:i/4-.1+rnd()*.08,y:[.05,.45,.2,.7][i],s:1+rnd()*.3});
 const rgba=(c,a)=>`rgba(${c[0]},${c[1]},${c[2]},${a})`,rgb=c=>`rgb(${c})`;
+/* flou sans ctx.filter (absent de Safari) */
+const FILTRE=typeof document.createElement('canvas').getContext('2d').filter==='string';
+function flou(k,o,r){if(FILTRE){k.filter=`blur(${r}px)`;k.drawImage(o,0,0);k.filter='none';return;}
+  /* réduction puis agrandissement lissés, par demi-pas */
+  let src=o;const pas=[],m=Math.max(1,Math.round(Math.log2(Math.max(2,r*1.3))));
+  for(let i=0;i<m;i++){const c=document.createElement('canvas');c.width=Math.max(2,Math.ceil(src.width/2));c.height=Math.max(2,Math.ceil(src.height/2));const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(src,0,0,c.width,c.height);pas.push(c);src=c;}
+  for(let i=m-2;i>=0;i--){const c=pas[i],x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);x.drawImage(src,0,0,c.width,c.height);src=c;}
+  k.imageSmoothingQuality='high';k.drawImage(src,0,0,o.width,o.height);}
 function peindre(F,pal,loin){
   const pad=16,hM=Math.max(...F.P.map(p=>p[1]*1.85))+6,W=Math.ceil((F.w+pad*2)*KS),H=Math.ceil((hM+pad*2)*KS),by=(pad+hM)*KS;
   const o=document.createElement('canvas');o.width=W;o.height=H;const g=o.getContext('2d');
@@ -122,14 +132,14 @@ function peindre(F,pal,loin){
   /* ventre ombré */
   lg=g.createLinearGradient(0,by-hM*.5*KS,0,by);lg.addColorStop(0,rgba(pal.sh,0));lg.addColorStop(1,rgba(pal.sh,pal.shA));g.fillStyle=lg;g.fillRect(0,0,W,H);
   g.globalCompositeOperation='source-over';g.clearRect(0,by+KS,W,H);
-  const c=document.createElement('canvas');c.width=W;c.height=H;const k=c.getContext('2d');k.filter=`blur(${(loin?2.4:1.2)*KS}px)`;k.drawImage(o,0,0);
+  const c=document.createElement('canvas');c.width=W;c.height=H;const k=c.getContext('2d');flou(k,o,(loin?2.4:1.2)*KS);
   return{url:c.toDataURL(),w:W/KS,h:H/KS,ax:pad,ay:pad+hM};}
 function peindreStrat(pal,seed){
   /* marges larges : le flou ne doit jamais toucher le bord de l'image (sinon on voit un rectangle) */
   const w=340,h=100,W=w*KS,H=h*KS,o=document.createElement('canvas');o.width=W;o.height=H;const g=o.getContext('2d');let s2=seed*7919+1;const r2=()=>(s2=(s2*16807)%2147483647)/2147483647;
-  g.filter=`blur(${7*KS}px)`;
-  for(let i=0;i<14;i++){const rx0=35+r2()*40,x=(rx0+40+r2()*(w-2*rx0-80))*KS,rx=rx0*KS,y=(44+r2()*12)*KS,ry=(8+r2()*7)*KS,gr=g.createLinearGradient(0,y-ry,0,y+ry);
-    gr.addColorStop(0,rgba(pal.top,.5));gr.addColorStop(1,rgba(pal.bot,.55));g.fillStyle=gr;g.beginPath();g.ellipse(x,y,rx,ry,0,0,Math.PI*2);g.fill();}
+  /* voiles en dégradés ronds aplatis : doux partout, sans ctx.filter (Safari l'ignorait : ovales aux bords nets) */
+  for(let i=0;i<16;i++){const rx=(48+r2()*62)*KS,ry=(13+r2()*13)*KS,x=rx+r2()*(W-2*rx),y=ry+r2()*(H-2*ry)*.8+H*.06,c=i%3?pal.top:pal.bot;
+    g.save();g.translate(x,y);g.scale(1,ry/rx);const gr=g.createRadialGradient(0,0,0,0,0,rx);gr.addColorStop(0,rgba(c,.30));gr.addColorStop(.45,rgba(c,.17));gr.addColorStop(1,rgba(c,0));g.fillStyle=gr;g.fillRect(-rx,-rx,2*rx,2*rx);g.restore();}
   return{url:o.toDataURL(),w,h};}
 let PALK='';
 function repeindre(pal){const key=[pal.top,pal.mid,pal.bot,pal.hi].flat().map(v=>v>>3).join(',')+pal.hiA;if(key===PALK)return;PALK=key;
@@ -138,16 +148,20 @@ function repeindre(pal){const key=[pal.top,pal.mid,pal.bot,pal.hi].flat().map(v=
   STRAT.forEach((q,i)=>{const r=peindreStrat(pal,i+1);q.img.setAttribute('href',r.url);q.img.setAttribute('width',r.w);q.img.setAttribute('height',r.h);q.img.setAttribute('y',-r.h/2);});}
 const precip=el('g',{},SK);const DROPS=[];for(let i=0;i<90;i++){DROPS.push({e:el('line',{stroke:'#a9cdf5','stroke-width':1,'stroke-linecap':'round'},precip),x:rnd(),y:rnd(),v:.8+rnd()*.4,o:.45+rnd()*.55});}
 const fog=el('rect',{x:0,y:0,width:400,height:500,fill:'url(#fogg)',opacity:0},SK);
+/* le bas du ciel rejoint le bleu nuit du thème */
+const basg=el('linearGradient',{id:'basg',x1:0,y1:0,x2:0,y2:1},defs);[[0,0],[.45,0],[.8,.34],[1,.72]].forEach(([o,a])=>el('stop',{offset:o,'stop-color':'#0d1626','stop-opacity':a},basg));
+const bas=el('rect',{x:0,y:0,width:400,height:500,fill:'url(#basg)'},SK);
 const flash=el('rect',{x:0,y:0,width:400,height:500,fill:'#fff',opacity:0},SK);
 
 /* ================= maison isométrique ================= */
 const S=10,c30=Math.cos(Math.PI/6),s30=0.5;
 const P=(x,y,z)=>[(x-y)*c30*S,(x+y)*s30*S-z*S];
 const pts=a=>a.map(p=>P(...p).map(v=>v.toFixed(1)).join(',')).join(' ');
-const svg=$('scene');const poly=(a,fill,par,extra={})=>el('polygon',Object.assign({points:pts(a),fill},extra),par);
+const svg=$('scene'),vals=$('vals');const poly=(a,fill,par,extra={})=>el('polygon',Object.assign({points:pts(a),fill},extra),par);
 const defs2=el('defs',{},svg);
 const win=el('linearGradient',{id:'win',x1:0,y1:0,x2:0,y2:1},defs2);el('stop',{offset:0,'stop-color':'#ffd58a'},win);el('stop',{offset:1,'stop-color':'#ff9e45'},win);
-const ground=el('g',{},svg);
+const omb=el('radialGradient',{id:'omb'},defs2);[[0,.5],[.6,.28],[1,0]].forEach(([o,a])=>el('stop',{offset:o,'stop-color':'#060c18','stop-opacity':a},omb));
+const ground=el('g',{},svg);{const [x,y]=P(.5,7,-2.2);el('circle',{r:100,fill:'url(#omb)',transform:`translate(${x.toFixed(1)},${y.toFixed(1)}) scale(1.62,.9)`},ground);}
 const lawn=poly([[-14,-2,0],[15,-2,0],[15,16,0],[-14,16,0]],'#3f6a3a',ground);
 poly([[-14,16,0],[15,16,0],[15,16,-0.8],[-14,16,-0.8]],'#2c4a29',ground);poly([[15,-2,0],[15,16,0],[15,16,-0.8],[15,-2,-0.8]],'#355a31',ground);
 poly([[8.4,6,0],[12.6,6,0],[12.6,14,0],[8.4,14,0]],'#8f969e',ground);
@@ -190,7 +204,7 @@ const WA=P(-11.6,12,8),WB=P(0,6,4.6),WQ=`Q${(WA[0]+WB[0])/2},${(WA[1]+WB[1])/2+2
 el('path',{d:`M${WA} ${WQ} ${WB}`,fill:'none',stroke:'#9aa6b4','stroke-width':1,opacity:.8},T);
 
 /* flux animés : vitesse liée à la puissance seulement (même loi que « Flux en direct ») */
-const FL={};const flow=(k,d,col)=>{const p=el('path',{d,fill:'none',stroke:col,'stroke-width':2.2,opacity:0,'stroke-linecap':'round'},svg);const g=el('g',{},svg);
+const FL={};const flow=(k,d,col)=>{const p=el('path',{d,fill:'none',stroke:col,'stroke-width':2.2,opacity:0,'stroke-linecap':'round'},vals);const g=el('g',{},vals);
   FL[k]={p,g,col,L:0,ph:0,pow:0,dots:Array.from({length:10},()=>el('circle',{r:2.8,fill:col,opacity:0},g))};};
 const pp=(...a)=>a.map((q,i)=>(i?'L':'M')+P(...q).map(v=>v.toFixed(1)).join(',')).join(' ');
 flow('sun','','#f47230');
@@ -201,7 +215,7 @@ flow('voiture',pp([12.41,6.9,1.6],[12.41,7.6,1.1],[11.4,8.6,0.9]),'#e8343b');
 
 /* pastilles de valeurs (19/12/2026) : écartées de la maison, chacune reliée par un fin trait pointillé à ce qu'elle mesure
    (soleil : au-dessus à droite → panneaux ; réseau : au pylône ; maison : sur la pelouse avant → porte ; Tesla : à droite → borne) */
-const BD={};const LG=el('g',{class:'ldr'},svg),BG=el('g',{class:'bdg'},svg);
+const BD={};const LG=el('g',{class:'ldr'},vals),BG=el('g',{class:'bdg'},vals);
 let BS=1;function badge(k,pt,col,anc){const [x,y]=P(...pt);
   if(anc){const [ax,ay]=P(...anc);const ld=el('g',{},LG);el('line',{x1:x,y1:y,x2:ax,y2:ay,stroke:col,'stroke-width':.9,'stroke-dasharray':'2 2.4',opacity:.75},ld);el('circle',{cx:ax,cy:ay,r:2,fill:col,stroke:'rgba(12,22,42,.8)','stroke-width':.8},ld);BD_L[k]=ld;}const g=el('g',{transform:`translate(${x.toFixed(1)},${y.toFixed(1)})`,'data-x':x,'data-y':y},BG);
   const r=el('rect',{x:-20,y:-8.5,width:40,height:15,rx:7.5,fill:'rgba(12,22,42,.78)',stroke:col,'stroke-width':.9},g);
@@ -221,14 +235,13 @@ function cadrer(){
     for(const e of svg.querySelectorAll('polygon,line,ellipse')){let r;try{r=e.getBBox();}catch(x){continue;}if(!r||(!r.width&&!r.height))continue;b[0]=Math.min(b[0],r.x);b[1]=Math.min(b[1],r.y);b[2]=Math.max(b[2],r.x+r.width);b[3]=Math.max(b[3],r.y+r.height);}
     /* une vue web encore cachée (taille 0) peut rendre des boîtes vides : on réessaie un peu plus tard au lieu de figer un mauvais cadrage */
     if(!(b[2]>b[0]&&b[3]>b[1]&&b[2]-b[0]<5000)){setTimeout(()=>{cadrer();rendre();},400);b=[-130,-110,260,190];}
-    else VB0=[b[0]-6,b[1]-34,b[2]-b[0]+12,b[3]-b[1]+44];
-    svg.setAttribute('viewBox',(VB0||[b[0]-6,b[1]-34,b[2]-b[0]+12,b[3]-b[1]+44]).map(v=>v.toFixed(0)).join(' '));}
+    else VB0=[b[0]-6,b[1]-26,b[2]-b[0]+12,b[3]-b[1]+32];}
   const t=$('top').offsetHeight,bo=$('bot').offsetHeight,h=Math.max(80,innerHeight-t-bo);
-  svg.style.top=(t-4)+'px';svg.style.height=(h+8)+'px';
-  {const vb=VB0||[0,0,260,190],k=Math.min(Math.max(1,innerWidth)/vb[2],(h+8)/vb[3]);BS=Math.max(.8,Math.min(2.2,12.5/(9.6*k)));
+  {const vb=VB0||[0,0,260,190],k=Math.min(Math.max(1,innerWidth)/vb[2],(h+6)/vb[3]),vw=Math.max(1,innerWidth)/k,vh=Math.max(1,innerHeight)/k,x0=vb[0]+vb[2]/2-vw/2,y0=vb[1]+vb[3]/2-(t-3+(h+6)/2)/k;
+   for(const e of [svg,vals])e.setAttribute('viewBox',[x0,y0,vw,vh].map(v=>v.toFixed(2)).join(' '));BS=Math.max(.8,Math.min(2.2,12.5/(9.6*k)));YMIN=y0+(t+2)/k+8.5*BS;
    for(const b of Object.values(BD))b.g.setAttribute('transform',`translate(${(+b.g.dataset.x).toFixed(1)},${(+b.g.dataset.y).toFixed(1)}) scale(${BS.toFixed(2)})`);}
   SW=400;SH=Math.round(400*innerHeight/Math.max(1,innerWidth));SK.setAttribute('viewBox',`0 0 ${SW} ${SH}`);
-  [skyR,fog,flash].forEach(r=>r.setAttribute('height',SH));
+  [skyR,fog,bas,flash].forEach(r=>r.setAttribute('height',SH));
   /* l'horizon du ciel tombe derrière la pelouse */
   HZ=(t+h*0.62)/innerHeight*SH;TOPY=Math.min(HZ-40,t/innerHeight*SH+18);
   [...stars.children].forEach(c=>{c.setAttribute('cx',(+c.dataset.x*SW).toFixed(1));c.setAttribute('cy',(+c.dataset.y*HZ).toFixed(1));});
@@ -237,7 +250,7 @@ function cadrer(){
     NUB=Math.min(...yy)/innerHeight*SH-4;}}catch(e){}
   NUT=Math.max(26,TOPY-24);if(!(NUB>NUT+30))NUB=NUT+60;
 }
-let NUT=40,NUB=200;
+let NUT=40,NUB=200,YMIN=-1e9;
 let HZ=300,TOPY=60;
 
 /* ================= astronomie : soleil et lune réels (Waremme) ================= */
@@ -295,13 +308,13 @@ function ensoleillement(d){
 function ciel(d){
   const s=soleilPos(d),h=s.h,day=Math.max(0,Math.min(1,(h+6)/12));
   const mix=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t)),rgb=c=>`rgb(${c})`;
-  const n=[[10,18,38],[22,34,62],[38,48,70]],dd=[[86,148,214],[170,205,235],[214,229,240]],dusk=[[60,70,120],[240,150,110],[250,200,150]],gris=[[112,124,140],[150,160,172],[178,186,196]];
+  const n=[[10,18,38],[22,34,62],[38,48,70]],dd=[[44,96,172],[92,146,210],[142,184,228]],dusk=[[44,62,118],[176,116,128],[232,164,120]],gris=[[40,60,98],[62,88,132],[90,118,164]];
   const tw=Math.max(0,1-Math.abs(h-2)/8)*(h>-6?1:0)*0.85;
   ensoleillement(d);
   /* couverture affichée : le modèle météo, corrigé par ce que voient réellement les panneaux quand c'est mesurable */
   const w=ST.wx||{},cc0=w.cloud??40,cc=SOL.ok?Math.round(cc0*.35+(1-SOL.r)*100*.65):cc0,gx=genre(w.code),couv=Math.max(0,(cc-55)/45)*(gx?1:.75);
-  let c=[0,1,2].map(i=>mix(mix(n[i],dd[i],day),dusk[i],tw*(1-day*0.6)*(1-couv*.7)));
-  c=c.map((v,i)=>mix(v,mix(n[i],gris[i],day),couv*.75));
+  let c=[0,1,2].map(i=>mix(mix(n[i],dd[i],day),dusk[i],tw*(1-day*0.6)*Math.pow(1-couv,2.5)));
+  c=c.map((v,i)=>mix(v,mix(n[i],gris[i],day),couv*.9));
   s1.setAttribute('stop-color',rgb(c[0]));s2.setAttribute('stop-color',rgb(c[1]));s3.setAttribute('stop-color',rgb(c[2]));
   stars.setAttribute('opacity',Math.max(0,1-day*2.2)*(1-Math.min(1,cc/90)*.85));
   /* azimut : -90 est (gauche) → +90 ouest (droite) ; hauteur : horizon derrière la pelouse */
@@ -313,6 +326,8 @@ function ciel(d){
     sunG.setAttribute('opacity',(.2+.8*SOL.r).toFixed(2));sunDisc.setAttribute('opacity',Math.max(0,(SOL.r-.45)/.4).toFixed(2));
     sunG.firstChild.setAttribute('r',(50+40*SOL.r).toFixed(0));}
   else{sunG.setAttribute('opacity',h>-3?Math.max(.2,1-couv*.6):0);sunDisc.setAttribute('opacity',h>0?Math.max(0,1-couv*1.8):0);sunG.firstChild.setAttribute('r',70);}
+  /* lueur dorée au soleil, blanc bleuté sous les nuages (doré sur gris-bleu = brun) */
+  {const q=Math.min(1,Math.max(couv*1.3,SOL.ok?1-SOL.r*1.6:0));GS.forEach(o=>o.e.setAttribute('stop-color',rgb(mix(o.c,o.g,q))));}
   const ph=phaseLune(d),k=(1-Math.cos(2*Math.PI*ph))/2,mx=SW*(0.18+0.6*((d.getHours()+12)%24)/24);
   moonG.setAttribute('transform',`translate(${mx.toFixed(1)},${(TOPY+14).toFixed(1)})`);moonG.setAttribute('opacity',h<-2?(1-Math.min(1,cc/100)*.6):0);
   moonB.setAttribute('cx',((ph<0.5?-1:1)*2*12*k).toFixed(1));
@@ -324,17 +339,18 @@ function ciel(d){
   stratG.setAttribute('display',cc>=60||plaf?'':'none');stratG.setAttribute('opacity',plaf?(day>.3?.85:.7):.45);
   /* lumière : jour (blanc éclatant, ombre bleutée), couvert (gris), crépuscule (rosé), nuit (ardoise, dessus éclairé par la lune) */
   const L=(a,b,c,d)=>mix(mix(mix(a,b,day),c,Math.min(1,couv*1.1)*day),d,tw*(1-day*.6)*.55);
-  const pal={top:L([92,104,130],[255,255,255],[222,227,234],[255,232,214]),mid:L([66,76,100],[244,247,251],[196,203,214],[236,206,206]),
-    bot:L([44,52,72],[198,212,232],[146,156,172],[150,128,160]),hi:L([170,186,214],[255,255,255],[245,247,250],[255,240,225]),
-    sh:L([20,26,40],[96,120,160],[70,78,94],[90,70,110]),hiA:day>.3?.75:.35,shA:day>.3?.35:.45};
-  if(plaf){['top','mid','bot'].forEach(k=>pal[k]=mix(pal[k],[96,104,118],day>.3?.45:.1));}
+  const pal={top:L([92,104,130],[255,255,255],[206,218,238],[255,232,214]),mid:L([66,76,100],[244,247,251],[160,178,208],[236,206,206]),
+    bot:L([44,52,72],[198,212,232],[104,124,160],[150,128,160]),hi:L([170,186,214],[255,255,255],[245,247,250],[255,240,225]),
+    sh:L([20,26,40],[96,120,160],[44,60,92],[90,70,110]),hiA:day>.3?.75:.35,shA:day>.3?.35:.45};
+  if(plaf){['top','mid','bot'].forEach(k=>pal[k]=mix(pal[k],[74,94,132],day>.3?.45:.1));}
   if(LENT&&!PALK){PALK='…';setTimeout(()=>repeindre(pal),250);}else if(PALK!=='…')repeindre(pal);
   cloudsFar.setAttribute('opacity',day>.3?.75:.55);cloudsNear.setAttribute('opacity',day>.3?1:.85);
   const lit=day<0.45;W.forEach(e=>e.setAttribute('fill',lit?'url(#win)':'#5f7792'));
   const roof=P(4,4.5,6.5),dx=Math.max(-1,Math.min(1,s.az/90))*60;
   /* la pastille Soleil est posée au départ du rayon : le flux part d'elle et descend sur les panneaux */
-  FL.sun.p.setAttribute('d',`M${(roof[0]+dx*.9).toFixed(1)},${(roof[1]-84).toFixed(1)} L${roof[0].toFixed(1)},${roof[1].toFixed(1)}`);
-  {const b=BD.sun,x=roof[0]+dx,y=roof[1]-95;b.g.dataset.x=x;b.g.dataset.y=y;b.g.setAttribute('transform',`translate(${x.toFixed(1)},${y.toFixed(1)}) scale(${BS.toFixed(2)})`);}
+  const YS=Math.max(YMIN,roof[1]-88);/* jamais plus haut que le bas du bandeau heure / météo */
+  FL.sun.p.setAttribute('d',`M${(roof[0]+dx*.92).toFixed(1)},${(YS+7*BS).toFixed(1)} L${roof[0].toFixed(1)},${roof[1].toFixed(1)}`);
+  {const b=BD.sun,x=roof[0]+dx,y=YS;b.g.dataset.x=x;b.g.dataset.y=y;b.g.setAttribute('transform',`translate(${x.toFixed(1)},${y.toFixed(1)}) scale(${BS.toFixed(2)})`);}
   fog.setAttribute('opacity',gx==='brume'?1:0);
   return{h,day,gx,code:w.code};
 }
@@ -343,7 +359,7 @@ function rendre(){
   $('hh').textContent=d.toLocaleTimeString('fr-BE',{hour:'2-digit',minute:'2-digit'});
   $('dd').textContent=d.toLocaleDateString('fr-BE',{weekday:'long',day:'numeric',month:'long'})+' ·';
   const w=ST.wx;
-  if(w){$('wxt').textContent=nf(w.t,0)+'°';$('wxd').textContent=wxTxt(w.code);$('wxm').textContent=(SOL.ok?`soleil ${nf(SOL.r*100,0)} % · `:'')+(w.vent!=null?`vent ${nf(w.vent,0)} km/h`:'');$('wxi').innerHTML=wxIcon(w.code,w.jour??CI.h>0);}
+  if(w){$('wxt').textContent=nf(w.t,0)+'°';$('wxd').textContent=wxTxt(w.code);$('wxm').textContent=SOL.ok&&SOL.r>.15?`soleil ${nf(SOL.r*100,0)} %`:w.vent!=null?`vent ${nf(w.vent,0)} km/h`:'';$('wxi').innerHTML=wxIcon(w.code,w.jour??CI.h>0);}
   const age=ST.t?(Date.now()-ST.t)/1000:Infinity,frais=age<180||DEMO;
   const lv=$('live');lv.className=ST.t&&frais?'ok':ST.t?'old':'';
   $('livet').textContent=ST.t&&frais?'en direct':ST.t?`il y a ${age<3600?Math.round(age/60)+' min':Math.round(age/3600)+' h'}`:conn||'connexion…';
@@ -443,7 +459,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){rendre();
 })();
 </script>
 <script>/* mise à jour automatique : recharge la page quand une nouvelle version est en ligne (voir energie/outils/maj_version.py) */
-(()=>{const MAJ_VERSION='202612251732';const chk=()=>fetch(new URL('../version.txt',location.href).href+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
+(()=>{const MAJ_VERSION='202612271619';const chk=()=>fetch(new URL('../version.txt',location.href).href+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
  if(!/^\d{12}$/.test(t)||t<=MAJ_VERSION)return;const u=new URL(location.href);if(u.searchParams.get('maj')===t)return;u.searchParams.set('maj',t);location.replace(u.href);}).catch(()=>{});
  setTimeout(chk,15000);setInterval(chk,3*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk();});})();</script>
 </body>
