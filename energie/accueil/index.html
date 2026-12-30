@@ -27,6 +27,12 @@ html,body{height:100%;background:#0d1626;color:var(--ink);font:15px/1.35 Inter,"
 #bot{bottom:0;display:flex;flex-direction:column;gap:7px}
 .verdict{border-radius:14px;padding:6px 11px;font-size:12.5px;line-height:1.35;color:var(--ink2)}
 .verdict b{font-weight:650;color:var(--ink)}
+/* 30/12/2026 : part solaire du jour = pastille à droite + jauge fine sous le texte */
+.verdict .lg{display:flex;align-items:center;gap:8px}.verdict .tx{flex:1;min-width:0;overflow:hidden}
+@media (max-width:420px){.verdict .lg .auj{display:none}}
+.verdict .ps{flex:none;color:#ffd36b;font-weight:600;white-space:nowrap}.verdict .ps b{color:#ffd36b;font-weight:700}
+.verdict .ps svg{width:1.05em;height:1.05em;vertical-align:-.16em;margin-right:3px}
+.verdict .jg{height:3px;border-radius:2px;margin:4px 0 1px;background:rgba(37,125,224,.55);overflow:hidden}.verdict .jg i{display:block;height:100%;border-radius:2px;background:#ffc23d}
 .verdict.act{pointer-events:auto;cursor:pointer;border-color:rgba(255,211,107,.7);color:var(--ink)}
 .bdg text{font-family:Inter,"Segoe UI",Roboto,system-ui,sans-serif;font-variant-numeric:tabular-nums}
 .bdg .l{font-size:7.4px;fill:rgba(255,255,255,.75)}.bdg .v{font-size:9.6px;font-weight:700;fill:#fff}
@@ -283,7 +289,7 @@ function wxIcon(c,jour){
 const ST={pv:null,house:null,ve:null,pvj:null,t:0,wx:null,prevJ:null,prevD:null};
 let CAL=null,conn='';
 if(DEMO){Object.assign(ST,{pv:+(Q.get('pv')??0.4),house:+(Q.get('house')??7.2),ve:+(Q.get('ve')??0),pvj:+(Q.get('pvj')??0.6),t:Date.now(),
-  mj:+(Q.get('mj')??11.4),wx:{t:+(Q.get('wt')??8),vent:14,code:+(Q.get('code')??3),cloud:+(Q.get('cloud')??85),jour:null},prevJ:+(Q.get('pj')??1.1),prevD:+(Q.get('pd')??3.4)});}
+  mj:+(Q.get('mj')??11.4),imp:+(Q.get('imp')??10.6),con:+(Q.get('con')??11.4),wx:{t:+(Q.get('wt')??8),vent:14,code:+(Q.get('code')??3),cloud:+(Q.get('cloud')??85),jour:null},prevJ:+(Q.get('pj')??1.1),prevD:+(Q.get('pd')??3.4)});}
 const now=()=>Q.get('t')?new Date(Q.get('t')):new Date();
 
 let CI={h:0,day:1};
@@ -364,7 +370,7 @@ function rendre(){
   const lv=$('live');lv.className=ST.t&&frais?'ok':ST.t?'old':'';
   $('livet').textContent=ST.t&&frais?'en direct':ST.t?`il y a ${age<3600?Math.round(age/60)+' min':Math.round(age/3600)+' h'}`:conn||'connexion…';
   BG.parentNode.classList.toggle('stale',!!ST.t&&!frais);
-  const vd=$('verdict');vd.classList.remove('act');vd.onclick=null;
+  const vd=$('verdict');vd.classList.remove('act');vd.onclick=null;if(ST.pv==null)vd._k='';
   if(ST.pv==null){
     if(conn==='mot de passe ?'){vd.classList.add('act');vd.innerHTML='<b>Touchez ici</b> pour activer les valeurs en direct.';vd.onclick=ouvrir;}
     else vd.innerHTML=CI.h>0?'Le soleil est levé, les valeurs arrivent…':'Nuit sur Bettincourt, les valeurs arrivent…';
@@ -376,14 +382,17 @@ function rendre(){
   const vit=frais?1:0;
   FL.sun.pow=CI.h>0&&pv>0.03?pv*vit:0;FL.toit.pow=pv>0.03?Math.min(pv,house)*vit:0;FL.reseau.pow=imp*vit;FL.envoi.pow=exp*vit;FL.voiture.pow=ve*vit;
   borneLed.setAttribute('fill',ve>0.05?'#e8343b':'#3a3f45');pvShine.setAttribute('opacity',CI.h>0?Math.min(.35,pv/6):0);
-  let sub='';
-  if(ST.pvj!=null){sub=`Aujourd'hui <b>${nf(ST.pvj,1)}\u00a0kWh</b> produits`;if(ST.mj!=null)sub+=` · <b>${nf(ST.mj,1)}\u00a0kWh</b> consommés`;}
+  let sub='',ps=null;
+  /* même calcul que « Énergie maintenant » : consommé moins acheté (compteurs du même calcul, chaque minute), rapporté à la consommation du jour */
+  if(ST.pvj!=null&&ST.mj>=.1&&ST.imp!=null&&ST.con!=null)ps=Math.round(Math.max(0,Math.min(ST.con-ST.imp,ST.pvj,ST.mj))/ST.mj*100);
+  if(ST.pvj!=null){sub=`<span class="auj">Aujourd'hui </span><b>${nf(ST.pvj,1)}\u00a0kWh</b> produits`;if(ST.mj!=null)sub+=` · <b>${nf(ST.mj,1)}${ps==null?'\u00a0kWh':''}</b> consommés`;}
   if(!sub)sub=pv>0.05?`Le soleil donne <b>${kw(pv)}</b>`:'Les panneaux dorment';
-  if(vd.innerHTML!==sub){vd.innerHTML=sub;ajuster(vd);}
+  if(ps!=null)sub=`<div class="lg"><span class="tx">${sub}</span><span class="ps" aria-label="${ps} % de solaire aujourd'hui"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg><b>${ps}\u00a0%</b> solaire</span></div><div class="jg"><i style="width:${ps}%"></i></div>`;
+  if(vd._k!==sub){const h=vd.offsetHeight;vd._k=sub;vd.innerHTML=sub;ajuster(vd);if(vd.offsetHeight!==h)cadrer();}
 }
 
 /* le bandeau du bas tient sur une ligne : on réduit la police plutôt que de passer à la ligne */
-function ajuster(e){e.style.whiteSpace='nowrap';e.style.overflow='hidden';e.style.textOverflow='ellipsis';e.style.fontSize='';let f=parseFloat(getComputedStyle(e).fontSize);while(e.scrollWidth>e.clientWidth+1&&f>9){f-=.5;e.style.fontSize=f+'px';}}
+function ajuster(e){e.style.whiteSpace='nowrap';e.style.overflow='hidden';e.style.textOverflow='ellipsis';e.style.fontSize='';let f=parseFloat(getComputedStyle(e).fontSize);const x=e.querySelector('.tx')||e;while(x.scrollWidth>x.clientWidth+1&&f>9){f-=.5;e.style.fontSize=f+'px';}}
 addEventListener('resize',()=>{const v=$('verdict');if(v)ajuster(v);});
 /* ================= animation : flux, nuages, pluie ou neige ================= */
 let last=performance.now(),nextFlash=performance.now()+5000;
@@ -418,14 +427,15 @@ function loadCfg(){let st=null;try{st=JSON.parse(localStorage.getItem(KEY)||'nul
   const c=Object.assign({host:'',user:'',pass:'',pre:'maison/energie'},st||{});
   for(const [k,f] of [['h','host'],['u','user'],['p','pass'],['t','pre']]){const v=Q.get(k);if(v&&!(k==='t'&&v.includes(':')))c[f]=v;}return c;}
 let cfg=loadCfg(),client=null;
-let gt=0;if(!DEMO){const m=MEMO.lire('acc-etat',864e5);if(m){const vieux=Date.now()-m.t>3*36e5;Object.assign(ST,m);if(vieux)ST.wx=null;if(m.t&&new Date(m.t).toDateString()!==new Date().toDateString())ST.pvj=ST.mj=null;}}
+let gt=0;if(!DEMO){const m=MEMO.lire('acc-etat',864e5);if(m){const vieux=Date.now()-m.t>3*36e5;Object.assign(ST,m);if(vieux)ST.wx=null;if(m.t&&new Date(m.t).toDateString()!==new Date().toDateString())ST.pvj=ST.mj=ST.imp=ST.con=null;}}
 function connecter(){
   if(DEMO)return;if(client){try{client.end(true);}catch(e){}client=null;}
   if(!cfg.host||!cfg.pass){conn='mot de passe ?';rendre();return;}if(!window.mqtt){avecMqtt(connecter);return;}
   let url;if(/^wss?:\/\/.+:\d+/.test(cfg.host))url=cfg.host;else{const h=cfg.host.replace(/^wss?:\/\//,'').replace(/\/.*$/,'');const m=h.match(/^(.*?)(?::(\d+))?$/);url=`wss://${m[1]}:${m[2]||'8084'}/mqtt`;}
   client=mqtt.connect(url,{username:cfg.user,password:cfg.pass,clientId:'accueil-'+Math.random().toString(16).slice(2,10),reconnectPeriod:5000,connectTimeout:12000,clean:true,protocolVersion:4});
-  client.on('connect',()=>{conn='connecté';client.subscribe(cfg.pre.replace(/\/$/,'')+'/etat',{qos:0});rendre();});
+  client.on('connect',()=>{conn='connecté';client.subscribe(['etat','bilan'].map(x=>cfg.pre.replace(/\/$/,'')+'/'+x),{qos:0});rendre();});
   client.on('message',(topic,msg)=>{const kv={};msg.toString().split(/[;&]/).forEach(p=>{const i=p.indexOf('=');if(i>0)kv[p.slice(0,i).trim()]=parseFloat(p.slice(i+1).replace(/\s/g,'').replace(',','.'));});
+    if(/\/bilan$/.test(topic)){if(isFinite(kv.impj))ST.imp=kv.impj;if(isFinite(kv.conj))ST.con=kv.conj;if(ST.pv!=null)rendre();return;}
     /* bOS publie les puissances en W et les totaux du jour en kWh */
     if(isFinite(kv.pv))ST.pv=kv.pv/1000;if(isFinite(kv.maison))ST.house=kv.maison/1000;if(isFinite(kv.ve))ST.ve=kv.ve/1000;if(isFinite(kv.pvj))ST.pvj=kv.pvj;if(isFinite(kv.maisonj))ST.mj=kv.maisonj;ST.t=Date.now();if(ST.t-gt>10000){gt=ST.t;MEMO.garder('acc-etat',ST);}rendre();});
   client.on('error',e=>{conn=/auth|password|not authorized/i.test(e&&e.message||'')?'mot de passe ?':'erreur';rendre();});
@@ -459,7 +469,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){rendre();
 })();
 </script>
 <script>/* mise à jour automatique : recharge la page quand une nouvelle version est en ligne (voir energie/outils/maj_version.py) */
-(()=>{const MAJ_VERSION='202612271626';const chk=lent=>fetch(new URL('../version.txt',location.href).href+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
+(()=>{const MAJ_VERSION='202612302117';const chk=lent=>fetch(new URL('../version.txt',location.href).href+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
  if(!/^\d{12}$/.test(t)||t<=MAJ_VERSION)return;const u=new URL(location.href);if(u.searchParams.get('maj')===t){if(lent!==1)return;u.searchParams.set('k',Date.now());}u.searchParams.set('maj',t);location.replace(u.href);}).catch(()=>{});
  setTimeout(chk,200);setTimeout(chk,15000);setInterval(chk,3*60000,1);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk();});})();</script>
 </body>
