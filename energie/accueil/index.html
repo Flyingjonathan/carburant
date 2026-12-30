@@ -33,6 +33,10 @@ html,body{height:100%;background:#0d1626;color:var(--ink);font:15px/1.35 Inter,"
 .verdict .ps{flex:none;color:#ffd36b;font-weight:600;white-space:nowrap}.verdict .ps b{color:#ffd36b;font-weight:700}
 .verdict .ps svg{width:1.05em;height:1.05em;vertical-align:-.16em;margin-right:3px}
 .verdict .jg{height:3px;border-radius:2px;margin:4px 0 1px;background:rgba(37,125,224,.55);overflow:hidden}.verdict .jg i{display:block;height:100%;border-radius:2px;background:#ffc23d}
+/* 30/12/2026 : bandeau intelligent (alertes en alternance avec les chiffres du jour) */
+.verdict .al{display:flex;align-items:center;gap:8px;color:var(--ink)}.verdict .al .pt{flex:none;width:1.45em;height:1.45em;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:.86em;color:#0d1626;background:var(--ac)}
+.verdict.bad{--ac:#ff6b6b;border-color:rgba(255,107,107,.75)}.verdict.warn{--ac:#ffb347;border-color:rgba(255,179,71,.65)}.verdict.info{--ac:#3ddc84;border-color:rgba(61,220,132,.6)}
+.verdict .ptz{display:flex;gap:4px;margin:5px 0 1px;height:2px}.verdict .ptz i{flex:1;border-radius:1px;background:rgba(255,255,255,.18)}.verdict .ptz i.on{background:var(--ac,#ffc23d)}
 .verdict.act{pointer-events:auto;cursor:pointer;border-color:rgba(255,211,107,.7);color:var(--ink)}
 .bdg text{font-family:Inter,"Segoe UI",Roboto,system-ui,sans-serif;font-variant-numeric:tabular-nums}
 .bdg .l{font-size:7.4px;fill:rgba(255,255,255,.75)}.bdg .v{font-size:9.6px;font-weight:700;fill:#fff}
@@ -289,7 +293,7 @@ function wxIcon(c,jour){
 const ST={pv:null,house:null,ve:null,pvj:null,t:0,wx:null,prevJ:null,prevD:null};
 let CAL=null,conn='';
 if(DEMO){Object.assign(ST,{pv:+(Q.get('pv')??0.4),house:+(Q.get('house')??7.2),ve:+(Q.get('ve')??0),pvj:+(Q.get('pvj')??0.6),t:Date.now(),
-  mj:+(Q.get('mj')??11.4),imp:+(Q.get('imp')??10.6),con:+(Q.get('con')??11.4),wx:{t:+(Q.get('wt')??8),vent:14,code:+(Q.get('code')??3),cloud:+(Q.get('cloud')??85),jour:null},prevJ:+(Q.get('pj')??1.1),prevD:+(Q.get('pd')??3.4)});}
+  mj:+(Q.get('mj')??11.4),imp:+(Q.get('imp')??10.6),san:Q.get('san')?Object.fromEntries(Q.get('san').split(',').map(x=>x.split(':'))):null,con:+(Q.get('con')??11.4),wx:{t:+(Q.get('wt')??8),vent:14,code:+(Q.get('code')??3),cloud:+(Q.get('cloud')??85),jour:null},prevJ:+(Q.get('pj')??1.1),prevD:+(Q.get('pd')??3.4)});}
 const now=()=>Q.get('t')?new Date(Q.get('t')):new Date();
 
 let CI={h:0,day:1};
@@ -360,6 +364,28 @@ function ciel(d){
   fog.setAttribute('opacity',gx==='brume'?1:0);
   return{h,day,gx,code:w.code};
 }
+/* ================= alertes : mêmes seuils que la vue « Santé de la maison » (topic v_sante, 60 s) =================
+   Certaines valeurs valent 0 ou False juste après un redémarrage de bOS : l'alerte n'apparaît que si elle dure (temps mémorisé sur l'appareil). */
+const AL0=(()=>{try{return JSON.parse(localStorage.getItem('acc-al0')||'{}');}catch(e){return{};}})();
+function dure(k,vrai,min){if(!vrai){if(AL0[k]){delete AL0[k];try{localStorage.setItem('acc-al0',JSON.stringify(AL0));}catch(e){}}return false;}
+  if(!AL0[k]){AL0[k]=Date.now();try{localStorage.setItem('acc-al0',JSON.stringify(AL0));}catch(e){}}return DEMO||Date.now()-AL0[k]>=min*6e4;}
+function alertes(frais){
+  const L=[],v=ST.san;if(!frais)return L;const add=(niv,t)=>L.push([niv,t]);
+  if(v){const N=k=>{const x=parseFloat(String(v[k]??'').replace(',','.'));return isFinite(x)?x:null;},B=k=>/^(true|1|on)$/i.test(String(v[k]??'')),F=k=>/^(false|off)$/i.test(String(v[k]??''));
+    const def=N('b'),pr=N('c')||null,fil=N('e'),cit=N('f')||null,pil=N('g')||null,et=N('j');
+    if(def)add('bad',`<b>Chaudière en défaut</b> F.${nf(def,0)}`);else if([40,46,76].includes(et))add('warn',`<b>Chaudière</b> : état S.${et} à vérifier`);
+    if(pr!=null&&(pr<1.2||pr>2.5))add(pr<1||pr>2.8?'bad':'warn',`<b>Chauffage</b> : pression ${nf(pr,2)}\u00a0bar, ${pr<2?'trop basse':'trop haute'}`);
+    const f0=dure('fil',fil!=null&&fil<=0,10);
+    if(f0)add('bad','<b>Filtres VMC</b> à changer maintenant');else if(fil>0&&fil<15)add('warn',`<b>Filtres VMC</b> à changer dans ${nf(fil,0)}\u00a0jour${fil>=2?'s':''}`);
+    else if(dure('vmc',B('d')&&fil>=15,10))add('warn','<b>VMC</b> : erreur signalée');
+    if(cit!=null&&cit<25)add(cit<15?'bad':'warn',`<b>Citerne de gaz</b> à ${nf(cit,0)}\u00a0%`);
+    if(pil!=null&&pil<3.3)add('warn','<b>Pile de la sonde citerne</b> à changer');
+    if(dure('knx',F('i'),3))add('bad','<b>KNX</b> ne répond plus');if(dure('ebus',F('a'),3))add('warn','<b>Liaison chaudière</b> coupée');}
+  /* surplus solaire : lissé, avec un écart entre l'apparition (1,5 kW) et la disparition (1 kW) */
+  const sp=(ST.pv??0)-(ST.house??0);SPL=SPL==null?sp:SPL+(sp-SPL)*.08;SPO=SPL>(SPO?1:1.5);
+  if(SPO&&!((ST.ve??0)>.05))add('info',`<b>${kw(SPL)} de surplus</b> : bon moment pour la voiture`);
+  return L.sort((a,b)=>['bad','warn','info'].indexOf(a[0])-['bad','warn','info'].indexOf(b[0]));}
+let SPL=null,SPO=false,TOUR=+(Q.get('tour')||0);setInterval(()=>{TOUR++;rendre();},7000);
 function rendre(){
   const d=now();CI=ciel(d);
   $('hh').textContent=d.toLocaleTimeString('fr-BE',{hour:'2-digit',minute:'2-digit'});
@@ -388,6 +414,11 @@ function rendre(){
   if(ST.pvj!=null){sub=`<span class="auj">Aujourd'hui </span><b>${nf(ST.pvj,1)}\u00a0kWh</b> produits`;if(ST.mj!=null)sub+=` · <b>${nf(ST.mj,1)}${ps==null?'\u00a0kWh':''}</b> consommés`;}
   if(!sub)sub=pv>0.05?`Le soleil donne <b>${kw(pv)}</b>`:'Les panneaux dorment';
   if(ps!=null)sub=`<div class="lg"><span class="tx">${sub}</span><span class="ps" aria-label="${ps} % de solaire aujourd'hui"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg><b>${ps}\u00a0%</b> solaire</span></div><div class="jg"><i style="width:${ps}%"></i></div>`;
+  /* alternance : chaque alerte, puis les chiffres du jour */
+  const A=alertes(frais),k=A.length?TOUR%(A.length+1):0,al=k<A.length?A[k]:null;let cls='';
+  if(al){cls=al[0];sub=`<div class="al"><span class="pt">${al[0]==='info'?'i':'!'}</span><span class="tx">${al[1]}</span></div>`;}
+  if(A.length){if(!al)sub=sub.replace(/<div class="jg">.*$/,'');sub+=`<div class="ptz">${[...A,0].map((_,n)=>`<i class="${n===k?'on':''}"></i>`).join('')}</div>`;}
+  if(vd._c!==cls){vd._c=cls;vd.classList.remove('bad','warn','info');if(cls)vd.classList.add(cls);}
   if(vd._k!==sub){const h=vd.offsetHeight;vd._k=sub;vd.innerHTML=sub;ajuster(vd);if(vd.offsetHeight!==h)cadrer();}
 }
 
@@ -433,8 +464,10 @@ function connecter(){
   if(!cfg.host||!cfg.pass){conn='mot de passe ?';rendre();return;}if(!window.mqtt){avecMqtt(connecter);return;}
   let url;if(/^wss?:\/\/.+:\d+/.test(cfg.host))url=cfg.host;else{const h=cfg.host.replace(/^wss?:\/\//,'').replace(/\/.*$/,'');const m=h.match(/^(.*?)(?::(\d+))?$/);url=`wss://${m[1]}:${m[2]||'8084'}/mqtt`;}
   client=mqtt.connect(url,{username:cfg.user,password:cfg.pass,clientId:'accueil-'+Math.random().toString(16).slice(2,10),reconnectPeriod:5000,connectTimeout:12000,clean:true,protocolVersion:4});
-  client.on('connect',()=>{conn='connecté';client.subscribe(['etat','bilan'].map(x=>cfg.pre.replace(/\/$/,'')+'/'+x),{qos:0});rendre();});
-  client.on('message',(topic,msg)=>{const kv={};msg.toString().split(/[;&]/).forEach(p=>{const i=p.indexOf('=');if(i>0)kv[p.slice(0,i).trim()]=parseFloat(p.slice(i+1).replace(/\s/g,'').replace(',','.'));});
+  client.on('connect',()=>{conn='connecté';client.subscribe(['etat','bilan','v_sante'].map(x=>cfg.pre.replace(/\/$/,'')+'/'+x),{qos:0});rendre();});
+  client.on('message',(topic,msg)=>{
+    if(/\/v_sante$/.test(topic)){const v={};msg.toString().split(/[;&]/).forEach(p=>{const i=p.indexOf('=');if(i>0)v[p.slice(0,i).trim()]=p.slice(i+1).trim();});ST.san=v;if(ST.pv!=null)rendre();return;}
+    const kv={};msg.toString().split(/[;&]/).forEach(p=>{const i=p.indexOf('=');if(i>0)kv[p.slice(0,i).trim()]=parseFloat(p.slice(i+1).replace(/\s/g,'').replace(',','.'));});
     if(/\/bilan$/.test(topic)){if(isFinite(kv.impj))ST.imp=kv.impj;if(isFinite(kv.conj))ST.con=kv.conj;if(ST.pv!=null)rendre();return;}
     /* bOS publie les puissances en W et les totaux du jour en kWh */
     if(isFinite(kv.pv))ST.pv=kv.pv/1000;if(isFinite(kv.maison))ST.house=kv.maison/1000;if(isFinite(kv.ve))ST.ve=kv.ve/1000;if(isFinite(kv.pvj))ST.pvj=kv.pvj;if(isFinite(kv.maisonj))ST.mj=kv.maisonj;ST.t=Date.now();if(ST.t-gt>10000){gt=ST.t;MEMO.garder('acc-etat',ST);}rendre();});
@@ -469,7 +502,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){rendre();
 })();
 </script>
 <script>/* mise à jour automatique : recharge la page quand une nouvelle version est en ligne (voir energie/outils/maj_version.py) */
-(()=>{const MAJ_VERSION='202612302117';const chk=lent=>fetch(new URL('../version.txt',location.href).href+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
+(()=>{const MAJ_VERSION='202612302132';const chk=lent=>fetch(new URL('../version.txt',location.href).href+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
  if(!/^\d{12}$/.test(t)||t<=MAJ_VERSION)return;const u=new URL(location.href);if(u.searchParams.get('maj')===t){if(lent!==1)return;u.searchParams.set('k',Date.now());}u.searchParams.set('maj',t);location.replace(u.href);}).catch(()=>{});
  setTimeout(chk,200);setTimeout(chk,15000);setInterval(chk,3*60000,1);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk();});})();</script>
 </body>

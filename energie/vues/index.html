@@ -622,7 +622,9 @@ VUES.sante={t:'Santé de la maison',acc:['#3ddc84','#38d6c4'],topics:['v_sante',
   if(f==null)set('gaz','na','–','en attente');
   else{const niv=f<15||(gg!=null&&gg<3.3)?'bad':f<25||(gg!=null&&gg<3.5)?'warn':'ok';set('gaz',niv,nf(f,0)+' %',gg!=null?`pile sonde <b>${nf(gg,2)} V</b>`:'');}
   /* prix carburant : âge du relevé */
-  const ag=ageReleve(h);if(ag==null)set('prix','na','–','relevé inconnu');
+  /* 30/12/2026 : relevé carbu.com arrêté à la demande de Jonathan -> plus d'alerte. Remettre PRIX_PAUSE à false quand il reprend. */
+  const PRIX_PAUSE=true,ag=ageReleve(h);if(PRIX_PAUSE)set('prix','na','En pause',ag==null?'relevé arrêté':`dernier relevé : <b>${String(h).replace(/\s+\d{1,2}:\d{2}$/,'')}</b>`);
+  else if(ag==null)set('prix','na','–','relevé inconnu');
   else set('prix',ag>54?'bad':ag>30?'warn':'ok',ag<1?'à jour':ag<48?`${nf(ag,0)} h`:`${nf(ag/24,0)} j`,`relevé du <b>${String(h).replace(/\s+\d{1,2}:\d{2}$/,'')}</b>`);
   /* fraîcheur des données en direct */
   const age=T?(Date.now()-T)/1000:null;set('data',age==null?'bad':age<180?'ok':age<900?'warn':'bad',age==null?'Aucune':age<180?'OK':nf(age/60,0)+' min',age==null?'pas de connexion au serveur MQTT':'dernière mesure il y a '+(age<60?nf(age,0)+' s':nf(age/60,0)+' min'));
@@ -686,7 +688,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){rendre();
 })();
 </script>
 <script>/* mise à jour automatique : recharge la page quand une nouvelle version est en ligne (voir energie/outils/maj_version.py) */
-(()=>{const MAJ_VERSION='202612302117';const chk=lent=>fetch(new URL('../version.txt',location.href).href+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
+(()=>{const MAJ_VERSION='202612302132';const chk=lent=>fetch(new URL('../version.txt',location.href).href+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
  if(!/^\d{12}$/.test(t)||t<=MAJ_VERSION)return;const u=new URL(location.href);if(u.searchParams.get('maj')===t){if(lent!==1)return;u.searchParams.set('k',Date.now());}u.searchParams.set('maj',t);location.replace(u.href);}).catch(()=>{});
  setTimeout(chk,200);setTimeout(chk,15000);setInterval(chk,3*60000,1);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk();});})();</script>
 </body>
