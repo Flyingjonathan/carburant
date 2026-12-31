@@ -75,7 +75,6 @@ function regles(){
   /* pistes durables */
   if(cc!=null&&cc>20&&deg&&saison){const hc=heuresConfort()||12,c2=cc-.5;add('cons',1,'th',`Confort à ${nf(c2,1)}°, pas ${nf(cc,1)}°`,'Un demi-degré se sent à peine.',{an:.5*hc/24*deg*151,u:'par hiver'},`Chez toi, 1° de moins dans toute la maison économise environ ${nf(deg,2)} € par jour de chauffe. Le calcul compte ${nf(hc,1)} h de confort par jour en moyenne, sur un hiver de cinq mois.`);}
   if(hab!=null&&el&&hab>=130)add('veilles',1,'pr','Couper 50 W de veilles',`Endormie, la maison tire ${nf(hab)} W : ${nf(Math.round(hab*8.76*el/10)*10)} € par an.`,{an:50*8.76*el},"Box, NAS, enregistreur, écrans, VMC, serveur bOS, chargeurs : une prise mesurante passée d'un appareil à l'autre montre vite les plus gourmands. Chaque watt permanent coûte environ "+nf(8.76*el,2)+" € par an.");
-  add('boiler',1,'eau','Boiler à 55°, l\'après-midi','Moins chaud, et avec l\'air le plus doux du garage.',{an:70},"Plus l'eau est chaude, plus la pompe à chaleur force. Règle la consigne à 55°, avec une montée à 60-65° par semaine contre les légionelles. Chauffer entre 12 h et 17 h profite de l'air le plus doux et du soleil. Gain estimé : 60 à 80 € par an. Dis-le à Claude une fois réglé, il retirera ce conseil.");
   {const pl=n('v_opti.i'),p2=n('v_opti.e'),p1=n('v_opti.j');if(pl!=null&&p1&&p2&&p1>p2&&lit!=null&&auto>0){const g=(p1-p2)*2000,man=2000-pl,parj=lit/auto,dj=man/parj,reste=Math.round(auto-dj);
     if(man<=0)add('cuve',2,'ci','Commande 2\u00a0000 L maintenant',`${nf(p1-p2,2)} € de moins par litre.`,{an:g,u:'par commande'},`Au-delà de 2 000 L, le prix maximum officiel est plus bas. Autonomie estimée : ${nf(auto)} jours, ne tarde pas.`);
     else if(reste>=12&&dj<=150)add('cuve',1,'ci','Propane : vise 2\u00a0000 L',`Assez de place vers le ${new Date(Date.now()+dj*864e5).toLocaleDateString('fr-BE',{day:'numeric',month:'long'})}.`,{an:g,u:'par commande'},`Au-delà de 2 000 L, le prix maximum officiel baisse de ${nf(p1-p2,3)} € par litre. Il manque encore ${nf(man)} L de place dans la cuve ; à cette date, il te resterait environ ${reste} jours de réserve. Demande le délai de livraison à ton fournisseur avant de descendre aussi bas, et garde une marge en cas de grand froid.`);}}
@@ -123,7 +122,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)rendre();}
 })();
 </script>
 <script>/* mise à jour automatique : recharge la page quand une nouvelle version est en ligne (voir energie/outils/maj_version.py) */
-(()=>{const MAJ_VERSION='202612311401';const chk=lent=>fetch(new URL('../version.txt',location.href).href+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
+(()=>{const MAJ_VERSION='202612311408';const chk=lent=>fetch(new URL('../version.txt',location.href).href+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
  if(!/^\d{12}$/.test(t)||t<=MAJ_VERSION)return;const u=new URL(location.href);if(u.searchParams.get('maj')===t){if(lent!==1)return;u.searchParams.set('k',Date.now());}u.searchParams.set('maj',t);location.replace(u.href);}).catch(()=>{});
  setTimeout(chk,200);setTimeout(chk,15000);setInterval(chk,3*60000,1);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk();});})();</script>
 </body>
