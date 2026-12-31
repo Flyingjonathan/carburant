@@ -7,23 +7,30 @@
 <title>Conseils d'économie</title>
 <style>
 /* 31/12/2026 : remplace la courbe « Dehors » (gardée dans dehors.html). Les réglages et les mesures arrivent par MQTT : aucune valeur de la maison ici. */
-:root{color-scheme:dark;--u:min(1vw,1.48vh);--ink2:#b4c1d8;--ink3:#8c9bb6;--card:rgba(42,62,102,.55);--line:rgba(120,152,215,.24);--k:#38d6c4}
+/* 31/12/2026, 2e version : un conseil à la fois, en plein cadre ; dessin à gauche, gain en grand, onglets en bas */
+:root{color-scheme:dark;--u:min(1vw,1.48vh);--ink2:#c3cee2;--c:#38d6c4}
 *{box-sizing:border-box;margin:0}
-html,body{height:100%;overflow:hidden;background:radial-gradient(130% 85% at 50% 0%,#20365f 0%,#152544 42%,#0d1626 88%);color:#fff;font:calc(var(--u)*3.7)/1.28 Inter,"Segoe UI",Roboto,system-ui,sans-serif;font-variant-numeric:tabular-nums;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-#w{position:fixed;inset:0;padding:calc(var(--u)*2.8);display:flex;flex-direction:column;gap:calc(var(--u)*2)}
-#h{display:flex;justify-content:space-between;align-items:baseline;gap:1em;padding:0 calc(var(--u)*.6);color:var(--ink2);white-space:nowrap}#h b{color:#fff;font-size:1.12em}#h em{font-style:normal;color:#5fe3a1;font-weight:650}
-#m{flex:1;min-height:0;position:relative;border-radius:calc(var(--u)*4);border:1px solid var(--line);background:var(--card);padding:calc(var(--u)*2.6) calc(var(--u)*3);display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:calc(var(--u)*2.6);cursor:pointer;transition:border-color .4s}
-#m.n2{border-color:rgba(255,179,71,.65);background:linear-gradient(100deg,rgba(255,150,50,.2),rgba(42,62,102,.55) 60%)}
-.i{width:calc(var(--u)*11.5);height:calc(var(--u)*11.5);border-radius:50%;display:grid;place-items:center;background:rgba(56,214,196,.17);color:var(--k)}.i svg{width:58%;height:58%}
-.n2 .i{background:rgba(255,179,71,.2);color:#ffb347}.ok .i{background:rgba(61,220,132,.17);color:#3ddc84}
-#m h1{font-size:calc(var(--u)*4.7);line-height:1.12;font-weight:680;letter-spacing:-.012em}#m p{color:var(--ink2);margin-top:calc(var(--u)*.7);font-size:calc(var(--u)*3.5);line-height:1.22}
-.g{text-align:right;white-space:nowrap}.g b{display:block;font-size:calc(var(--u)*6.4);line-height:1;font-weight:680;letter-spacing:-.03em;color:#5fe3a1}.g span{font-size:calc(var(--u)*3.1);color:var(--ink2)}
-#r{display:grid;gap:calc(var(--u)*1.4)}#r>div{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:calc(var(--u)*2.2);border-radius:calc(var(--u)*2.8);border:1px solid var(--line);background:rgba(42,62,102,.4);padding:calc(var(--u)*1.35) calc(var(--u)*2.6) calc(var(--u)*1.35) calc(var(--u)*1.6);cursor:pointer}
-#r .i{width:calc(var(--u)*6.4);height:calc(var(--u)*6.4)}#r t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}#r b{color:#5fe3a1;font-weight:650;white-space:nowrap}
-#f{display:flex;justify-content:space-between;gap:1em;font-size:calc(var(--u)*3.3);color:var(--ink3);padding:0 calc(var(--u)*.6);white-space:nowrap}#f b{color:#fff;font-weight:600}
-#d{position:fixed;inset:0;z-index:5;padding:calc(var(--u)*4.4);background:#14233f;display:none;flex-direction:column;gap:calc(var(--u)*2.2)}#d.on{display:flex}#d h1{font-size:calc(var(--u)*5)}#d p{color:#d3dcec;font-size:calc(var(--u)*3.8);line-height:1.36;overflow:auto;flex:1;min-height:0}
-#d div{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*2.4)}#d button{font:inherit;font-weight:620;color:#fff;border:1px solid var(--line);background:rgba(70,104,170,.5);border-radius:calc(var(--u)*2.8);padding:calc(var(--u)*2.5)}
-#m>*{animation:e .5s ease both}@keyframes e{from{opacity:0;transform:translateY(5px)}}.lent #m>*{animation:none}
+html,body{height:100%;overflow:hidden;background:#0f1a30;color:#fff;font:calc(var(--u)*4)/1.25 Inter,"Segoe UI",Roboto,system-ui,sans-serif;font-variant-numeric:tabular-nums;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+#fond{position:fixed;inset:0;background:radial-gradient(85% 100% at 14% 34%,var(--c),transparent 72%);opacity:.26}
+#w{position:fixed;inset:0;padding:calc(var(--u)*4.4) calc(var(--u)*4.4) calc(var(--u)*3.6);display:flex;flex-direction:column;gap:calc(var(--u)*3)}
+#m{flex:1;min-height:0;display:grid;grid-template-columns:calc(var(--u)*34) minmax(0,1fr);gap:calc(var(--u)*4.6);align-items:center;cursor:pointer}
+#v{display:grid;place-items:center;min-width:0}#v svg{width:calc(var(--u)*34);height:calc(var(--u)*34);max-height:100%;overflow:visible;display:block}
+.pill{display:inline-flex;align-items:center;gap:.5em;font-size:calc(var(--u)*3.5);font-weight:650;color:#ffd9b8;background:rgba(255,120,60,.24);border-radius:99px;padding:.18em .8em;margin-bottom:calc(var(--u)*1.4)}.pill i{width:.5em;height:.5em;border-radius:50%;background:#ff7a45;animation:pu 1.6s ease-in-out infinite}@keyframes pu{50%{opacity:.35}}
+.g{display:flex;align-items:baseline;gap:calc(var(--u)*1.8);white-space:nowrap}.g b{font-size:calc(var(--u)*11);line-height:1;font-weight:700;letter-spacing:-.045em}.g span{font-size:calc(var(--u)*3.8);color:var(--ink2)}
+h1{font-size:calc(var(--u)*5.4);line-height:1.13;font-weight:650;letter-spacing:-.015em;margin-top:calc(var(--u)*1.3);text-wrap:balance}h1.gd{font-size:calc(var(--u)*7);margin-top:0}
+#x p{color:var(--ink2);margin-top:calc(var(--u)*1.1);font-size:calc(var(--u)*3.9);line-height:1.25;text-wrap:balance}
+#q{position:fixed;top:calc(var(--u)*3.4);right:calc(var(--u)*3.4);width:calc(var(--u)*7);height:calc(var(--u)*7);border-radius:50%;background:rgba(150,180,235,.16);color:var(--ink2);display:none;place-items:center;font-weight:650;pointer-events:none}.co #q{display:grid}
+#t{display:flex;gap:calc(var(--u)*2)}#t:empty{display:none}
+#t button{flex:1;min-width:0;height:calc(var(--u)*12.4);border:0;border-radius:calc(var(--u)*3.4);background:rgba(150,180,235,.13);color:var(--ink2);font:inherit;font-weight:650;font-size:calc(var(--u)*4);display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*1.4);position:relative;overflow:hidden;white-space:nowrap;cursor:pointer}
+#t svg{width:calc(var(--u)*5.8);height:calc(var(--u)*5.8);flex:none;color:var(--k)}#t .on{background:rgba(180,205,250,.3);color:#fff}
+#t .on.auto::after{content:"";position:absolute;left:0;bottom:0;height:calc(var(--u)*.8);width:100%;background:var(--k);transform-origin:0 50%;animation:av 15s linear both}@keyframes av{from{transform:scaleX(0)}}
+#t .u::before{content:"";position:absolute;top:calc(var(--u)*1.4);right:calc(var(--u)*1.4);width:calc(var(--u)*1.9);height:calc(var(--u)*1.9);border-radius:50%;background:#ff7a45}
+#d{position:fixed;inset:0;z-index:5;padding:calc(var(--u)*5);background:#14233f;display:none;flex-direction:column;gap:calc(var(--u)*2.4)}#d.on{display:flex}#d header{display:flex;justify-content:space-between;align-items:flex-start;gap:calc(var(--u)*3)}#d header h1{margin:0;font-size:calc(var(--u)*5.6)}
+#d p{color:#dbe3f1;font-size:calc(var(--u)*4.1);line-height:1.38;overflow:auto;flex:1;min-height:0}
+#d button{font:inherit;font-weight:640;color:#fff;border:0;background:rgba(150,180,235,.22);border-radius:calc(var(--u)*3.4);height:calc(var(--u)*12)}#df{width:calc(var(--u)*12);flex:none;font-size:calc(var(--u)*6)!important;line-height:1}
+#d footer{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*2.4)}
+.an #v,.an #x{animation:e .45s cubic-bezier(.2,.8,.2,1) both}.an #x{animation-delay:.05s}@keyframes e{from{opacity:0;transform:translateY(7px)}}.arc{transition:stroke-dashoffset .8s}
+.va{animation:va 5s linear infinite}@keyframes va{to{transform:translateX(-60px)}}.lent .an #v,.lent .an #x,.lent .va,.lent .pill i{animation:none}
 html.emb::after{content:"";position:fixed;left:0;top:0;right:2px;bottom:2px;border-right:2px solid #9a9a9a;border-bottom:2px solid #9a9a9a;pointer-events:none;z-index:2147483647}
 </style>
 <script>if(window.self!==window.top)document.documentElement.classList.add("emb")</script>
@@ -34,14 +41,15 @@ window.avecMqtt=f=>{if(window.mqtt)return f();const s=document.createElement("sc
 if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
 </head>
 <body>
-<div id="w"><div id="h"></div><div id="m"></div><div id="r"></div><div id="f"></div></div>
-<div id="d"><h1 id="dt"></h1><p id="dp"></p><div><button id="dm">Masquer 7 jours</button><button id="df">Fermer</button></div></div>
+<div id="fond"></div>
+<div id="w"><div id="m"><div id="v"></div><div id="x"></div></div><div id="t"></div><div id="q">?</div></div>
+<div id="d"><header><h1 id="dt"></h1><button id="df" aria-label="Fermer">×</button></header><p id="dp"></p><footer><button id="dm">Plus tard</button><button id="do">C'est fait</button></footer></div>
 <script>
 (()=>{
 const $=i=>document.getElementById(i),Q=new URLSearchParams(location.hash.slice(1)),DEMO=Q.get('demo');
 const nf=(x,d=0)=>{const s=new Intl.NumberFormat('fr-BE',{maximumFractionDigits:d,minimumFractionDigits:d}).format(x);return (/^-0(,0+)?$/.test(s)?s.slice(1):s).replace(/[\s\u202f]/g,'\u00a0');};
 const num=v=>{if(v==null)return null;const x=parseFloat(String(v).replace(/\s/g,'').replace(',','.'));return isFinite(x)?x:null;},vrai=v=>/^(true|vrai|on|oui|1)$/i.test(String(v??'').trim());
-const V={};let T=0,OM=null,LI=[],SEL=null,HT=[];
+const V={};let T=0,LI=[],SEL=null,HT=[];
 const n=k=>num(V[k]);
 const I={feu:'<path d="M12 3c1 4 5 5.500 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 .3 1.600 1 2.300 2 2.500C10.500 8.500 10.800 5.500 12 3z"/>',th:'<path d="M10 4.500a2 2 0 0 1 4 0V14a4 4 0 1 1-4 0z"/><path d="M12 9v8"/>',pr:'<path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4"/>',eau:'<path d="M12 3.500c3.500 4.200 6 7 6 10.500a6 6 0 0 1-12 0c0-3.500 2.500-6.300 6-10.500z"/>',la:'<path d="M9 18h6M10 21h4M8.500 15A6 6 0 1 1 15.500 15c-.6.500-.8 1-.8 1.500H9.300c0-.5-.2-1-.8-1.500z"/>',vo:'<path d="M4 4h16M6 4v16h12V4M6 8h12M6 12h12M6 16h12"/>',cl:'<rect x="3" y="5" width="18" height="7" rx="2"/><path d="M6 9h9M8 16c0 2-2 2-2 4M13 16c0 2-2 2-2 4M18 16c0 2-2 2-2 4"/>',ci:'<rect x="3" y="8" width="18" height="10" rx="5"/><path d="M12 8V5M9 5h6M7 21l1-3M17 21l-1-3"/>',fe:'<rect x="4" y="3" width="16" height="18" rx="1"/><path d="M12 3v18M4 12h16"/>',ok:'<path d="M5 12.500l4.500 4.500L19 7.500"/>',sa:'<circle cx="12" cy="12" r="8.500"/><path d="M12 7v5l3 2"/>'};
 const ic=k=>`<div class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${I[k]}</svg></div>`;
@@ -58,48 +66,72 @@ function regles(){
   const saison=ext!=null&&ext<15&&!arret,deg=(eti!=null&&pp!=null)?eti*pp:null; /* € par jour pour 1 °C de plus dans la maison */
   /* le boiler thermodynamique tire environ 490 W pendant 4 à 5 h, souvent la nuit : en dessous de ces seuils, ce n'est pas une anomalie */
   const add=(id,niv,i,t,p,g,w)=>L.push(Object.assign({id,niv,i,t,p,w},g||{}));
-  if(saison&&vrai(V['chauffage.fc'])&&cc!=null&&ce!=null)add('force',2,'feu','Confort forcé en cours',`La maison chauffe à ${nf(cc,1)}° au lieu de ${nf(nuit&&cn!=null?cn:ce,1)}°.`,deg?{h:deg*(cc-ce)/24}:0,"Le bouton « Forçage confort » garde la température de confort jusqu'au prochain changement de l'horaire. Si tu n'en as plus besoin, coupe-le sur la page Chauffage.");
-  if(saison&&absent&&!vrai(V['chauffage.fa'])&&ci!=null&&ce!=null&&ci>ce)add('vide',2,'feu','Maison vide mais chauffée',`Consigne ${nf(ci,1)}°. Le mode Absence la ramène à ${nf(ce,1)}°.`,deg?{h:deg*(ci-ce)/24}:0,"Le mode général est sur Absent, mais l'horaire garde la consigne de confort. Active « Forçage absence » sur la page Chauffage.");
-  if(saison&&feu&&a!=null&&ci!=null&&a>=ci+.8)add('chaud',2,'th',`Salon à ${nf(a,1)}°, ${nf(ci,1)}° demandés`,'La chaudière tourne encore.',deg?{j:deg*(a-ci)}:0,"Le salon dépasse nettement la consigne alors que le brûleur est allumé. Soleil, cuisson ou monde à la maison : la chaudière ne le sait pas. Baisse la consigne d'un demi-degré.");
-  {const x=HT.filter(p=>Date.now()-p[0]<=35*6e4);if(saison&&a!=null&&x.length>2&&x[0][1]-a>=.7&&(feu||climOn))add('fen',2,'fe','Fenêtre ouverte ?',`Le salon a perdu ${nf(x[0][1]-a,1)}° en moins de ${Math.max(10,Math.ceil((Date.now()-x[0][0])/6e5)*10)} minutes.`,0,"La température du salon chute vite pendant que le chauffage tourne. Pour aérer : 5 à 10 minutes fenêtres grandes ouvertes, chauffage coupé.");}
-  if(en!=null&&en>=25&&H<20)add('fuite',2,'eau',`${nf(en)} L partis cette nuit`,'Fuite ou chasse d\'eau ?',peau?{j:en/3*24/1000*peau}:0,"Entre 1 h et 4 h, le compteur ne devrait pas bouger. Chasse d'eau qui coule, robinet mal fermé, adoucisseur ou appoint de la citerne de pluie : regarde si le compteur tourne encore quand tout est fermé. Le gain affiché suppose que ça coule en continu.");
-  {const j=n('v_eau.a'),m=n('v_eau.c');if(j!=null&&m!=null&&j>m*1.6&&j-m>80)add('eau',2,'eau',`${nf(j)} L d'eau aujourd'hui`,`C'est ${nf(j-m)} L de plus qu'un jour moyen.`,peau?{j:(j-m)/1000*peau}:0,"Une lessive et des bains peuvent suffire à l'expliquer. Sinon, vérifie les chasses d'eau.");}
+  if(saison&&vrai(V['chauffage.fc'])&&cc!=null&&ce!=null)add('force',2,'feu','Coupe le confort forcé',`${nf(cc,1)}° au lieu de ${nf(nuit&&cn!=null?cn:ce,1)}°`,deg?{h:deg*(cc-ce)/24}:0,"Le bouton « Forçage confort » garde la température de confort jusqu'au prochain changement de l'horaire. Si tu n'en as plus besoin, coupe-le sur la page Chauffage.");
+  if(saison&&absent&&!vrai(V['chauffage.fa'])&&ci!=null&&ce!=null&&ci>ce)add('vide',2,'feu','Maison vide mais chauffée','Passe en absence forcée',deg?{h:deg*(ci-ce)/24}:0,"Le mode général est sur Absent, mais l'horaire garde la consigne de confort. Active « Forçage absence » sur la page Chauffage.");
+  if(saison&&feu&&a!=null&&ci!=null&&a>=ci+.8)add('chaud',2,'th','Salon trop chauffé','La chaudière tourne encore',deg?{j:deg*(a-ci)}:0,"Le salon dépasse nettement la consigne alors que le brûleur est allumé. Soleil, cuisson ou monde à la maison : la chaudière ne le sait pas. Baisse la consigne d'un demi-degré.");
+  {const x=HT.filter(p=>Date.now()-p[0]<=35*6e4);if(saison&&a!=null&&x.length>2&&x[0][1]-a>=.7&&(feu||climOn))add('fen',2,'fe','Fenêtre ouverte ?',`Le salon a perdu ${nf(x[0][1]-a,1)}° en ${Math.max(10,Math.ceil((Date.now()-x[0][0])/6e5)*10)} minutes`,0,"La température du salon chute vite pendant que le chauffage tourne. Pour aérer : 5 à 10 minutes fenêtres grandes ouvertes, chauffage coupé.");}
+  if(en!=null&&en>=25&&H<20)add('fuite',2,'eau',"De l'eau a coulé cette nuit",'Fuite ou chasse d\'eau ?',peau?{j:en/3*24/1000*peau}:0,"Entre 1 h et 4 h, le compteur ne devrait pas bouger. Chasse d'eau qui coule, robinet mal fermé, adoucisseur ou appoint de la citerne de pluie : regarde si le compteur tourne encore quand tout est fermé. Le gain affiché suppose que ça coule en continu.");
+  {const j=n('v_eau.a'),m=n('v_eau.c');if(j!=null&&m!=null&&j>m*1.6&&j-m>80)add('eau',2,'eau',"Trop d'eau aujourd'hui",`${nf(j-m)} L de plus qu'un jour moyen`,peau?{j:(j-m)/1000*peau}:0,"Une lessive et des bains peuvent suffire à l'expliquer. Sinon, vérifie les chasses d'eau.");}
   {const w=n('etat.maison')==null?null:n('etat.maison')-(n('etat.ve')||0);if(nuit&&hab!=null&&w!=null&&w<20000&&w>hab+700&&!climOn){const res=w>=hab+1250&&w<=hab+2300&&ext!=null&&ext<8;
-    add('veille',2,res?'eau':'pr',res?'Résistance du boiler ?':`${nf(w)} W alors que tout dort`,res?`${nf(w)} W en pleine nuit, garage froid.`:`D'habitude la nuit : ${nf(hab)} W.`,el?{h:(w-hab)/1000*el}:0,res?"Quand l'air du garage passe sous 6°, la pompe à chaleur du boiler s'arrête et sa résistance de 1,5 kW prend le relais : l'eau chaude coûte alors 2 à 3 fois plus. Vérifie sur l'écran du boiler. Tant qu'il gèle, la chaudière fait l'eau chaude pour bien moins cher.":"Quelque chose est resté allumé : télévision, ordinateur, séchoir, chauffage d'appoint…");}}
-  if(ext!=null&&ext<=-1)add('garage',2,'eau','Garage froid, boiler à surveiller',`Il fait ${nf(ext)}° dehors.`,0,"Le boiler prend l'air du garage. Sous 6° dans le garage, sa résistance remplace la pompe à chaleur et l'eau chaude coûte 2 à 3 fois plus. Garde la porte fermée, fais-le chauffer l'après-midi, et passe l'eau chaude sur la chaudière si le froid dure.");
-  if(tal!=null&&hab!=null&&tal>=hab+520&&H<14)add('talon',2,'pr',`Nuit passée à ${nf(tal)} W`,`D'habitude ${nf(hab)} W. Plus que le boiler : appareil oublié ?`,el?{j:(tal-hab)/1000*8*el}:0,"Mesuré entre 1 h et 4 h. Le boiler thermodynamique seul n'explique pas ce niveau. Si la clim ou la voiture tournait, c'est normal. Sinon, cherche un appareil resté allumé. Le gain compte 8 heures par nuit.");
-  if(lum!=null&&((nuit&&lum>=2)||(absent&&lum>=1)))add('lum',2,'la',`${nf(lum)} ${lum>1?'pièces allumées':'pièce allumée'}`,absent?'Et la maison est vide.':'Tout le monde dort ?',0,"« Tout éteindre » est sur cette page. L'économie est petite avec des LED, quelques centimes par nuit.");
-  {const r=n('confort2.r'),s=n('confort2.s');if(saison&&ext<8&&(H>=18.5||H<6)&&r!=null&&s!=null&&(r<50||s<50))add('volet',1,'vo','Volets des chambres ouverts',`Il fait ${nf(ext)}° dehors : fermés, ils gardent la chaleur.`,0,"Un volet fermé la nuit ajoute une lame d'air devant la vitre. Environ 8 € par hiver pour les deux chambres (estimation).");}
+    add('veille',2,res?'eau':'pr',res?'Résistance du boiler ?':'Un appareil tourne encore',res?'Le garage est froid':`D'habitude la nuit : ${nf(hab)} W`,el?{h:(w-hab)/1000*el}:0,res?"Quand l'air du garage passe sous 6°, la pompe à chaleur du boiler s'arrête et sa résistance de 1,5 kW prend le relais : l'eau chaude coûte alors 2 à 3 fois plus. Vérifie sur l'écran du boiler. Tant qu'il gèle, la chaudière fait l'eau chaude pour bien moins cher.":"Quelque chose est resté allumé : télévision, ordinateur, séchoir, chauffage d'appoint…");}}
+  if(ext!=null&&ext<=-1)add('garage',2,'eau','Garage froid pour le boiler',`${nf(ext)}° dehors : vérifie sa résistance`,0,"Le boiler prend l'air du garage. Sous 6° dans le garage, sa résistance remplace la pompe à chaleur et l'eau chaude coûte 2 à 3 fois plus. Garde la porte fermée, fais-le chauffer l'après-midi, et passe l'eau chaude sur la chaudière si le froid dure.");
+  if(tal!=null&&hab!=null&&tal>=hab+520&&H<14)add('talon',2,'pr','Un appareil resté allumé ?',`D'habitude : ${nf(hab)} W`,el?{j:(tal-hab)/1000*8*el}:0,"Mesuré entre 1 h et 4 h. Le boiler thermodynamique seul n'explique pas ce niveau. Si la clim ou la voiture tournait, c'est normal. Sinon, cherche un appareil resté allumé. Le gain compte 8 heures par nuit.");
+  if(lum!=null&&((nuit&&lum>=2)||(absent&&lum>=1)))add('lum',2,'la',`${nf(lum)} ${lum>1?'pièces allumées':'pièce allumée'}`,absent?'Et la maison est vide':'Tout le monde dort ?',0,"« Tout éteindre » est sur cette page. L'économie est petite avec des LED, quelques centimes par nuit.");
+  {const r=n('confort2.r'),s=n('confort2.s');if(saison&&ext<8&&(H>=18.5||H<6)&&r!=null&&s!=null&&(r<50||s<50))add('volet',1,'vo','Volets des chambres ouverts',`${nf(ext)}° dehors : ferme-les`,0,"Un volet fermé la nuit ajoute une lame d'air devant la vitre. Environ 8 € par hiver pour les deux chambres (estimation).");}
   /* clim ou gaz ? rendement supposé : COP 3,3 à 7 °C, 0,08 de moins par degré ; chaudière 6,5 kWh utiles par litre */
-  if(saison&&el&&pp&&ext>=7&&feu&&!climOn&&a!=null&&ci!=null&&a<ci+.3){const cop=3.3+.08*(ext-7),kc=el/cop,kg=pp/6.5;if(kc<kg*.88)add('clim',1,'cl','La clim chauffe moins cher',`${nf(kc,2)} € le kWh de chaleur, ${nf(kg,2)} € au propane.`,n('v_opti.g')!=null?{j:n('v_opti.g')*(15-ext)*6.5*.6*(kg-kc)}:0,`Il fait ${nf(ext)}° : à cette température, la clim rend environ ${nf(cop,1)} fois l'électricité qu'elle prend. C'est une estimation, ton modèle n'a pas été mesuré. Sous 5 à 6°, l'avantage disparaît.`);}
+  if(saison&&el&&pp&&ext>=7&&feu&&!climOn&&a!=null&&ci!=null&&a<ci+.3){const cop=3.3+.08*(ext-7),kc=el/cop,kg=pp/6.5;if(kc<kg*.88)add('clim',1,'cl','La clim chauffe moins cher',`${nf(kc,2)} € le kWh, ${nf(kg,2)} € au propane`,n('v_opti.g')!=null?{j:n('v_opti.g')*(15-ext)*6.5*.6*(kg-kc)}:0,`Il fait ${nf(ext)}° : à cette température, la clim rend environ ${nf(cop,1)} fois l'électricité qu'elle prend. C'est une estimation, ton modèle n'a pas été mesuré. Sous 5 à 6°, l'avantage disparaît.`);}
   /* pistes durables */
-  if(cc!=null&&cc>20&&deg&&saison){const hc=heuresConfort()||12,c2=cc-.5;add('cons',1,'th',`Confort à ${nf(c2,1)}°, pas ${nf(cc,1)}°`,'Un demi-degré se sent à peine.',{an:.5*hc/24*deg*151,u:'par hiver'},`Chez toi, 1° de moins dans toute la maison économise environ ${nf(deg,2)} € par jour de chauffe. Le calcul compte ${nf(hc,1)} h de confort par jour en moyenne, sur un hiver de cinq mois.`);}
-  if(hab!=null&&el&&hab>=130)add('veilles',1,'pr','Couper 50 W de veilles',`Endormie, la maison tire ${nf(hab)} W : ${nf(Math.round(hab*8.76*el/10)*10)} € par an.`,{an:50*8.76*el},"Box, NAS, enregistreur, écrans, VMC, serveur bOS, chargeurs : une prise mesurante passée d'un appareil à l'autre montre vite les plus gourmands. Chaque watt permanent coûte environ "+nf(8.76*el,2)+" € par an.");
+  if(cc!=null&&cc>20&&deg&&saison){const hc=heuresConfort()||12,c2=cc-.5;add('cons',1,'th','Baisse le confort de 0,5°','Un demi-degré se sent à peine',{an:.5*hc/24*deg*151,u:'par hiver'},`Chez toi, 1° de moins dans toute la maison économise environ ${nf(deg,2)} € par jour de chauffe. Le calcul compte ${nf(hc,1)} h de confort par jour en moyenne, sur un hiver de cinq mois.`);}
+  if(hab!=null&&el&&hab>=130)add('veilles',1,'pr','Coupe 50 W de veilles','Des appareils qui tournent pour rien',{an:50*8.76*el},`Endormie, la maison tire ${nf(hab)} W : environ ${nf(Math.round(hab*8.76*el/10)*10)} € par an. `+"Box, NAS, enregistreur, écrans, VMC, serveur bOS, chargeurs : une prise mesurante passée d'un appareil à l'autre montre vite les plus gourmands. Chaque watt permanent coûte environ "+nf(8.76*el,2)+" € par an.");
   {const pl=n('v_opti.i'),p2=n('v_opti.e'),p1=n('v_opti.j');if(pl!=null&&p1&&p2&&p1>p2&&lit!=null&&auto>0){const g=(p1-p2)*2000,man=2000-pl,parj=lit/auto,dj=man/parj,reste=Math.round(auto-dj);
-    if(man<=0)add('cuve',2,'ci','Commande 2\u00a0000 L maintenant',`${nf(p1-p2,2)} € de moins par litre.`,{an:g,u:'par commande'},`Au-delà de 2 000 L, le prix maximum officiel est plus bas. Autonomie estimée : ${nf(auto)} jours, ne tarde pas.`);
-    else if(reste>=12&&dj<=150)add('cuve',1,'ci','Propane : vise 2\u00a0000 L',`Assez de place vers le ${new Date(Date.now()+dj*864e5).toLocaleDateString('fr-BE',{day:'numeric',month:'long'})}.`,{an:g,u:'par commande'},`Au-delà de 2 000 L, le prix maximum officiel baisse de ${nf(p1-p2,3)} € par litre. Il manque encore ${nf(man)} L de place dans la cuve ; à cette date, il te resterait environ ${reste} jours de réserve. Demande le délai de livraison à ton fournisseur avant de descendre aussi bas, et garde une marge en cas de grand froid.`);}}
+    if(man<=0)add('cuve',2,'ci','Commande 2\u00a0000 L maintenant',`${nf(p1-p2,2)} € de moins par litre`,{an:g,u:'de moins'},`Au-delà de 2 000 L, le prix maximum officiel est plus bas. Autonomie estimée : ${nf(auto)} jours, ne tarde pas.`);
+    else if(reste>=12&&dj<=150)add('cuve',1,'ci','Commande par 2\u00a0000 L',`Place dans la cuve vers le ${new Date(Date.now()+dj*864e5).toLocaleDateString('fr-BE',{day:'numeric',month:'long'})}`,{an:g,u:'de moins'},`Au-delà de 2 000 L, le prix maximum officiel baisse de ${nf(p1-p2,3)} € par litre. Il manque encore ${nf(man)} L de place dans la cuve ; à cette date, il te resterait environ ${reste} jours de réserve. Demande le délai de livraison à ton fournisseur avant de descendre aussi bas, et garde une marge en cas de grand froid.`);}}
   const m=masques(),poids=o=>(o.j||0)+(o.h||0)*8+(o.an||0)/365;
   return L.filter(o=>!(m[o.id]>Date.now())).sort((x,y)=>y.niv-x.niv||poids(y)-poids(x));}
 const gain=o=>o.an?[`${eur(o.an)} €`,o.u||'par an']:o.j>=.05?[`${eur(o.j)} €`,'par jour']:o.h>=.01?[`${nf(o.h,2)} €`,'par heure']:null;
-const ecrit=(e,h)=>{h=h.replace(/(\d) (L|W|€|h|kWh|jours)\b|(\d) €/g,(m)=>m.replace(' ','\u00a0'));if(e._h!==h){e._h=h;e.innerHTML=h;}};
+const nb=h=>h.replace(/(\d) (L|W|€|h|kWh|jours)(?![a-zé])/g,'$1\u00a0$2'),ecrit=(e,h)=>{h=nb(h);if(e._h===h)return false;e._h=h;e.innerHTML=h;return true;};
+/* ---------- dessins (120 × 120) : ils montrent la valeur, pas seulement un pictogramme ---------- */
+const COL={cuve:'#38d6c4',veilles:'#ffd257',veille:'#ffd257',talon:'#ffd257',lum:'#ffd257',cons:'#ff8f6b',force:'#ff8f6b',vide:'#ff8f6b',chaud:'#ff8f6b',fen:'#8fc9ff',fuite:'#5ab4ff',eau:'#5ab4ff',garage:'#8fc9ff',volet:'#a99bff',clim:'#5fd4f5'};
+const svg=x=>`<svg viewBox="0 0 120 120" aria-hidden="true">${x}</svg>`,tx=(y,t,z,o)=>`<text x="60" y="${y}" text-anchor="middle" font-size="${z}" font-weight="${o?500:700}" letter-spacing="${o?0:-.8}" fill="${o||'#fff'}">${t}</text>`;
+/* anneau : part claire = normal, part colorée = ce qu'on peut gagner */
+function anneau(k,part,val,sous){const R=50,L=2*Math.PI*R,a=Math.max(.05,Math.min(.95,part));return svg(`<circle cx="60" cy="60" r="${R}" fill="none" stroke="rgba(200,218,250,.26)" stroke-width="12"/><circle cx="60" cy="60" r="${R}" fill="none" stroke="${k}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${(L*a).toFixed(1)} ${L.toFixed(1)}" transform="rotate(-90 60 60)"/>`+tx(67,val,val.length>5?20:val.length>4?23:26)+tx(83,sous,11,'#c3cee2'));}
+/* cadran 16 à 24° : arc coloré entre la valeur visée et la valeur actuelle */
+function cadran(k,vise,actuel,sous){const pt=(t,R)=>{const a=(135+270*Math.max(0,Math.min(1,(t-16)/8)))*Math.PI/180;return[60+R*Math.cos(a),60+R*Math.sin(a)];},arc=(t1,t2,c,w)=>{const [x1,y1]=pt(t1,50),[x2,y2]=pt(t2,50);return`<path d="M${x1.toFixed(1)},${y1.toFixed(1)}A50,50 0 ${(t2-t1)/8*270>180?1:0} 1 ${x2.toFixed(1)},${y2.toFixed(1)}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;};
+  const [vx,vy]=pt(vise,50);return svg(arc(16,24,'rgba(200,218,250,.22)',12)+arc(16,vise,'rgba(200,218,250,.4)',12)+arc(vise,actuel,k,12)+`<circle cx="${vx.toFixed(1)}" cy="${vy.toFixed(1)}" r="8.500" fill="#fff"/>`+tx(67,nf(vise,1)+'°',28)+tx(82,sous,10,'#c3cee2'));}
+/* cuve : niveau actuel et niveau à atteindre pour 2 000 L */
+function cuve(k,pct,but){const y=p=>93-62*Math.max(0,Math.min(100,p))/100,Y=y(pct),B=y(but),w=o=>`M-60,${Y}${Array.from({length:9},(_,i)=>`q15,${(i%2?1:-1)*3} 30,0`).join('')}V100H-60Z`;
+  return svg(`<defs><clipPath id="cc"><rect x="4" y="31" width="112" height="62" rx="31"/></clipPath></defs><path d="M30,92v12M90,92v12M22,104h16M82,104h16" stroke="rgba(200,218,250,.45)" stroke-width="5" stroke-linecap="round"/><rect x="51" y="21" width="18" height="11" rx="3" fill="rgba(200,218,250,.45)"/><rect x="4" y="31" width="112" height="62" rx="31" fill="rgba(200,218,250,.16)"/><g clip-path="url(#cc)"><path class="va" d="${w()}" fill="${k}" fill-opacity=".85"/>${but>2?`<path d="M4,${B}H116" stroke="#fff" stroke-width="2.200" stroke-dasharray="5 4"/>`:''}</g><rect x="4" y="31" width="112" height="62" rx="31" fill="none" stroke="rgba(220,232,255,.5)" stroke-width="2"/>`+tx(60,nf(pct)+' %',21));}
+const disque=(k,i)=>svg(`<circle cx="60" cy="60" r="52" fill="${k}" fill-opacity=".2"/><circle cx="60" cy="60" r="38" fill="${k}" fill-opacity=".24"/><g transform="translate(33 33) scale(2.25)" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${I[i]}</g>`);
+function dessin(o){const k=COL[o.id]||'#38d6c4',hab=n('v_opti.b'),w=n('etat.maison')-(n('etat.ve')||0),cc=n('chauffage.cc');
+  if(o.id==='cuve'){const f=n('confort.f')??n('confort.g')/27,l=n('confort.g'),m=2000-n('v_opti.i');return cuve(k,f,l>0?f*(l-m)/l:0);}
+  if(o.id==='veilles')return anneau(k,50/hab,nf(hab)+' W','la nuit');
+  if(o.id==='veille')return anneau(k,(w-hab)/w,nf(w)+' W','maintenant');
+  if(o.id==='talon'){const t=n('v_opti.a');return anneau(k,(t-hab)/t,nf(t)+' W','la nuit passée');}
+  if(o.id==='eau'){const j=n('v_eau.a');return anneau(k,(j-n('v_eau.c'))/j,nf(j)+' L',"aujourd'hui");}
+  if(o.id==='fuite')return anneau(k,.95,nf(n('v_opti.c'))+' L','cette nuit');
+  if(o.id==='cons')return cadran(k,cc-.5,cc,`au lieu de ${nf(cc,cc%1?1:0)}°`);
+  if(o.id==='force')return cadran(k,n('chauffage.ce'),cc,`au lieu de ${nf(cc,cc%1?1:0)}°`);
+  if(o.id==='vide')return cadran(k,n('chauffage.ce'),n('chauffage.ci'),`au lieu de ${nf(n('chauffage.ci'),1)}°`);
+  if(o.id==='chaud')return cadran(k,n('chauffage.ci'),n('confort.a'),`salon à ${nf(n('confort.a'),1)}°`);
+  return disque(k,o.i);}
+let CUR=null,PAUSE=0,TOUR=Date.now();
+function montre(k,v,x,cle){const f=$('fond');if(f._k!==k){f._k=k;f.style.setProperty('--c',k);}ecrit($('v'),v);ecrit($('x'),x);
+  document.body.classList.toggle('co',cle!=='att'&&cle!=='ok');if(CUR!==cle){CUR=cle;const m=$('m');m.classList.remove('an');void m.offsetWidth;m.classList.add('an');}}
 function rendre(){
-  if(!T){ecrit($('h'),'<b>Conseils</b>');$('m').className='';ecrit($('m'),ic('sa')+'<div><h1>Analyse de la maison…</h1><p>Les valeurs arrivent.</p></div>');return;}
-  LI=regles();if(SEL&&!LI.some(o=>o.id===SEL))SEL=null;
-  const h=LI.find(o=>o.id===SEL)||LI[0],an=LI.filter(o=>o.an).reduce((s,o)=>s+o.an,0),ur=LI.filter(o=>o.niv===2).length;
-  ecrit($('h'),`<b>${ur?'À faire maintenant':'Économies possibles'}</b><span>${an?`≈ <em>${eur(an)} €</em> par an`:''}</span>`);
-  if(!h&&n('v_opti.b')==null){$('m').className='';ecrit($('m'),ic('sa')+'<div><h1>Analyse de la maison…</h1><p>Il manque encore les mesures de la nuit.</p></div>');ecrit($('r'),'');} /* jamais « tout est bien réglé » sans les mesures */
-  else if(!h){$('m').className='ok';ecrit($('m'),ic('ok')+'<div><h1>Tout est bien réglé</h1><p>Aucune économie à faire pour le moment.</p></div>');ecrit($('r'),'');}
-  else{const g=gain(h);$('m').className=h.niv===2?'n2':'';ecrit($('m'),ic(h.i)+`<div><h1>${h.t}</h1><p>${h.p}</p></div>`+(g?`<div class="g"><b>${g[0]}</b><span>${g[1]}</span></div>`:'<div></div>'));
-    ecrit($('r'),LI.filter(o=>o!==h).slice(0,2).map(o=>{const x=gain(o);return`<div data-id="${o.id}" class="${o.niv===2?'n2':''}">${ic(o.i)}<t>${o.t}</t><b>${x?x[0]+(o.j||o.h?' '+x[1].replace('par ','/ '):''):''}</b></div>`;}).join(''));}
-  {const m=$('m'),x=[...$('r').children];while(x.length&&m.scrollHeight>m.clientHeight+3)x.pop().remove(),$('r')._h=null;} /* texte plus haut que la carte : une ligne de moins */
-  const p=[],f=n('v_opti.f'),g=n('v_opti.g'),pp=n('v_opti.d');
-  if(OM&&f!=null&&g!=null&&pp){const t=OM.daily.temperature_2m_mean[1];if(t!=null&&t<15)p.push(`Demain ${nf(t)}° : chauffage <b>≈ ${nf((f+g*(15-t))*pp,1)} €</b>`);}
-  if(n('v_domo.a')!=null)p.push(`Domotique <b>${n('v_domo.a')>=0?'+':''}${nf(n('v_domo.a'),2)} €</b>`);
-  ecrit($('f'),p.map(x=>`<span>${x}</span>`).join(''));}
-$('r').onclick=e=>{const d=e.target.closest('[data-id]');if(!d)return;SEL=d.dataset.id;rendre();clearTimeout($('r')._t);$('r')._t=setTimeout(()=>{SEL=null;rendre();},120000);};
-let OUV=null;$('m').onclick=()=>{const h=LI.find(o=>o.id===SEL)||LI[0];if(!T||!h)return;OUV=h.id;$('dt').textContent=h.t;$('dp').textContent=h.w;$('d').classList.add('on');clearTimeout($('d')._t);$('d')._t=setTimeout(()=>$('d').classList.remove('on'),60000);};
-$('df').onclick=()=>$('d').classList.remove('on');$('dm').onclick=()=>{const m=masques();m[OUV]=Date.now()+7*864e5;try{localStorage.setItem(CACHE,JSON.stringify(m));}catch(e){}SEL=null;$('d').classList.remove('on');rendre();};
-async function meteo(){if(DEMO){OM={daily:{temperature_2m_mean:[5,3.2]}};return rendre();}try{const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=50.69&longitude=5.25&daily=temperature_2m_mean&forecast_days=3&timezone=Europe%2FBrussels');if(r.ok){OM=await r.json();MEMO.garder('cons-om',OM);}}catch(e){}rendre();}
+  if(!T)return montre('#5ab4ff',disque('#5ab4ff','sa'),'<h1 class="gd">Analyse de la maison</h1><p>Les valeurs arrivent</p>','att');
+  LI=regles();const ur=LI.filter(o=>o.niv===2);let L=LI.slice(0,3);
+  if(!L.length){ecrit($('t'),'');if(n('v_opti.b')==null)return montre('#5ab4ff',disque('#5ab4ff','sa'),'<h1 class="gd">Analyse de la maison</h1><p>Il manque encore les mesures de la nuit</p>','att');
+    const a=n('v_domo.a');return montre('#3ddc84',disque('#3ddc84','ok'),`<h1 class="gd">Tout est bien réglé</h1><p>${a>0?`Ta domotique t'a déjà fait gagner ${nf(a,2)} €`:'Rien à gagner pour le moment'}</p>`,'ok');}
+  /* défilement toutes les 15 s, sauf s'il y a une urgence (on reste dessus) ou si on vient de toucher la tuile */
+  const auto=!ur.length&&L.length>1&&Date.now()>PAUSE;let k=L.findIndex(o=>o.id===SEL);
+  if(k<0||(ur.length&&Date.now()>PAUSE&&L[k].niv<2)){k=0;TOUR=Date.now();}else if(auto&&Date.now()-TOUR>=14000){k=(k+1)%L.length;TOUR=Date.now();}
+  const h=L[k];SEL=h.id;const g=gain(h),c=COL[h.id]||'#38d6c4';
+  montre(c,dessin(h),(h.niv===2?'<span class="pill"><i></i>Maintenant</span>':'')+(g?`<div class="g"><b>${g[0]}</b><span>${g[1]}</span></div><h1>${h.t}</h1>`:`<h1 class="gd">${h.t}</h1>`)+`<p>${h.p}</p>`,h.id);
+  ecrit($('t'),L.length<2?'':L.map(o=>{const q=gain(o);return`<button data-id="${o.id}" style="--k:${COL[o.id]||'#38d6c4'}" class="${o===h?'on'+(auto?' auto':''):''}${o.niv===2?' u':''}" aria-label="${o.t.replace(/"/g,'')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${I[o.i]}</svg>${q?q[0]:''}</button>`;}).join(''));}
+$('t').onclick=e=>{const b=e.target.closest('[data-id]');if(!b)return;SEL=b.dataset.id;PAUSE=Date.now()+60000;TOUR=PAUSE;rendre();};
+let OUV=null;const ferme=()=>$('d').classList.remove('on'),masque=j=>{const m=masques();m[OUV]=Date.now()+j*864e5;try{localStorage.setItem(CACHE,JSON.stringify(m));}catch(e){}SEL=null;ferme();rendre();};
+$('m').onclick=()=>{const h=LI.find(o=>o.id===SEL);if(!T||!h)return;OUV=h.id;PAUSE=Date.now()+60000;TOUR=PAUSE;$('dt').textContent=h.t;$('dp').textContent=h.w;$('d').classList.add('on');clearTimeout($('d')._t);$('d')._t=setTimeout(ferme,60000);rendre();};
+$('df').onclick=ferme;$('dm').onclick=()=>masque(7);$('do').onclick=()=>masque(90);
 /* ---------- MQTT (mêmes messages que les autres pages) ---------- */
 const KEY='energie-mqtt',SUJ=['etat','confort','confort2','chauffage','v_gaz','v_eau','v_clim','v_eco','v_domo','v_opti'];
 function lire(s,msg){msg.split(';').forEach(p=>{const i=p.indexOf('=');if(i>0)V[s+'.'+p.slice(0,i).trim()]=p.slice(i+1).trim();});}
@@ -114,15 +146,15 @@ function connecter(){const cfg=cfgLoad();if(DEMO||!cfg.host||!cfg.pass)return;if
     /* on attend d'avoir l'essentiel avant le premier conseil, puis une mise à jour toutes les 10 s au plus */
     if(!T){if(vus.size>=SUJ.length-1){T=Date.now();rendre();}else if(!t1)t1=setTimeout(()=>{T=Date.now();rendre();},70000);}
     else if(Date.now()-tr>10000){tr=Date.now();rendre();if(vus.size>=SUJ.length-1)MEMO.garder('cons-v',V);}});}
-if(DEMO){const B={'confort.a':20.4,'confort.d':5.3,'confort.g':961,'confort.h':80,'confort.j':2,'chauffage.ci':21,'chauffage.cc':21,'chauffage.ce':18.5,'chauffage.cn':18,'chauffage.p':'lv 06:00-08:00 16:00-21:00/we 07:00-21:00','confort2.n':'True','confort2.k':1,'confort2.l':0,'v_clim.a':0,'v_clim.e':5.3,'v_eco.i':.35,'v_eco.j':6,'v_opti.a':150,'v_opti.b':150,'v_opti.c':0,'v_opti.d':.95,'v_opti.e':.86,'v_opti.f':2,'v_opti.g':.6,'v_opti.h':1,'v_opti.i':1330,'v_opti.j':.95,'v_domo.a':12.5,'v_eau.a':90,'v_eau.c':250};
+if(DEMO){const B={'confort.a':20.4,'confort.d':5.3,'confort.g':961,'confort.f':36,'confort.h':80,'confort.j':2,'chauffage.ci':21,'chauffage.cc':21,'chauffage.ce':18.5,'chauffage.cn':18,'chauffage.p':'lv 06:00-08:00 16:00-21:00/we 07:00-21:00','confort2.n':'True','confort2.k':1,'confort2.l':0,'v_clim.a':0,'v_clim.e':5.3,'v_eco.i':.35,'v_eco.j':6,'v_opti.a':150,'v_opti.b':150,'v_opti.c':0,'v_opti.d':.95,'v_opti.e':.86,'v_opti.f':2,'v_opti.g':.6,'v_opti.h':1,'v_opti.i':1330,'v_opti.j':.95,'v_domo.a':12.5,'v_eau.a':90,'v_eau.c':250};
   const X={2:{'chauffage.fc':'True','v_opti.a':820,'v_opti.c':38},3:{'chauffage.cc':20,'chauffage.ci':20,'v_opti.b':90,'v_opti.a':90,'v_opti.i':100,'confort.d':-3,'v_clim.e':-3},4:{'confort.a':22.2,'v_eau.a':520,'confort2.k':0,'v_opti.i':2050},5:{'confort.d':10,'v_clim.e':10,'confort2.r':0,'confort2.s':100}}[DEMO];Object.assign(V,B,X||{});T=1;}
-else{Object.assign(V,MEMO.lire('cons-v',30*6e4)||{});if(Object.keys(V).length)T=1;OM=MEMO.lire('cons-om',12*36e5);try{HT=JSON.parse(localStorage.getItem('cons-ht')||'[]').filter(x=>Date.now()-x[0]<36e5);}catch(e){}}
-rendre();meteo();setInterval(meteo,60*6e4);setInterval(()=>{if(T)rendre();},6e4);setTimeout(connecter,60);
+else{Object.assign(V,MEMO.lire('cons-v',30*6e4)||{});if(Object.keys(V).length)T=1;try{HT=JSON.parse(localStorage.getItem('cons-ht')||'[]').filter(x=>Date.now()-x[0]<36e5);}catch(e){}}
+rendre();setInterval(()=>{if(T&&!document.hidden)rendre();},2000);setTimeout(connecter,60);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)rendre();});
 })();
 </script>
 <script>/* mise à jour automatique : recharge la page quand une nouvelle version est en ligne (voir energie/outils/maj_version.py) */
-(()=>{const MAJ_VERSION='202612311408';const chk=lent=>fetch(new URL('../version.txt',location.href).href+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
+(()=>{const MAJ_VERSION='202612311412';const chk=lent=>fetch(new URL('../version.txt',location.href).href+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
  if(!/^\d{12}$/.test(t)||t<=MAJ_VERSION)return;const u=new URL(location.href);if(u.searchParams.get('maj')===t){if(lent!==1)return;u.searchParams.set('k',Date.now());}u.searchParams.set('maj',t);location.replace(u.href);}).catch(()=>{});
  setTimeout(chk,200);setTimeout(chk,15000);setInterval(chk,3*60000,1);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk();});})();</script>
 </body>
