@@ -4,7 +4,7 @@ Si la version en ligne est plus récente, la page se recharge d'elle-même avec 
 Usage : python3 energie/outils/maj_version.py  -> nouvelle version partout (à lancer à chaque modification de page)."""
 import re,datetime,pathlib,zoneinfo
 R=pathlib.Path(__file__).resolve().parents[1]
-PAGES=['accueil/index.html','accueil/ciel.html','accueil/maison.html','accueil/temp.html','accueil/eclairage.html','accueil/meteo.html','vues/index.html','ecran/index.html']
+PAGES=['accueil/index.html','accueil/ciel.html','accueil/maison.html','accueil/temp.html','accueil/dehors.html','accueil/eclairage.html','accueil/meteo.html','vues/index.html','ecran/index.html']
 V=datetime.datetime.now(zoneinfo.ZoneInfo('Europe/Brussels')).strftime('%Y%m%d%H%M') # heure belge, quel que soit le poste
 AV=(R/'version.txt').read_text().strip()
 if AV.isdigit() and int(V)<=int(AV): V=str(int(AV)+1) # toujours plus grand que la version précédente, sinon les écrans ne se rechargent pas

@@ -4,40 +4,27 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Températures</title>
+<title>Conseils d'économie</title>
 <style>
-:root{color-scheme:dark;--u:min(1vw,1vh);--ink:#fff;--ink2:#aebbd2;--card:rgba(42,62,102,.55);--line:rgba(120,152,215,.24)}
+/* 31/12/2026 : remplace la courbe « Dehors » (gardée dans dehors.html). Les réglages et les mesures arrivent par MQTT : aucune valeur de la maison ici. */
+:root{color-scheme:dark;--u:min(1vw,1.48vh);--ink2:#b4c1d8;--ink3:#8c9bb6;--card:rgba(42,62,102,.55);--line:rgba(120,152,215,.24);--k:#38d6c4}
 *{box-sizing:border-box;margin:0}
-html,body{height:100%;overflow:hidden;background:radial-gradient(130% 85% at 50% 0%,#20365f 0%,#152544 42%,#0d1626 88%);color:var(--ink);
- font:calc(var(--u)*3.6)/1.25 Inter,"Segoe UI",Roboto,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none}
-.w{position:fixed;inset:0;padding:calc(var(--u)*2.6);display:grid;grid-template-rows:1fr;gap:calc(var(--u)*2.2)}
-.chips{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--u)*2)}
-.c{background:var(--card);border:1px solid var(--line);border-radius:calc(var(--u)*4);padding:calc(var(--u)*2.2) calc(var(--u)*2.8);opacity:0;transform:translateY(6px);animation:in .55s cubic-bezier(.2,.8,.2,1) forwards}
-.c:nth-child(2){animation-delay:.07s}.c:nth-child(3){animation-delay:.14s}
-@keyframes in{to{opacity:1;transform:none}}
-.t{font-size:calc(var(--u)*2.9);color:var(--ink2);;font-weight:600;display:flex;align-items:center;gap:.4em}
-.t i{width:calc(var(--u)*1.8);height:calc(var(--u)*1.8);border-radius:50%;display:inline-block}
-.v{font-size:calc(var(--u)*7.4);font-weight:650;line-height:1.05;margin-top:calc(var(--u)*.8);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-.v small{font-size:.5em;color:var(--ink2);font-weight:500}
-.ch{position:relative;background:var(--card);border:1px solid var(--line);border-radius:calc(var(--u)*4);padding:calc(var(--u)*2.2) calc(var(--u)*2.4) calc(var(--u)*1.4);display:flex;flex-direction:column;min-height:0}
-.ch .h{display:flex;justify-content:space-between;font-size:calc(var(--u)*3.5);color:var(--ink2)}.ch .h b{color:#fff}
-#chart{flex:1;min-height:0;width:100%}
-.foot{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*2)}
-.foot .c{display:flex;justify-content:space-between;align-items:center;padding:calc(var(--u)*1.8) calc(var(--u)*2.8)}
-.foot .n{font-size:calc(var(--u)*3);color:var(--ink2);font-weight:600;}
-.foot .mm{font-size:calc(var(--u)*4.2);font-weight:650;font-variant-numeric:tabular-nums}.foot .mm span{color:#7cc4ff}.foot .mm em{font-style:normal;color:#ffb347}
-.draw{stroke-dasharray:var(--L);stroke-dashoffset:var(--L);animation:draw 1.6s cubic-bezier(.3,.7,.3,1) forwards .15s}@keyframes draw{to{stroke-dashoffset:0}}
-.fade{opacity:0;animation:fd 1s ease forwards .6s}@keyframes fd{to{opacity:1}}
-.pulse{animation:pu 1.8s ease-in-out infinite}@keyframes pu{50%{r:6;opacity:.45}}
-/* curseur au doigt : appui long puis glisser (ou survol à la souris sur PC) */
-#chart{touch-action:pan-y}
-#chart.scrub{touch-action:none}
-#chart text.mm{transition:opacity .2s}#chart.scrub text.mm{opacity:.15!important}
-.sc{pointer-events:none;opacity:0;transition:opacity .15s}.sc.on{opacity:1}
-
-/* bOS dessine un trait gris de 2 px en haut et a gauche de toute tuile Web Browser (bordure par defaut, non reglable) et rogne 2 px a droite et en bas : on trace le meme trait a droite et en bas pour un liseré regulier. Seulement quand la page est integree. */
+html,body{height:100%;overflow:hidden;background:radial-gradient(130% 85% at 50% 0%,#20365f 0%,#152544 42%,#0d1626 88%);color:#fff;font:calc(var(--u)*3.7)/1.28 Inter,"Segoe UI",Roboto,system-ui,sans-serif;font-variant-numeric:tabular-nums;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+#w{position:fixed;inset:0;padding:calc(var(--u)*2.8);display:flex;flex-direction:column;gap:calc(var(--u)*2)}
+#h{display:flex;justify-content:space-between;align-items:baseline;gap:1em;padding:0 calc(var(--u)*.6);color:var(--ink2);white-space:nowrap}#h b{color:#fff;font-size:1.12em}#h em{font-style:normal;color:#5fe3a1;font-weight:650}
+#m{flex:1;min-height:0;position:relative;border-radius:calc(var(--u)*4);border:1px solid var(--line);background:var(--card);padding:calc(var(--u)*2.6) calc(var(--u)*3);display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:calc(var(--u)*2.6);cursor:pointer;transition:border-color .4s}
+#m.n2{border-color:rgba(255,179,71,.65);background:linear-gradient(100deg,rgba(255,150,50,.2),rgba(42,62,102,.55) 60%)}
+.i{width:calc(var(--u)*11.5);height:calc(var(--u)*11.5);border-radius:50%;display:grid;place-items:center;background:rgba(56,214,196,.17);color:var(--k)}.i svg{width:58%;height:58%}
+.n2 .i{background:rgba(255,179,71,.2);color:#ffb347}.ok .i{background:rgba(61,220,132,.17);color:#3ddc84}
+#m h1{font-size:calc(var(--u)*4.7);line-height:1.12;font-weight:680;letter-spacing:-.012em}#m p{color:var(--ink2);margin-top:calc(var(--u)*.7);font-size:calc(var(--u)*3.5);line-height:1.22}
+.g{text-align:right;white-space:nowrap}.g b{display:block;font-size:calc(var(--u)*6.4);line-height:1;font-weight:680;letter-spacing:-.03em;color:#5fe3a1}.g span{font-size:calc(var(--u)*3.1);color:var(--ink2)}
+#r{display:grid;gap:calc(var(--u)*1.4)}#r>div{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:calc(var(--u)*2.2);border-radius:calc(var(--u)*2.8);border:1px solid var(--line);background:rgba(42,62,102,.4);padding:calc(var(--u)*1.35) calc(var(--u)*2.6) calc(var(--u)*1.35) calc(var(--u)*1.6);cursor:pointer}
+#r .i{width:calc(var(--u)*6.4);height:calc(var(--u)*6.4)}#r t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}#r b{color:#5fe3a1;font-weight:650;white-space:nowrap}
+#f{display:flex;justify-content:space-between;gap:1em;font-size:calc(var(--u)*3.3);color:var(--ink3);padding:0 calc(var(--u)*.6);white-space:nowrap}#f b{color:#fff;font-weight:600}
+#d{position:fixed;inset:0;z-index:5;padding:calc(var(--u)*4.4);background:#14233f;display:none;flex-direction:column;gap:calc(var(--u)*2.2)}#d.on{display:flex}#d h1{font-size:calc(var(--u)*5)}#d p{color:#d3dcec;font-size:calc(var(--u)*3.8);line-height:1.36;overflow:auto;flex:1;min-height:0}
+#d div{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*2.4)}#d button{font:inherit;font-weight:620;color:#fff;border:1px solid var(--line);background:rgba(70,104,170,.5);border-radius:calc(var(--u)*2.8);padding:calc(var(--u)*2.5)}
+#m>*{animation:e .5s ease both}@keyframes e{from{opacity:0;transform:translateY(5px)}}.lent #m>*{animation:none}
 html.emb::after{content:"";position:fixed;left:0;top:0;right:2px;bottom:2px;border-right:2px solid #9a9a9a;border-bottom:2px solid #9a9a9a;pointer-events:none;z-index:2147483647}
-.lent .c,.vu .c,.lent .fade,.vu .fade{animation:none;opacity:1;transform:none}.lent .draw,.vu .draw{animation:none;stroke-dashoffset:0;stroke-dasharray:none}.lent .pulse{animation:none}
 </style>
 <script>if(window.self!==window.top)document.documentElement.classList.add("emb")</script>
 <script>/* 24/12/2026 : appareil modeste (écran mural) = mêmes dessins, sans animations d'arrivée ni flou */
@@ -47,123 +34,91 @@ window.avecMqtt=f=>{if(window.mqtt)return f();const s=document.createElement("sc
 if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
 </head>
 <body>
-<div class="w">
-  <div class="ch"><div class="h"><span><b>Dehors</b> · 24 h passées et 24 h à venir</span><span id="ec"></span></div><svg id="chart" preserveAspectRatio="none"></svg></div>
-</div>
+<div id="w"><div id="h"></div><div id="m"></div><div id="r"></div><div id="f"></div></div>
+<div id="d"><h1 id="dt"></h1><p id="dp"></p><div><button id="dm">Masquer 7 jours</button><button id="df">Fermer</button></div></div>
 <script>
 (()=>{
-const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg',Q=new URLSearchParams(location.hash.slice(1)),DEMO=Q.has('demo');
-const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;};
-const nf=(x,d=1)=>new Intl.NumberFormat('fr-BE',{maximumFractionDigits:d,minimumFractionDigits:d}).format(x);
-const num=v=>{if(v==null)return null;const x=parseFloat(String(v).replace(/\s/g,'').replace(',','.'));return isFinite(x)?x:null;};
-const V={};let OM=null;
-/* couleur d'une température : bleu (gel) → cyan → vert → orange → rouge */
-function coul(t){const P=[[-8,[90,140,255]],[0,[90,180,255]],[8,[60,210,200]],[15,[61,220,132]],[22,[255,179,71]],[30,[255,90,31]]];
-  if(t<=P[0][0])return`rgb(${P[0][1]})`;for(let i=1;i<P.length;i++)if(t<=P[i][0]){const [a,ca]=P[i-1],[b,cb]=P[i],k=(t-a)/(b-a);return`rgb(${ca.map((v,j)=>Math.round(v+(cb[j]-v)*k))})`;}return`rgb(${P[P.length-1][1]})`;}
-let FS=11;
-function graphique(){
-  if(!OM)return;const S=$('chart');const W=S.clientWidth,H=S.clientHeight;if(!(W>40&&H>30))return; /* tuile encore cachée */
-  FS=Math.max(9.5,Math.min(13,H/22));S.innerHTML='';S.setAttribute('viewBox',`0 0 ${W} ${H}`);
-  const now=Date.now(),t0=now-24*36e5,t1=now+24*36e5;
-  const pts=OM.hourly.time.map((t,i)=>({x:new Date(t).getTime(),t:OM.hourly.temperature_2m[i]})).filter(p=>p.x>=t0-36e5&&p.x<=t1+36e5&&p.t!=null);
-  if(pts.length<3)return;
-  let mn=Math.min(...pts.map(p=>p.t)),mx=Math.max(...pts.map(p=>p.t));mn=Math.floor(mn-1.5);mx=Math.ceil(mx+1.5);
-  const top=FS*1.4,bot=H-FS*1.7,X=x=>(x-t0)/(t1-t0)*W,Y=t=>bot-(t-mn)/(mx-mn)*(bot-top);
-  /* nuits */
-  const d=OM.daily;d.sunrise.forEach((sr,i)=>{const ss=d.sunset[i-1];const a=ss?new Date(ss).getTime():t0-36e5,b=new Date(sr).getTime();
-    if(b>t0&&a<t1)el('rect',{x:Math.max(0,X(a)),y:top-10,width:Math.min(W,X(b))-Math.max(0,X(a)),height:bot-top+10,fill:'rgba(0,0,0,.18)'},S);});
-  {const ss=new Date(d.sunset[d.sunset.length-1]).getTime();if(ss<t1)el('rect',{x:X(ss),y:top-10,width:W-X(ss),height:bot-top+10,fill:'rgba(0,0,0,.18)'},S);}
-  /* gel */
-  if(mn<0){el('rect',{x:0,y:Y(0),width:W,height:bot-Y(0),fill:'rgba(90,160,255,.12)'},S);el('line',{x1:0,x2:W,y1:Y(0),y2:Y(0),stroke:'rgba(124,196,255,.6)','stroke-dasharray':'3 3'},S);
-    const g=el('text',{x:4,y:Y(0)-3,'font-size':FS,fill:'rgba(124,196,255,.9)'},S);g.textContent='gel';}
-  /* graduations */
-  const pas=(mx-mn)>14?5:2;for(let v=Math.ceil(mn/pas)*pas;v<=mx;v+=pas){el('line',{x1:0,x2:W,y1:Y(v),y2:Y(v),stroke:'rgba(255,255,255,.06)'},S);
-    const tx=el('text',{x:W-2,y:Y(v)-2,'text-anchor':'end','font-size':FS,fill:'#8392ad'},S);tx.textContent=v+'°';}
-  /* dégradé vertical selon la température */
-  const df=el('defs',{},S),lg=el('linearGradient',{id:'tg',x1:0,y1:Y(mx),x2:0,y2:Y(mn),gradientUnits:'userSpaceOnUse'},df);
-  for(let k=0;k<=6;k++){const t=mx-(mx-mn)*k/6;el('stop',{offset:k/6,'stop-color':coul(t)},lg);}
-  const la=el('linearGradient',{id:'ta',x1:0,y1:0,x2:0,y2:1},df);el('stop',{offset:0,'stop-color':'#fff','stop-opacity':.16},la);el('stop',{offset:1,'stop-color':'#fff','stop-opacity':0},la);
-  const P=pts.map(p=>[X(p.x),Y(p.t)]);
-  const lisse=a=>{let s=`M${a[0][0].toFixed(1)},${a[0][1].toFixed(1)}`;for(let i=1;i<a.length;i++){const [x0,y0]=a[i-1],[x1,y1]=a[i],cx=(x0+x1)/2;s+=` C${cx.toFixed(1)},${y0.toFixed(1)} ${cx.toFixed(1)},${y1.toFixed(1)} ${x1.toFixed(1)},${y1.toFixed(1)}`;}return s;};
-  el('path',{d:lisse(P)+` L${P[P.length-1][0].toFixed(1)},${bot} L${P[0][0].toFixed(1)},${bot} Z`,fill:'url(#ta)',class:'fade'},S);
-  const cl=el('clipPath',{id:'pass'},df);el('rect',{x:0,y:0,width:X(now),height:H},cl);const cf=el('clipPath',{id:'fut'},df);el('rect',{x:X(now),y:0,width:W,height:H},cf);
-  const l1=el('path',{d:lisse(P),fill:'none',stroke:'url(#tg)','stroke-width':3,'stroke-linecap':'round','clip-path':'url(#pass)',class:'draw'},S);l1.style.setProperty('--L',l1.getTotalLength());
-  el('path',{d:lisse(P),fill:'none',stroke:'url(#tg)','stroke-width':2.4,'stroke-dasharray':'5 4',opacity:.85,'clip-path':'url(#fut)',class:'fade'},S);
-  /* min et max sur 48 h */
-  const lo=pts.filter(p=>p.x>=t0&&p.x<=t1).reduce((a,b)=>b.t<a.t?b:a),hi=pts.filter(p=>p.x>=t0&&p.x<=t1).reduce((a,b)=>b.t>a.t?b:a);
-  [[lo,'#7cc4ff',12],[hi,'#ffb347',-6]].forEach(([p,c,dy])=>{el('circle',{cx:X(p.x),cy:Y(p.t),r:3,fill:c,class:'fade'},S);
-    const pres=Math.abs(X(p.x)-X(now))<26,side=X(p.x)<X(now)?'end':'start';
-    const tx=el('text',{x:pres?X(p.x)+(side==='end'?-6:6):Math.min(W-FS*2.4,Math.max(FS*2.4,X(p.x))),y:Y(p.t)+(pres?4:dy),'text-anchor':pres?side:'middle','font-size':FS*1.12,'font-weight':700,fill:c,class:'fade mm'},S);
-    tx.textContent=`${nf(p.t,0)}° ${new Date(p.x).getHours()}h`;});
-  /* maintenant */
-  const tn=OM.current.temperature_2m;/* même source que la courbe */el('line',{x1:X(now),x2:X(now),y1:top-8,y2:bot,stroke:'#fff','stroke-width':1.2,opacity:.7},S);
-  el('circle',{cx:X(now),cy:Y(Math.max(mn,Math.min(mx,tn))),r:4,fill:'#fff',class:'pulse'},S);
-  /* repères horaires */
-  [[-24,'hier','start'],[-12,'−12 h','middle'],[0,'maintenant','middle'],[12,'+12 h','middle'],[24,'demain','end']].forEach(([h,l,an])=>{const x=X(now+h*36e5),
-    tx=el('text',{x:an==='start'?2:an==='end'?W-2:x,y:H-3,'text-anchor':an,'font-size':FS,fill:'#aebbd2'},S);tx.textContent=l;});
-  G={W,H,top,bot,mn,mx,t0,t1,X,Y,pts};curseur(S);
-  const ec=(num(V.a)!=null&&tn!=null)?`écart dedans / dehors <b>${nf(num(V.a)-tn,0)}°</b>`:'';$('ec').innerHTML=ec;
-}
-/* ---------- curseur : barre verticale + valeur à l'endroit touché ---------- */
-let G=null,SC=null,scX=null;
-const JOURS=['dim.','lun.','mar.','mer.','jeu.','ven.','sam.'];
-function tempA(x){const p=G.pts;if(x<=p[0].x)return p[0].t;for(let i=1;i<p.length;i++)if(x<=p[i].x){const a=p[i-1],b=p[i];return a.t+(b.t-a.t)*(x-a.x)/(b.x-a.x);}return p[p.length-1].t;}
-function quand(ms){const d=new Date(ms),n=new Date(),j=Math.round((new Date(d).setHours(0,0,0,0)-new Date(n).setHours(0,0,0,0))/864e5);
-  const hh=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');return (j===0?"auj.":j===-1?'hier':j===1?'demain':JOURS[d.getDay()])+' '+hh;}
-function curseur(S){
-  SC=el('g',{class:'sc'},S);SC.ln=el('line',{y1:G.top-8,y2:G.bot,stroke:'#fff','stroke-width':1.4},SC);
-  SC.pt=el('circle',{r:5,fill:'#fff',stroke:'#0f1a30','stroke-width':2},SC);
-  SC.bx=el('rect',{rx:7,fill:'rgba(15,26,48,.92)',stroke:'rgba(255,255,255,.25)'},SC);
-  SC.t1=el('text',{'font-size':13,'font-weight':700,fill:'#fff','text-anchor':'middle'},SC);SC.t2=el('text',{'font-size':FS,fill:'rgba(255,255,255,.7)','text-anchor':'middle'},SC);
-  if(scX!=null)placer(scX);}
-function placer(px){
-  if(!G||!SC)return;scX=px;const x=Math.max(0,Math.min(G.W,px)),ms=G.t0+(x/G.W)*(G.t1-G.t0),t=tempA(ms),y=G.Y(Math.max(G.mn,Math.min(G.mx,t)));
-  SC.ln.setAttribute('x1',x);SC.ln.setAttribute('x2',x);SC.pt.setAttribute('cx',x);SC.pt.setAttribute('cy',y);SC.pt.setAttribute('fill',coul(t));
-  const futur=ms>Date.now()+15*6e4;SC.t1.textContent=nf(t,1)+' °C';SC.t2.textContent=quand(Math.round(ms/9e5)*9e5)+(futur?' · prévu':'');
-  const w=Math.max(SC.t1.getComputedTextLength(),SC.t2.getComputedTextLength())+16,h=34;
-  let bx=Math.max(2,Math.min(G.W-w-2,x-w/2)),by=y-h-12;if(by<2)by=Math.min(G.bot-h,y+12);
-  SC.bx.setAttribute('x',bx);SC.bx.setAttribute('y',by);SC.bx.setAttribute('width',w);SC.bx.setAttribute('height',h);
-  SC.t1.setAttribute('x',bx+w/2);SC.t1.setAttribute('y',by+15);SC.t2.setAttribute('x',bx+w/2);SC.t2.setAttribute('y',by+28);
-  SC.classList.add('on');$('chart').classList.add('scrub');}
-function cacher(){scX=null;if(SC)SC.classList.remove('on');$('chart').classList.remove('scrub');}
-(()=>{const S=$('chart');let tm=null,ht=null,x0=0,y0=0,actif=false,id=null;
-  const lx=e=>e.clientX-S.getBoundingClientRect().left;
-  /* tactile : appui long (0,3 s) pour activer, puis on glisse ; un balayage rapide reste un balayage d'écran */
-  S.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;clearTimeout(ht);x0=e.clientX;y0=e.clientY;id=e.pointerId;
-    clearTimeout(tm);tm=setTimeout(()=>{actif=true;S.classList.add('scrub');try{S.setPointerCapture(id);}catch(_){}if(navigator.vibrate)navigator.vibrate(8);placer(x0-S.getBoundingClientRect().left);},300);});
-  S.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){placer(lx(e));return;}
-    if(actif){e.preventDefault();placer(lx(e));}else if(Math.hypot(e.clientX-x0,e.clientY-y0)>10)clearTimeout(tm);},{passive:false});
-  const fin=e=>{if(e.pointerType==='mouse')return;clearTimeout(tm);if(actif){actif=false;ht=setTimeout(cacher,1500);}};
-  S.addEventListener('pointerup',fin);S.addEventListener('pointercancel',fin);S.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')cacher();});
-  S.addEventListener('touchmove',e=>{if(actif)e.preventDefault();},{passive:false});
-  S.addEventListener('contextmenu',e=>e.preventDefault());})();
+const $=i=>document.getElementById(i),Q=new URLSearchParams(location.hash.slice(1)),DEMO=Q.get('demo');
+const nf=(x,d=0)=>{const s=new Intl.NumberFormat('fr-BE',{maximumFractionDigits:d,minimumFractionDigits:d}).format(x);return (/^-0(,0+)?$/.test(s)?s.slice(1):s).replace(/[\s\u202f]/g,'\u00a0');};
+const num=v=>{if(v==null)return null;const x=parseFloat(String(v).replace(/\s/g,'').replace(',','.'));return isFinite(x)?x:null;},vrai=v=>/^(true|vrai|on|oui|1)$/i.test(String(v??'').trim());
+const V={};let T=0,OM=null,LI=[],SEL=null,HT=[];
+const n=k=>num(V[k]);
+const I={feu:'<path d="M12 3c1 4 5 5.500 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 .3 1.600 1 2.300 2 2.500C10.500 8.500 10.800 5.500 12 3z"/>',th:'<path d="M10 4.500a2 2 0 0 1 4 0V14a4 4 0 1 1-4 0z"/><path d="M12 9v8"/>',pr:'<path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4"/>',eau:'<path d="M12 3.500c3.500 4.200 6 7 6 10.500a6 6 0 0 1-12 0c0-3.500 2.500-6.300 6-10.500z"/>',la:'<path d="M9 18h6M10 21h4M8.500 15A6 6 0 1 1 15.500 15c-.6.500-.8 1-.8 1.500H9.300c0-.5-.2-1-.8-1.500z"/>',vo:'<path d="M4 4h16M6 4v16h12V4M6 8h12M6 12h12M6 16h12"/>',cl:'<rect x="3" y="5" width="18" height="7" rx="2"/><path d="M6 9h9M8 16c0 2-2 2-2 4M13 16c0 2-2 2-2 4M18 16c0 2-2 2-2 4"/>',ci:'<rect x="3" y="8" width="18" height="10" rx="5"/><path d="M12 8V5M9 5h6M7 21l1-3M17 21l-1-3"/>',fe:'<rect x="4" y="3" width="16" height="18" rx="1"/><path d="M12 3v18M4 12h16"/>',ok:'<path d="M5 12.500l4.500 4.500L19 7.500"/>',sa:'<circle cx="12" cy="12" r="8.500"/><path d="M12 7v5l3 2"/>'};
+const ic=k=>`<div class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${I[k]}</svg></div>`;
+const eur=x=>x>=20?nf(Math.round(x/5)*5):x>=2?nf(x):nf(x,2);
+const CACHE='conseils-masques',masques=()=>{try{const o=JSON.parse(localStorage.getItem(CACHE)||'{}');return o&&typeof o==='object'?o:{};}catch(e){return{};}};
+const hm=x=>{const [h,m]=x.split(':').map(Number);return h*60+m;};
+function heuresConfort(){const h=g=>{const p=String(V['chauffage.p']||'').split('/').find(x=>x.trim().startsWith(g));return p?p.trim().slice(2).trim().split(/\s+/).reduce((s,x)=>{const [a,b]=x.split('-');return b?s+(hm(b)-hm(a))/60:s;},0):null;},a=h('lv'),b=h('we');return a==null||b==null?null:(5*a+2*b)/7;}
+/* ---------- les règles : niv 2 = à faire maintenant (orange), niv 1 = piste durable ; j = € par jour, h = € par heure, an = € par an ou par hiver ---------- */
+function regles(){
+  const L=[],D=new Date(),H=D.getHours()+D.getMinutes()/60,nuit=H>=23||H<5;
+  const a=n('confort.a'),kn=n('confort.d'),vm=n('v_clim.e'),ext=kn==null?vm:vm==null?kn:Math.min(kn,vm),lum=n('confort.j'),lit=n('confort.g'),auto=n('confort.h');
+  const ci=n('chauffage.ci'),cc=n('chauffage.cc'),ce=n('chauffage.ce'),cn=n('chauffage.cn'),feu=vrai(V['confort2.n']),climM=n('v_clim.a'),climOn=climM!=null&&climM!==0,absent=/^(0|absence|absent)$/i.test(String(V['confort2.k']??'').trim()),arret=/^(3|off|arr[eê]t)$/i.test(String(V['confort2.l']??'').trim());
+  const el=n('v_eco.i'),peau=n('v_eco.j'),pp=n('v_opti.d')??(n('v_gaz.d')>1?n('v_gaz.b')/n('v_gaz.d'):null),eti=n('v_opti.h'),tal=n('v_opti.a'),hab=n('v_opti.b'),en=n('v_opti.c');
+  const saison=ext!=null&&ext<15&&!arret,deg=(eti!=null&&pp!=null)?eti*pp:null; /* € par jour pour 1 °C de plus dans la maison */
+  const add=(id,niv,i,t,p,g,w)=>L.push(Object.assign({id,niv,i,t,p,w},g||{}));
+  if(saison&&vrai(V['chauffage.fc'])&&cc!=null&&ce!=null)add('force',2,'feu','Confort forcé en cours',`La maison chauffe à ${nf(cc,1)}° au lieu de ${nf(nuit&&cn!=null?cn:ce,1)}°.`,deg?{h:deg*(cc-ce)/24}:0,"Le bouton « Forçage confort » garde la température de confort jusqu'au prochain changement de l'horaire. Si tu n'en as plus besoin, coupe-le sur la page Chauffage.");
+  if(saison&&absent&&!vrai(V['chauffage.fa'])&&ci!=null&&ce!=null&&ci>ce)add('vide',2,'feu','Maison vide mais chauffée',`Consigne ${nf(ci,1)}°. Le mode Absence la ramène à ${nf(ce,1)}°.`,deg?{h:deg*(ci-ce)/24}:0,"Le mode général est sur Absent, mais l'horaire garde la consigne de confort. Active « Forçage absence » sur la page Chauffage.");
+  if(saison&&feu&&a!=null&&ci!=null&&a>=ci+.8)add('chaud',2,'th',`Salon à ${nf(a,1)}°, ${nf(ci,1)}° demandés`,'La chaudière tourne encore.',deg?{j:deg*(a-ci)}:0,"Le salon dépasse nettement la consigne alors que le brûleur est allumé. Soleil, cuisson ou monde à la maison : la chaudière ne le sait pas. Baisse la consigne d'un demi-degré.");
+  {const x=HT.filter(p=>Date.now()-p[0]<=35*6e4);if(saison&&a!=null&&x.length>2&&x[0][1]-a>=.7&&(feu||climOn))add('fen',2,'fe','Fenêtre ouverte ?',`Le salon a perdu ${nf(x[0][1]-a,1)}° en moins de ${Math.max(10,Math.ceil((Date.now()-x[0][0])/6e5)*10)} minutes.`,0,"La température du salon chute vite pendant que le chauffage tourne. Pour aérer : 5 à 10 minutes fenêtres grandes ouvertes, chauffage coupé.");}
+  if(en!=null&&en>=25&&H<20)add('fuite',2,'eau',`${nf(en)} L partis cette nuit`,'Fuite ou chasse d\'eau ?',peau?{j:en/3*24/1000*peau}:0,"Entre 1 h et 4 h, le compteur ne devrait pas bouger. Chasse d'eau qui coule, robinet mal fermé, adoucisseur ou appoint de la citerne de pluie : regarde si le compteur tourne encore quand tout est fermé. Le gain affiché suppose que ça coule en continu.");
+  {const j=n('v_eau.a'),m=n('v_eau.c');if(j!=null&&m!=null&&j>m*1.6&&j-m>80)add('eau',2,'eau',`${nf(j)} L d'eau aujourd'hui`,`C'est ${nf(j-m)} L de plus qu'un jour moyen.`,peau?{j:(j-m)/1000*peau}:0,"Une lessive et des bains peuvent suffire à l'expliquer. Sinon, vérifie les chasses d'eau.");}
+  {const w=n('etat.maison')==null?null:n('etat.maison')-(n('etat.ve')||0);if(nuit&&hab!=null&&w!=null&&w<20000&&w>hab+250&&w>hab*2.2&&!climOn)add('veille',2,'pr',`${nf(w)} W alors que tout dort`,`D'habitude la nuit : ${nf(hab)} W.`,el?{h:(w-hab)/1000*el}:0,"Quelque chose est resté allumé : télévision, ordinateur, séchoir, chauffage d'appoint…");}
+  if(tal!=null&&hab!=null&&tal>=hab+60&&H<14)add('talon',2,'pr',`Nuit passée à ${nf(tal)} W`,`D'habitude ${nf(hab)} W. Appareil oublié, clim ou voiture.`,el?{j:(tal-hab)/1000*8*el}:0,"Mesuré entre 1 h et 4 h. Si la clim ou la voiture tournait, c'est normal. Sinon, cherche un appareil resté allumé. Le gain compte 8 heures par nuit.");
+  if(lum!=null&&((nuit&&lum>=2)||(absent&&lum>=1)))add('lum',2,'la',`${nf(lum)} ${lum>1?'pièces allumées':'pièce allumée'}`,absent?'Et la maison est vide.':'Tout le monde dort ?',0,"« Tout éteindre » est sur cette page. L'économie est petite avec des LED, quelques centimes par nuit.");
+  {const r=n('confort2.r'),s=n('confort2.s');if(saison&&ext<8&&(H>=18.5||H<6)&&r!=null&&s!=null&&(r<50||s<50))add('volet',1,'vo','Volets des chambres ouverts',`Il fait ${nf(ext)}° dehors : fermés, ils gardent la chaleur.`,0,"Un volet fermé la nuit ajoute une lame d'air devant la vitre. Environ 8 € par hiver pour les deux chambres (estimation).");}
+  /* clim ou gaz ? rendement supposé : COP 3,3 à 7 °C, 0,08 de moins par degré ; chaudière 6,5 kWh utiles par litre */
+  if(saison&&el&&pp&&ext>=7&&feu&&!climOn&&a!=null&&ci!=null&&a<ci+.3){const cop=3.3+.08*(ext-7),kc=el/cop,kg=pp/6.5;if(kc<kg*.88)add('clim',1,'cl','La clim chauffe moins cher',`${nf(kc,2)} € le kWh de chaleur, ${nf(kg,2)} € au propane.`,n('v_opti.g')!=null?{j:n('v_opti.g')*(15-ext)*6.5*.6*(kg-kc)}:0,`Il fait ${nf(ext)}° : à cette température, la clim rend environ ${nf(cop,1)} fois l'électricité qu'elle prend. C'est une estimation, ton modèle n'a pas été mesuré. Sous 5 à 6°, l'avantage disparaît.`);}
+  /* pistes durables */
+  if(cc!=null&&cc>20&&deg&&saison){const hc=heuresConfort()||12,c2=cc-.5;add('cons',1,'th',`Confort à ${nf(c2,1)}°, pas ${nf(cc,1)}°`,'Un demi-degré se sent à peine.',{an:.5*hc/24*deg*151,u:'par hiver'},`Chez toi, 1° de moins dans toute la maison économise environ ${nf(deg,2)} € par jour de chauffe. Le calcul compte ${nf(hc,1)} h de confort par jour en moyenne, sur un hiver de cinq mois.`);}
+  if(hab!=null&&el&&hab>=130)add('veilles',1,'pr','Couper 50 W de veilles',`Endormie, la maison tire ${nf(hab)} W : ${nf(Math.round(hab*8.76*el/10)*10)} € par an.`,{an:50*8.76*el},"Box, NAS, enregistreur, écrans, VMC, serveur bOS, chargeurs : une prise mesurante passée d'un appareil à l'autre montre vite les plus gourmands. Chaque watt permanent coûte environ "+nf(8.76*el,2)+" € par an.");
+  {const pl=n('v_opti.i'),p2=n('v_opti.e'),p1=n('v_opti.j');if(pl!=null&&p1&&p2&&p1>p2&&lit!=null&&auto>0){const g=(p1-p2)*2000,man=2000-pl,parj=lit/auto,dj=man/parj,reste=Math.round(auto-dj);
+    if(man<=0)add('cuve',2,'ci','Commande 2\u00a0000 L maintenant',`${nf(p1-p2,2)} € de moins par litre.`,{an:g,u:'par commande'},`Au-delà de 2 000 L, le prix maximum officiel est plus bas. Autonomie estimée : ${nf(auto)} jours, ne tarde pas.`);
+    else if(reste>=12&&dj<=150)add('cuve',1,'ci','Propane : vise 2\u00a0000 L',`Assez de place vers le ${new Date(Date.now()+dj*864e5).toLocaleDateString('fr-BE',{day:'numeric',month:'long'})}.`,{an:g,u:'par commande'},`Au-delà de 2 000 L, le prix maximum officiel baisse de ${nf(p1-p2,3)} € par litre. Il manque encore ${nf(man)} L de place dans la cuve ; à cette date, il te resterait environ ${reste} jours de réserve. Demande le délai de livraison à ton fournisseur avant de descendre aussi bas, et garde une marge en cas de grand froid.`);}}
+  const m=masques(),poids=o=>(o.j||0)+(o.h||0)*8+(o.an||0)/365;
+  return L.filter(o=>!(m[o.id]>Date.now())).sort((x,y)=>y.niv-x.niv||poids(y)-poids(x));}
+const gain=o=>o.an?[`${eur(o.an)} €`,o.u||'par an']:o.j>=.05?[`${eur(o.j)} €`,'par jour']:o.h>=.01?[`${nf(o.h,2)} €`,'par heure']:null;
+const ecrit=(e,h)=>{h=h.replace(/(\d) (L|W|€|h|kWh|jours)\b|(\d) €/g,(m)=>m.replace(' ','\u00a0'));if(e._h!==h){e._h=h;e.innerHTML=h;}};
 function rendre(){
-  const a=num(V.a),b=num(V.b),dd=num(V.d)??(OM?OM.current.temperature_2m:null);
-  graphique();
-}
-async function meteo(){
-  try{const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=50.69&longitude=5.25&current=temperature_2m&hourly=temperature_2m&daily=temperature_2m_min,temperature_2m_max,sunrise,sunset&past_days=1&forecast_days=3&timezone=Europe%2FBrussels');
-    if(r.ok){OM=await r.json();MEMO.garder('acc-temp',OM);}}catch(e){}if(VU)document.documentElement.classList.add('vu');rendre();VU=1;}
-/* MQTT : températures dedans (messages bOS « Confort maison ») */
-const KEY='energie-mqtt';
+  if(!T){ecrit($('h'),'<b>Conseils</b>');$('m').className='';ecrit($('m'),ic('sa')+'<div><h1>Analyse de la maison…</h1><p>Les valeurs arrivent.</p></div>');return;}
+  LI=regles();if(SEL&&!LI.some(o=>o.id===SEL))SEL=null;
+  const h=LI.find(o=>o.id===SEL)||LI[0],an=LI.filter(o=>o.an).reduce((s,o)=>s+o.an,0),ur=LI.filter(o=>o.niv===2).length;
+  ecrit($('h'),`<b>${ur?'À faire maintenant':'Économies possibles'}</b><span>${an?`≈ <em>${eur(an)} €</em> par an`:''}</span>`);
+  if(!h){$('m').className='ok';ecrit($('m'),ic('ok')+'<div><h1>Tout est bien réglé</h1><p>Aucune économie à faire pour le moment.</p></div>');ecrit($('r'),'');}
+  else{const g=gain(h);$('m').className=h.niv===2?'n2':'';ecrit($('m'),ic(h.i)+`<div><h1>${h.t}</h1><p>${h.p}</p></div>`+(g?`<div class="g"><b>${g[0]}</b><span>${g[1]}</span></div>`:'<div></div>'));
+    ecrit($('r'),LI.filter(o=>o!==h).slice(0,2).map(o=>{const x=gain(o);return`<div data-id="${o.id}" class="${o.niv===2?'n2':''}">${ic(o.i)}<t>${o.t}</t><b>${x?x[0]+(o.j||o.h?' '+x[1].replace('par ','/ '):''):''}</b></div>`;}).join(''));}
+  {const m=$('m'),x=[...$('r').children];while(x.length&&m.scrollHeight>m.clientHeight+3)x.pop().remove(),$('r')._h=null;} /* texte plus haut que la carte : une ligne de moins */
+  const p=[],f=n('v_opti.f'),g=n('v_opti.g'),pp=n('v_opti.d');
+  if(OM&&f!=null&&g!=null&&pp){const t=OM.daily.temperature_2m_mean[1];if(t!=null&&t<15)p.push(`Demain ${nf(t)}° : chauffage <b>≈ ${nf((f+g*(15-t))*pp,1)} €</b>`);}
+  if(n('v_domo.a')!=null)p.push(`Domotique <b>${n('v_domo.a')>=0?'+':''}${nf(n('v_domo.a'),2)} €</b>`);
+  ecrit($('f'),p.map(x=>`<span>${x}</span>`).join(''));}
+$('r').onclick=e=>{const d=e.target.closest('[data-id]');if(!d)return;SEL=d.dataset.id;rendre();clearTimeout($('r')._t);$('r')._t=setTimeout(()=>{SEL=null;rendre();},120000);};
+let OUV=null;$('m').onclick=()=>{const h=LI.find(o=>o.id===SEL)||LI[0];if(!T||!h)return;OUV=h.id;$('dt').textContent=h.t;$('dp').textContent=h.w;$('d').classList.add('on');clearTimeout($('d')._t);$('d')._t=setTimeout(()=>$('d').classList.remove('on'),60000);};
+$('df').onclick=()=>$('d').classList.remove('on');$('dm').onclick=()=>{const m=masques();m[OUV]=Date.now()+7*864e5;try{localStorage.setItem(CACHE,JSON.stringify(m));}catch(e){}SEL=null;$('d').classList.remove('on');rendre();};
+async function meteo(){if(DEMO){OM={daily:{temperature_2m_mean:[5,3.2]}};return rendre();}try{const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=50.69&longitude=5.25&daily=temperature_2m_mean&forecast_days=3&timezone=Europe%2FBrussels');if(r.ok){OM=await r.json();MEMO.garder('cons-om',OM);}}catch(e){}rendre();}
+/* ---------- MQTT (mêmes messages que les autres pages) ---------- */
+const KEY='energie-mqtt',SUJ=['etat','confort','confort2','chauffage','v_gaz','v_eau','v_clim','v_eco','v_domo','v_opti'];
+function lire(s,msg){msg.split(';').forEach(p=>{const i=p.indexOf('=');if(i>0)V[s+'.'+p.slice(0,i).trim()]=p.slice(i+1).trim();});}
 function cfgLoad(){let st=null;try{st=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){}const c=Object.assign({host:'',user:'',pass:'',pre:'maison/energie'},st||{});
   for(const [k,f] of [['h','host'],['u','user'],['p','pass']]){const v=Q.get(k);if(v)c[f]=v;}return c;}
 function connecter(){const cfg=cfgLoad();if(DEMO||!cfg.host||!cfg.pass)return;if(!window.mqtt){avecMqtt(connecter);return;}
-  const h=cfg.host.replace(/^wss?:\/\//,'').replace(/\/.*$/,''),m=h.match(/^(.*?)(?::(\d+))?$/),url=/^wss?:\/\/.+:\d+/.test(cfg.host)?cfg.host:`wss://${m[1]}:${m[2]||'8084'}/mqtt`;
-  const c=mqtt.connect(url,{username:cfg.user,password:cfg.pass,clientId:'temp-'+Math.random().toString(16).slice(2,10),reconnectPeriod:5000,connectTimeout:12000,clean:true,protocolVersion:4});
-  c.on('connect',()=>c.subscribe((cfg.pre||'maison/energie').replace(/\/$/,'')+'/confort',{qos:0}));
-  let last=0;c.on('message',(tp,msg)=>{msg.toString().split(';').forEach(p=>{const i=p.indexOf('=');if(i>0)V[p.slice(0,i).trim()]=p.slice(i+1).trim();});
-    if(Date.now()-last>60000){last=Date.now();MEMO.garder('acc-temp-v',V);document.documentElement.classList.add('vu');rendre();}});}
-if(DEMO)Object.assign(V,{a:'21.7',b:'20.8',d:'9.8'});
-addEventListener('resize',()=>graphique());
-if(window.ResizeObserver){let rw=0,rh=0;new ResizeObserver(e=>{const r=e[0].contentRect;if(Math.abs(r.width-rw)>1||Math.abs(r.height-rh)>1){rw=r.width;rh=r.height;graphique();}}).observe($('chart'));}
-let VU=0;if(!DEMO){Object.assign(V,MEMO.lire('acc-temp-v',36e5)||{});OM=MEMO.lire('acc-temp',6*36e5);if(OM){rendre();VU=1;}}
-meteo();setInterval(meteo,30*60000);setTimeout(connecter,60);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)graphique();});
+  const h=cfg.host.replace(/^wss?:\/\//,'').replace(/\/.*$/,''),m=h.match(/^(.*?)(?::(\d+))?$/),url=/^wss?:\/\/.+:\d+/.test(cfg.host)?cfg.host:`wss://${m[1]}:${m[2]||'8084'}/mqtt`,pre=(cfg.pre||'maison/energie').replace(/\/$/,'')+'/';
+  const c=mqtt.connect(url,{username:cfg.user,password:cfg.pass,clientId:'cons-'+Math.random().toString(16).slice(2,10),reconnectPeriod:5000,connectTimeout:12000,clean:true,protocolVersion:4});
+  c.on('connect',()=>c.subscribe(SUJ.map(x=>pre+x),{qos:0}));let t1=null,tr=0;const vus=new Set();
+  c.on('message',(tp,msg)=>{const s=tp.slice(pre.length);lire(s,msg.toString());vus.add(s);
+    if(s==='confort'){const a=n('confort.a'),u=HT[HT.length-1];if(a!=null&&(!u||Date.now()-u[0]>=290000)){HT.push([Date.now(),a]);while(HT.length&&Date.now()-HT[0][0]>36e5)HT.shift();try{localStorage.setItem('cons-ht',JSON.stringify(HT));}catch(e){}}}
+    /* on attend d'avoir l'essentiel avant le premier conseil, puis une mise à jour toutes les 10 s au plus */
+    if(!T){if(vus.size>=SUJ.length-1){T=Date.now();rendre();}else if(!t1)t1=setTimeout(()=>{T=Date.now();rendre();},70000);}
+    else if(Date.now()-tr>10000){tr=Date.now();rendre();if(vus.size>=SUJ.length-1)MEMO.garder('cons-v',V);}});}
+if(DEMO){const B={'confort.a':20.4,'confort.d':5.3,'confort.g':961,'confort.h':80,'confort.j':2,'chauffage.ci':21,'chauffage.cc':21,'chauffage.ce':18.5,'chauffage.cn':18,'chauffage.p':'lv 06:00-08:00 16:00-21:00/we 07:00-21:00','confort2.n':'True','confort2.k':1,'confort2.l':0,'v_clim.a':0,'v_clim.e':5.3,'v_eco.i':.35,'v_eco.j':6,'v_opti.a':150,'v_opti.b':150,'v_opti.c':0,'v_opti.d':.95,'v_opti.e':.86,'v_opti.f':2,'v_opti.g':.6,'v_opti.h':1,'v_opti.i':1330,'v_opti.j':.95,'v_domo.a':12.5,'v_eau.a':90,'v_eau.c':250};
+  const X={2:{'chauffage.fc':'True','v_opti.a':420,'v_opti.c':38},3:{'chauffage.cc':20,'chauffage.ci':20,'v_opti.b':90,'v_opti.a':90,'v_opti.i':100},4:{'confort.a':22.2,'v_eau.a':520,'confort2.k':0,'v_opti.i':2050},5:{'confort.d':10,'v_clim.e':10,'confort2.r':0,'confort2.s':100}}[DEMO];Object.assign(V,B,X||{});T=1;}
+else{Object.assign(V,MEMO.lire('cons-v',30*6e4)||{});if(Object.keys(V).length)T=1;OM=MEMO.lire('cons-om',12*36e5);try{HT=JSON.parse(localStorage.getItem('cons-ht')||'[]').filter(x=>Date.now()-x[0]<36e5);}catch(e){}}
+rendre();meteo();setInterval(meteo,60*6e4);setInterval(()=>{if(T)rendre();},6e4);setTimeout(connecter,60);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)rendre();});
 })();
 </script>
 <script>/* mise à jour automatique : recharge la page quand une nouvelle version est en ligne (voir energie/outils/maj_version.py) */
-(()=>{const MAJ_VERSION='202612311329';const chk=lent=>fetch(new URL('../version.txt',location.href).href+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
+(()=>{const MAJ_VERSION='202612311349';const chk=lent=>fetch(new URL('../version.txt',location.href).href+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
  if(!/^\d{12}$/.test(t)||t<=MAJ_VERSION)return;const u=new URL(location.href);if(u.searchParams.get('maj')===t){if(lent!==1)return;u.searchParams.set('k',Date.now());}u.searchParams.set('maj',t);location.replace(u.href);}).catch(()=>{});
  setTimeout(chk,200);setTimeout(chk,15000);setInterval(chk,3*60000,1);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk();});})();</script>
 </body>
