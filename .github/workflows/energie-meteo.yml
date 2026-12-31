@@ -1,0 +1,24 @@
+name: Énergie - météo archivée pour le calage
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - energie/outils/meteo_archive.py
+      - .github/workflows/energie-meteo.yml
+
+permissions:
+  contents: write
+
+jobs:
+  meteo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 energie/outils/meteo_archive.py /tmp/meteo-2026.json
+      - name: Enregistrer sur la branche « meteo »
+        run: |
+          git config user.name "calage-energie"
+          git config user.email "calage-energie@users.noreply.github.com"
+          git checkout -q --orphan meteo && git rm -rfq . && gzip -9 -c /tmp/meteo-2026.json > meteo-2026.json.gz
+          git add meteo-2026.json.gz && git commit -qm "Météo 2026" && git push -q -f origin meteo
