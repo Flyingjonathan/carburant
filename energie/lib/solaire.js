@@ -5,7 +5,7 @@ const Solaire=(()=>{
  const LAT=50.69,LON=5.25,R=Math.PI/180,MOD=['icon_d2','icon_eu','ecmwf_ifs025','ukmo_seamless','dmi_harmonie_arome_europe'],
   AZN=[-80,-65,-50,-40,-30,-20,-10,0,10,20,30,40,50,60,75,90,120],PAS=[1/12,3/12,5/12,7/12,9/12,11/12],
   VAR=['shortwave_radiation','direct_normal_irradiance','diffuse_radiation','temperature_2m'],
-  DEF=/*DEFAUT*/{inclinaison:38.2,azimut:60,gain:4.99,echauffement:.067,diffus:.863,largeur:.7,reste:.349,onduleur:4.6,horizon:[2.5,5.2,7.9,10.7,13.4,15.7,13.2,11,11.7,17.3,20.1,15.3,9.5,3.8,-.1,-1.7,-2]}/*FIN*/,
+  DEF=/*DEFAUT*/{"inclinaison":30.4276,"azimut":24.6698,"gain":3.739,"echauffement":0.01,"diffus":1.1339,"largeur":0.7,"reste":0.2535,"horizon":[-2.0,-2.0,-2.0,-1.56,-0.23,2.41,6.81,13.39,22.54,22.5,18.45,15.94,15.9,18.72,18.87,19.22,17.62],"onduleur":4.6}/*FIN*/,
   ANC={kc:3.752,gamma:-.004,kt:.03,facteur_mois:[.719,1.052,1.058,1.099,1.107,1.25,1.077,1.06,1.125,1.051,.797,.608]};
  const toit=C=>(C&&C.modele&&C.modele.toit)||DEF;
  function soleil(ts){const j=ts/86400,d=(((j-20453)%365.25)+365.25)%365.25,h=(j%1)*1440,g=2*Math.PI*(d-1)/365,c=Math.cos,s=Math.sin,
