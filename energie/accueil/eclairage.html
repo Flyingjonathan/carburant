@@ -65,11 +65,11 @@ function dessiner(){const s=$('plan');s.textContent='';const H=272,W=Math.max(36
   const ligne=(y,h,P)=>{const T=P.reduce((a,p)=>a+p[1],0),dispo=L-2*6-g*(P.length-1);let x=x0+6;P.forEach(([k,r,n,o])=>{const w=dispo*r/T;ST[k]=piece(k,x,y,w,h,n,o);x+=w+g;});};
   ligne(yT+3,yE-yT-4,[['j',74,'Dressing'],['i',72,'Hall'],['k',92,'Bureau']]);ligne(yE+4,yS-yE-7,[['e',46,'Entrée'],['f',30,'WC',{plaf:1,f:11}],['b',56,'Cuisine'],['c',58,L>330?'Salle à manger':'Salle à|manger',{f:L>330&&L<470?11:12.5}],['a',66,'Salon']]);
   ST.g=piece('g',x1+3,205,gw-9,yS-208,'Garage',{plaf:1});
-  /* bandeaux lumineux : sous le bureau, meuble du salon */
-  const bd=(id,[x,y,w,h],b,t)=>{const q=el('g',{class:'st',id:'s-'+id},s);el('ellipse',{cx:x+w/2,cy:b,rx:w*.46,ry:9,fill:'url(#halo)',opacity:.8},q);el('rect',{x:x+w*.16,y:b-1.500,width:w*.68,height:3,rx:1.5,fill:'#fff1c4'},q);};bd('l',ST.k,ST.k[1]+ST.k[3]-6);bd('d',ST.a,ST.a[1]+ST.a[3]-6);}
+  /* bandeaux lumineux : sous le bureau (au sol), au plafond du salon (précisé par Jonathan le 31/12/2026) */
+  const bd=(id,[x,y,w,h],b,t)=>{const q=el('g',{class:'st',id:'s-'+id},s);el('ellipse',{cx:x+w/2,cy:b,rx:w*.46,ry:9,fill:'url(#halo)',opacity:.8},q);el('rect',{x:x+w*.16,y:b-1.500,width:w*.68,height:3,rx:1.5,fill:'#fff1c4'},q);};bd('l',ST.k,ST.k[1]+ST.k[3]-6);{const[x,y,w,h]=ST.a,q=el('g',{class:'st',id:'s-d'},s),c=el('g',{'clip-path':'url(#c-a)'},q);gr('nappe',[[0,'#ffd88f',.75],[.55,'#ffb95a',.22],[1,'#ffb347',0]],{x1:0,y1:0,x2:0,y2:1});el('path',{d:`M${x+w*.08},${y+3} H${x+w*.92} L${x+w*1.02},${y+h*.8} H${x-w*.02} Z`,fill:'url(#nappe)'},c);el('ellipse',{cx:x+w/2,cy:y+4,rx:w*.5,ry:9,fill:'url(#halo)',opacity:.75},c);el('rect',{x:x+w*.08,y:y+2,width:w*.84,height:3,rx:1.5,fill:'#fff6dc'},q);}}
 function rendre(){
   for(const k of ['a','b','c','e','f','g','h','i','j','k'])$('p-'+k).classList.toggle('on',vrai(V[k]));
-  $('s-d').classList.toggle('on',vrai(V.d));$('s-l').classList.toggle('on',vrai(V.l));
+  $('s-d').classList.toggle('on',vrai(V.d));PC.a.querySelector('text').style.fill=vrai(V.d)?'#fff':'';$('s-l').classList.toggle('on',vrai(V.l));
   const age=T?(Date.now()-T)/1000:1e9;$('live').className=DEMO||age<60?'ok':T?'old':'';
 }
 /* ---------- MQTT (même réglage que la page en direct) ---------- */
@@ -97,7 +97,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&client&&!
 })();
 </script>
 <script>/* mise à jour automatique : recharge la page quand une nouvelle version est en ligne (voir energie/outils/maj_version.py) */
-(()=>{const MAJ_VERSION='202612310739';const chk=lent=>fetch(new URL('../version.txt',location.href).href+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
+(()=>{const MAJ_VERSION='202612310742';const chk=lent=>fetch(new URL('../version.txt',location.href).href+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
  if(!/^\d{12}$/.test(t)||t<=MAJ_VERSION)return;const u=new URL(location.href);if(u.searchParams.get('maj')===t){if(lent!==1)return;u.searchParams.set('k',Date.now());}u.searchParams.set('maj',t);location.replace(u.href);}).catch(()=>{});
  setTimeout(chk,200);setTimeout(chk,15000);setInterval(chk,3*60000,1);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk();});})();</script>
 </body>

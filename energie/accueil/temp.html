@@ -93,7 +93,7 @@ function graphique(){
   const lo=pts.filter(p=>p.x>=t0&&p.x<=t1).reduce((a,b)=>b.t<a.t?b:a),hi=pts.filter(p=>p.x>=t0&&p.x<=t1).reduce((a,b)=>b.t>a.t?b:a);
   [[lo,'#7cc4ff',12],[hi,'#ffb347',-6]].forEach(([p,c,dy])=>{el('circle',{cx:X(p.x),cy:Y(p.t),r:3,fill:c,class:'fade'},S);
     const pres=Math.abs(X(p.x)-X(now))<26,side=X(p.x)<X(now)?'end':'start';
-    const tx=el('text',{x:pres?X(p.x)+(side==='end'?-6:6):Math.min(W-14,Math.max(14,X(p.x))),y:Y(p.t)+(pres?4:dy),'text-anchor':pres?side:'middle','font-size':FS*1.12,'font-weight':700,fill:c,class:'fade mm'},S);
+    const tx=el('text',{x:pres?X(p.x)+(side==='end'?-6:6):Math.min(W-FS*2.4,Math.max(FS*2.4,X(p.x))),y:Y(p.t)+(pres?4:dy),'text-anchor':pres?side:'middle','font-size':FS*1.12,'font-weight':700,fill:c,class:'fade mm'},S);
     tx.textContent=`${nf(p.t,0)}° ${new Date(p.x).getHours()}h`;});
   /* maintenant */
   const tn=OM.current.temperature_2m;/* même source que la courbe */el('line',{x1:X(now),x2:X(now),y1:top-8,y2:bot,stroke:'#fff','stroke-width':1.2,opacity:.7},S);
@@ -163,7 +163,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)graphique(
 })();
 </script>
 <script>/* mise à jour automatique : recharge la page quand une nouvelle version est en ligne (voir energie/outils/maj_version.py) */
-(()=>{const MAJ_VERSION='202612310739';const chk=lent=>fetch(new URL('../version.txt',location.href).href+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
+(()=>{const MAJ_VERSION='202612310742';const chk=lent=>fetch(new URL('../version.txt',location.href).href+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
  if(!/^\d{12}$/.test(t)||t<=MAJ_VERSION)return;const u=new URL(location.href);if(u.searchParams.get('maj')===t){if(lent!==1)return;u.searchParams.set('k',Date.now());}u.searchParams.set('maj',t);location.replace(u.href);}).catch(()=>{});
  setTimeout(chk,200);setTimeout(chk,15000);setInterval(chk,3*60000,1);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk();});})();</script>
 </body>
