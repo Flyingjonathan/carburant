@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Maison · accueil</title>
 <style>
-:root{color-scheme:dark;--sun:#f47230;--grid:#257de0;--exp:#9b87f5;--car:#e8343b;
+:root{color-scheme:dark;--sun:#ffc23d;--grid:#5b9dff;--exp:#a996ff;--car:#3ddc84;
  --ink:#fff;--ink2:rgba(255,255,255,.78);--glass:rgba(12,22,42,.42);--line:rgba(255,255,255,.22)}
 *{box-sizing:border-box;margin:0}
 html,body{height:100%;background:#0d1626;color:var(--ink);font:15px/1.35 Inter,"Segoe UI",Roboto,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
@@ -25,14 +25,14 @@ html,body{height:100%;background:#0d1626;color:var(--ink);font:15px/1.35 Inter,"
 .wx span{display:block;font-size:11.5px;color:var(--ink2);white-space:nowrap}
 .wx .ic{width:22px;height:22px;vertical-align:-4px;margin-right:4px}
 #bot{bottom:0;display:flex;flex-direction:column;gap:7px}
-.verdict{border-radius:14px;padding:6px 11px;font-size:12.5px;line-height:1.35;color:var(--ink2)}
+.verdict{border-radius:16px;padding:7px 13px;font-size:12.5px;line-height:1.35;color:var(--ink2)}
 .verdict b{font-weight:650;color:var(--ink)}
 /* 30/12/2026 : part solaire du jour = pastille à droite + jauge fine sous le texte */
 .verdict .lg{display:flex;align-items:center;gap:8px}.verdict .tx{flex:1;min-width:0;overflow:hidden}
 @media (max-width:420px){.verdict .lg .auj{display:none}}
 .verdict .ps{flex:none;color:#ffd36b;font-weight:600;white-space:nowrap}.verdict .ps b{color:#ffd36b;font-weight:700}
 .verdict .ps svg{width:1.05em;height:1.05em;vertical-align:-.16em;margin-right:3px}
-.verdict .jg{height:3px;border-radius:2px;margin:4px 0 1px;background:rgba(37,125,224,.55);overflow:hidden}.verdict .jg i{display:block;height:100%;border-radius:2px;background:#ffc23d}
+.verdict .jg{height:3px;border-radius:2px;margin:4px 0 1px;background:rgba(91,157,255,.5);overflow:hidden}.verdict .jg i{display:block;height:100%;border-radius:2px;background:#ffc23d}
 /* 30/12/2026 : bandeau intelligent (alertes en alternance avec les chiffres du jour) */
 .verdict .al{display:flex;align-items:center;gap:8px;color:var(--ink)}.verdict .al .pt{flex:none;width:1.45em;height:1.45em;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:.86em;color:#0d1626;background:var(--ac)}
 .verdict.bad{--ac:#ff6b6b;border-color:rgba(255,107,107,.75)}.verdict.warn{--ac:#ffb347;border-color:rgba(255,179,71,.65)}.verdict.info{--ac:#3ddc84;border-color:rgba(61,220,132,.6)}
@@ -217,11 +217,11 @@ el('path',{d:`M${WA} ${WQ} ${WB}`,fill:'none',stroke:'#9aa6b4','stroke-width':1,
 const FL={};const flow=(k,d,col)=>{const p=el('path',{d,fill:'none',stroke:col,'stroke-width':2.2,opacity:0,'stroke-linecap':'round'},vals);const g=el('g',{},vals);
   FL[k]={p,g,col,L:0,ph:0,pow:0,dots:Array.from({length:10},()=>el('circle',{r:2.8,fill:col,opacity:0},g))};};
 const pp=(...a)=>a.map((q,i)=>(i?'L':'M')+P(...q).map(v=>v.toFixed(1)).join(',')).join(' ');
-flow('sun','','#f47230');
-flow('toit',pp([4,4.5,6.5],[4,5.2,3.6],[4,6,2.6]),'#f47230');
-flow('reseau',`M${WA} ${WQ} ${WB}`,'#257de0');
-flow('envoi',`M${WB} ${WQ} ${WA}`,'#9b87f5');
-flow('voiture',pp([12.41,6.9,1.6],[12.41,7.6,1.1],[11.4,8.6,0.9]),'#e8343b');
+flow('sun','','#ffc23d');
+flow('toit',pp([4,4.5,6.5],[4,5.2,3.6],[4,6,2.6]),'#ffc23d');
+flow('reseau',`M${WA} ${WQ} ${WB}`,'#5b9dff');
+flow('envoi',`M${WB} ${WQ} ${WA}`,'#a996ff');
+flow('voiture',pp([12.41,6.9,1.6],[12.41,7.6,1.1],[11.4,8.6,0.9]),'#3ddc84');
 
 /* pastilles de valeurs (19/12/2026) : écartées de la maison, chacune reliée par un fin trait pointillé à ce qu'elle mesure
    (soleil : au-dessus à droite → panneaux ; réseau : au pylône ; maison : sur la pelouse avant → porte ; Tesla : à droite → borne) */
@@ -232,7 +232,7 @@ let BS=1;function badge(k,pt,col,anc){const [x,y]=P(...pt);
   el('circle',{cx:0,cy:-1,r:2.4,fill:col},g);const t=el('text',{y:2.4,'text-anchor':'start'},g);
   const l=el('tspan',{class:'l'},t),v=el('tspan',{class:'v',dx:2.5},t);BD[k]={g,r,t,l,v,col,dot:g.querySelector('circle')};}
 const BD_L={};
-badge('sun',[4,4.5,16],'#f47230');badge('grid',[-10,12,11],'#257de0');badge('house',[-1,12.5,0.3],'#cfd6e0',[4.1,6.05,1.1]);badge('car',[13.6,15.2,0.3],'#e8343b',[10.4,9.6,0.9]);
+badge('sun',[4,4.5,16],'#ffc23d');badge('grid',[-10,12,11],'#5b9dff');badge('house',[-1,12.5,0.3],'#7cc4ff',[4.1,6.05,1.1]);badge('car',[13.6,15.2,0.3],'#3ddc84',[10.4,9.6,0.9]);
 function setBadge(k,lab,val,col){const b=BD[k],ld=BD_L[k];if(ld)ld.setAttribute('display',val==null?'none':'');if(val==null){b.g.setAttribute('display','none');return;}b.g.removeAttribute('display');
   b.l.textContent=lab;b.v.textContent=val;if(col){b.r.setAttribute('stroke',col);b.dot.setAttribute('fill',col);}
   let w=0;try{w=b.t.getComputedTextLength();}catch(e){}if(!w)w=(lab.length*4+val.length*5.6);
@@ -403,17 +403,17 @@ function rendre(){
     ['sun','grid','house','car'].forEach(k=>setBadge(k,'',null));Object.values(FL).forEach(f=>f.pow=0);return;}
   const pv=Math.max(0,ST.pv),house=Math.max(0,ST.house??0),ve=Math.max(0,ST.ve??0),mai=Math.max(0,house-ve),imp=Math.max(0,house-pv),exp=Math.max(0,pv-house);
   setBadge('sun','Soleil',kw(pv));setBadge('house','Maison',kw(mai));
-  if(exp>imp+0.05)setBadge('grid','Envoi',kw(exp),'#9b87f5');else setBadge('grid','Achat',kw(imp),'#257de0');
-  setBadge('car','Tesla',ve>0.05?kw(ve):null);
+  if(exp>imp+0.05)setBadge('grid','Envoyé',kw(exp),'#a996ff');else setBadge('grid','Acheté',kw(imp),'#5b9dff');
+  setBadge('car','Voiture',ve>0.05?kw(ve):null);
   const vit=frais?1:0;
   FL.sun.pow=CI.h>0&&pv>0.03?pv*vit:0;FL.toit.pow=pv>0.03?Math.min(pv,house)*vit:0;FL.reseau.pow=imp*vit;FL.envoi.pow=exp*vit;FL.voiture.pow=ve*vit;
-  borneLed.setAttribute('fill',ve>0.05?'#e8343b':'#3a3f45');pvShine.setAttribute('opacity',CI.h>0?Math.min(.35,pv/6):0);
+  borneLed.setAttribute('fill',ve>0.05?'#3ddc84':'#3a3f45');pvShine.setAttribute('opacity',CI.h>0?Math.min(.35,pv/6):0);
   let sub='',ps=null;
   /* même calcul que « Énergie maintenant » : consommé moins acheté (compteurs du même calcul, chaque minute), rapporté à la consommation du jour */
-  if(ST.pvj!=null&&ST.mj>=.1&&ST.imp!=null&&ST.con!=null)ps=Math.round(Math.max(0,Math.min(ST.con-ST.imp,ST.pvj,ST.mj))/ST.mj*100);
-  if(ST.pvj!=null){sub=`<span class="auj">Aujourd'hui </span><b>${nf(ST.pvj,1)}\u00a0kWh</b> produits`;if(ST.mj!=null)sub+=` · <b>${nf(ST.mj,1)}${ps==null?'\u00a0kWh':''}</b> consommés`;}
+  const co=ST.con??ST.mj;if(ST.con>=.1&&ST.imp!=null)ps=Math.round(Math.max(0,Math.min(1,(ST.con-ST.imp)/ST.con))*100);
+  if(ST.pvj!=null){sub=`<span class="auj">Aujourd'hui </span><b>${nf(ST.pvj,1)}\u00a0kWh</b> produits`;if(co!=null)sub+=` · <b>${nf(co,1)}${ps==null?'\u00a0kWh':''}</b> consommés`;}
   if(!sub)sub=pv>0.05?`Le soleil donne <b>${kw(pv)}</b>`:'Les panneaux dorment';
-  if(ps!=null)sub=`<div class="lg"><span class="tx">${sub}</span><span class="ps" aria-label="${ps} % de solaire aujourd'hui"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg><b>${ps}\u00a0%</b> solaire</span></div><div class="jg"><i style="width:${ps}%"></i></div>`;
+  if(ps!=null)sub=`<div class="lg"><span class="tx">${sub}</span><span class="ps" aria-label="${ps} % de solaire aujourd'hui"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg><b>${ps}\u00a0%</b> d'autonomie</span></div><div class="jg"><i style="width:${ps}%"></i></div>`;
   /* alternance : chaque alerte, puis les chiffres du jour */
   const A=alertes(frais),k=A.length?TOUR%(A.length+1):0,al=k<A.length?A[k]:null;let cls='';
   if(al){cls=al[0];sub=`<div class="al"><span class="pt">${al[0]==='info'?'i':'!'}</span><span class="tx">${al[1]}</span></div>`;}
@@ -502,7 +502,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){rendre();
 })();
 </script>
 <script>/* mise à jour automatique : recharge la page quand une nouvelle version est en ligne (voir energie/outils/maj_version.py) */
-(()=>{const MAJ_VERSION='202612310719';const chk=lent=>fetch(new URL('../version.txt',location.href).href+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
+(()=>{const MAJ_VERSION='202612310735';const chk=lent=>fetch(new URL('../version.txt',location.href).href+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
  if(!/^\d{12}$/.test(t)||t<=MAJ_VERSION)return;const u=new URL(location.href);if(u.searchParams.get('maj')===t){if(lent!==1)return;u.searchParams.set('k',Date.now());}u.searchParams.set('maj',t);location.replace(u.href);}).catch(()=>{});
  setTimeout(chk,200);setTimeout(chk,15000);setInterval(chk,3*60000,1);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk();});})();</script>
 </body>

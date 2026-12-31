@@ -6,19 +6,14 @@
 <meta name="robots" content="noindex">
 <title>Éclairage · plan lumineux</title>
 <style>
-:root{color-scheme:dark;--u:min(1vw,1vh);--ink:#fff;--ink2:rgba(255,255,255,.66);--ok:#3ddc84;--warm:#ffb347}
+:root{color-scheme:dark;--u:min(1vw,1vh);--ink:#fff;--ink2:#aebbd2;--ok:#3ddc84;--warm:#ffb347}
 *{box-sizing:border-box;margin:0}
 html,body{height:100%;overflow:hidden;background:radial-gradient(130% 85% at 50% 0%,#20365f 0%,#152544 42%,#0d1626 88%);color:var(--ink);
  font:calc(var(--u)*3.6)/1.25 Inter,"Segoe UI",Roboto,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none}
-#plan{position:fixed;inset:calc(var(--u)*2.4);width:calc(100% - var(--u)*4.8);height:calc(100% - var(--u)*4.8)}
-.room{transition:fill .7s ease,stroke .7s ease}
-.room.off{fill:rgba(255,255,255,.035);stroke:rgba(255,255,255,.14)}
-.room.on{fill:url(#glow);stroke:rgba(255,205,120,.9)}
-.halo{opacity:0;transition:opacity .7s ease}.on+.halo,.halo.on{opacity:1}
-.lbl{font-size:10.5px;font-weight:600;fill:rgba(255,255,255,.55);text-anchor:middle;transition:fill .7s}
-.lbl.on{fill:#13213d}.lbl.sub{font-size:8px}
-.fl{font-size:8.5px;font-weight:700;letter-spacing:.08em;fill:rgba(255,255,255,.35)}
-.strip{transition:opacity .7s}
+#plan{position:fixed;inset:0;width:100%;height:100%}
+.pc .nuit{opacity:1;transition:opacity .9s}.pc.on .nuit{opacity:0}.pc .lum{opacity:0;transition:opacity .9s}.pc.on .lum{opacity:1}
+.pc text{font-weight:600;text-anchor:middle;fill:#8c9bb8;transition:fill .7s}.pc.on text{fill:#fff}.pc .amp{fill:#4a5b7d;transition:fill .7s}.pc.on .amp{fill:#fff6d8}
+.st{opacity:0;transition:opacity .7s}.st.on{opacity:1}
 #live{position:fixed;right:calc(var(--u)*3.6);top:calc(var(--u)*3.2);width:calc(var(--u)*1.8);height:calc(var(--u)*1.8);border-radius:50%;background:#8a94a6}
 #live.ok{background:var(--ok);box-shadow:0 0 6px var(--ok)}#live.old{background:var(--warm)}
 #msg{position:fixed;left:0;right:0;bottom:0;padding:calc(var(--u)*3);text-align:center;font-size:calc(var(--u)*3.4);background:rgba(10,18,34,.9);display:none}
@@ -35,54 +30,7 @@ html.emb::after{content:"";position:fixed;left:0;top:0;right:2px;bottom:2px;bord
 <script>if(window.self!==window.top)document.documentElement.classList.add("emb")</script>
 </head>
 <body>
-<svg id="plan" viewBox="0 0 400 272" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Plan de la maison : pièces allumées en direct">
-  <defs>
-    <radialGradient id="glow" cx="50%" cy="40%" r="75%"><stop offset="0" stop-color="#fff3cf" stop-opacity=".98"/><stop offset=".55" stop-color="#ffd884" stop-opacity=".94"/><stop offset="1" stop-color="#ffc65c" stop-opacity=".9"/></radialGradient>
-    <radialGradient id="ext" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffd27a" stop-opacity=".75"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient>
-  </defs>
-  <!-- sol -->
-  <line x1="6" y1="258.5" x2="394" y2="258.5" stroke="rgba(255,255,255,.2)" stroke-width="1"/>
-  <!-- toit bas, sobre -->
-  <path d="M38 76 L176 34 L314 76" fill="rgba(255,255,255,.04)" stroke="rgba(255,255,255,.32)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-  <!-- volume de la maison et du garage -->
-  <rect x="50" y="74" width="252" height="184" rx="4" fill="rgba(255,255,255,.025)" stroke="rgba(255,255,255,.18)"/>
-  <path d="M302 200 L384 206 L384 258 L302 258" fill="rgba(255,255,255,.025)" stroke="rgba(255,255,255,.18)"/>
-  <line x1="50" y1="166.5" x2="302" y2="166.5" stroke="rgba(255,255,255,.18)"/>
-  <!-- extérieur : applique sur la façade + halo -->
-  <ellipse class="halo" id="x-h" cx="36" cy="222" rx="30" ry="40" fill="url(#ext)"/>
-  <rect x="40" y="196" width="6" height="9" rx="2" fill="rgba(255,255,255,.35)"/>
-  <circle id="b-h" cx="43" cy="207" r="3" fill="rgba(255,255,255,.25)"/>
-  <!-- étage -->
-  <rect class="room off" id="r-j" x="54" y="78" width="74" height="84" rx="3"/>
-  <rect class="room off" id="r-i" x="132" y="78" width="72" height="84" rx="3"/>
-  <rect class="room off" id="r-k" x="208" y="78" width="90" height="84" rx="3"/>
-  <rect class="strip" id="s-l" x="218" y="152" width="70" height="4" rx="2" fill="#ffd27a" opacity="0"/>
-  <text class="lbl" id="t-j" x="91" y="125">Dressing</text>
-  <text class="lbl" id="t-i" x="168" y="125">Hall</text>
-  <text class="lbl" id="t-k" x="253" y="122">Bureau</text>
-  <text class="lbl sub" id="t-l" x="253" y="135">sous le bureau</text>
-  <!-- rez-de-chaussée : entrée, WC, cuisine, salle à manger, salon -->
-  <rect class="room off" id="r-e" x="54" y="170" width="44" height="86" rx="3"/>
-  <rect x="66" y="218" width="20" height="38" rx="2" fill="none" stroke="rgba(255,255,255,.3)"/>
-  <rect class="room off" id="r-f" x="102" y="170" width="24" height="86" rx="3"/>
-  <rect class="room off" id="r-b" x="130" y="170" width="52" height="86" rx="3"/>
-  <rect class="room off" id="r-c" x="186" y="170" width="52" height="86" rx="3"/>
-  <rect class="room off" id="r-a" x="242" y="170" width="56" height="86" rx="3"/>
-  <rect class="strip" id="s-d" x="248" y="174" width="44" height="3.5" rx="1.75" fill="#ffd27a" opacity="0"/>
-  <text class="lbl" id="t-e" x="76" y="198">Entrée</text>
-  <text class="lbl sub" id="t-f" x="114" y="198">WC</text>
-  <text class="lbl" id="t-b" x="156" y="198">Cuisine</text>
-  <text class="lbl" id="t-c" x="212" y="194">Salle à</text>
-  <text class="lbl" id="t-c2" x="212" y="206">manger</text>
-  <text class="lbl" id="t-a" x="270" y="198">Salon</text>
-  <text class="lbl sub" id="t-d" x="270" y="210">bandeau</text>
-  <!-- garage -->
-  <rect class="room off" id="r-g" x="306" y="210" width="74" height="46" rx="3"/>
-  <text class="lbl" id="t-g" x="343" y="237">Garage</text>
-  <!-- niveaux -->
-  <text class="fl" x="14" y="150" transform="rotate(-90 14 150)">ÉTAGE</text>
-  <text class="fl" x="14" y="242" transform="rotate(-90 14 242)">REZ</text>
-</svg>
+<svg id="plan" role="img" aria-label="Coupe de la maison : pièces allumées en direct"></svg>
 <div id="live"></div>
 <div id="msg">Touchez ici pour activer les valeurs en direct.</div>
 <dialog id="dlg"><form method="dialog"><b>Valeurs en direct</b><p>Même mot de passe que « Flux en direct » (utilisateur en lecture seule). Il reste sur ce téléphone.</p>
@@ -96,14 +44,32 @@ const $=id=>document.getElementById(id),Q=new URLSearchParams(location.hash.slic
 const V={};let T=0;
 const vrai=v=>/^(true|vrai|on|oui|1)$/i.test(String(v??'').trim());
 /* a salon (TV), b cuisine, c salle à manger, d bandeau salon, e entrée, f WC, g garage, h extérieur, i hall étage, j dressing, k bureau (KNX), l sous le bureau */
+/* 31/12/2026 : coupe de la maison dessinée à la largeur de la tuile ; chaque pièce a sa suspension et son cône de lumière chaude */
+const PC={};let ST={};
+function el(t,a,p){const e=document.createElementNS('http://www.w3.org/2000/svg',t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+function dessiner(){const s=$('plan');s.textContent='';const H=272,W=Math.max(360,Math.min(660,H*innerWidth/Math.max(1,innerHeight)));s.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const d=el('defs',{},s),gr=(id,st,at,r)=>{const g=el(r?'radialGradient':'linearGradient',Object.assign({id},at),d);st.forEach(([o,c,a])=>el('stop',{offset:o,'stop-color':c,'stop-opacity':a??1},g));};
+  gr('mur',[[0,'#e9eef6'],[1,'#b3c0d4']],{x1:0,y1:0,x2:0,y2:1});gr('toit',[[0,'#3d5586'],[1,'#22335a']],{x1:0,y1:0,x2:0,y2:1});gr('off',[[0,'#1a2845'],[1,'#111c33']],{x1:0,y1:0,x2:0,y2:1});
+  gr('fond',[[0,'#8a5a22'],[.55,'#5e3d1e'],[1,'#3d2a1c']],{x1:0,y1:0,x2:0,y2:1});gr('cone',[[0,'#fff1c4',.98],[.45,'#ffc868',.62],[1,'#ffb347',0]],{cx:'50%',cy:'8%',r:'92%'},1);gr('halo',[[0,'#fff4d2',.95],[.3,'#ffcf7a',.5],[1,'#ffb347',0]],{},1);gr('sol',[[0,'#040a18',.7],[1,'#040a18',0]],{},1);
+  const m=Math.max(26,W*.075),gw=Math.min(112,W*.19),x0=m,x1=W-m-gw,L=x1-x0,yT=74,yE=162,yS=252,g=3.5;
+  for(let i=0;i<26;i++)el('circle',{cx:(i*73.7+11)%W,cy:(i*31.3+5)%80,r:.5+.35*(i%3),fill:'#fff',opacity:.15+.12*(i%4)},s);
+  el('ellipse',{cx:W/2,cy:yS+4,rx:W*.49,ry:11,fill:'url(#sol)'},s);
+  /* applique extérieure */
+  const X=el('g',{class:'pc',id:'p-h'},s);el('ellipse',{class:'lum',cx:x0-6,cy:206,rx:46,ry:54,fill:'url(#halo)'},X);el('rect',{x:x0-7,y:192,width:6,height:12,rx:2,fill:'#8d9ab0'},X);el('circle',{class:'amp',cx:x0-5,cy:206,r:3},X);
+  el('rect',{x:x0,y:yT,width:L,height:yS-yT,fill:'url(#mur)'},s);el('path',{d:`M${x1-1},196 L${x1+gw},202 V${yS} H${x1-1} Z`,fill:'url(#mur)'},s);el('path',{d:`M${x1-2},195 L${x1+gw+5},201`,stroke:'#c3cddd','stroke-width':5,'stroke-linecap':'round'},s);
+  const cx=(x0+x1)/2;el('path',{d:`M${x0-4},${yT} L${cx},20 L${x1+4},${yT} Z`,fill:'url(#toit)'},s);el('path',{d:`M${x0-14},${yT+4} L${cx},18 L${x1+14},${yT+4}`,fill:'none',stroke:'#c3cddd','stroke-width':6,'stroke-linejoin':'round','stroke-linecap':'round'},s);
+  const piece=(k,x,y,w,h,n,o={})=>{const q=el('g',{class:'pc',id:'p-'+k},s),cl=el('clipPath',{id:'c-'+k},d);el('rect',{x,y,width:w,height:h,rx:4},cl);const c=el('g',{'clip-path':`url(#c-${k})`},q);el('rect',{class:'nuit',x,y,width:w,height:h,fill:'url(#off)'},c);
+    const lu=el('g',{class:'lum'},c);el('rect',{x,y,width:w,height:h,fill:'url(#fond)'},lu);const lx=x+w/2,ly=y+(o.plaf?4:20);el('ellipse',{cx:lx,cy:ly+h*.42,rx:Math.max(w*.62,h*.5),ry:h*.62,fill:'url(#cone)'},lu);el('circle',{cx:lx,cy:ly,r:Math.min(w*.45,26),fill:'url(#halo)'},lu);el('rect',{x,y:y+h-3,width:w,height:3,fill:'#ffd88f',opacity:.5},lu);
+    if(o.plaf)el('rect',{class:'amp',x:lx-7,y:y,width:14,height:4,rx:2},q);else{el('line',{x1:lx,y1:y,x2:lx,y2:ly-6,stroke:'#8d9ab0','stroke-width':1.1},q);el('path',{d:`M${lx-8},${ly} Q${lx-7},${ly-8} ${lx},${ly-8} Q${lx+7},${ly-8} ${lx+8},${ly} Z`,fill:'#c3cddd'},q);el('ellipse',{class:'amp',cx:lx,cy:ly+.4,rx:5.500,ry:2},q);}
+    const f=o.f||12.5,L=n.split('|');L.forEach((t,i)=>{const e=el('text',{x:lx,y:y+h-12-(L.length-1-i)*f*1.15,'font-size':f},q);e.textContent=t;});PC[k]=q;return[x,y,w,h];};
+  const ligne=(y,h,P)=>{const T=P.reduce((a,p)=>a+p[1],0),dispo=L-2*6-g*(P.length-1);let x=x0+6;P.forEach(([k,r,n,o])=>{const w=dispo*r/T;ST[k]=piece(k,x,y,w,h,n,o);x+=w+g;});};
+  ligne(yT+3,yE-yT-4,[['j',74,'Dressing'],['i',72,'Hall'],['k',92,'Bureau']]);ligne(yE+4,yS-yE-7,[['e',46,'Entrée'],['f',30,'WC',{plaf:1,f:11}],['b',56,'Cuisine'],['c',58,L>330?'Salle à manger':'Salle à|manger',{f:L>330&&L<470?11:12.5}],['a',66,'Salon']]);
+  ST.g=piece('g',x1+3,205,gw-9,yS-208,'Garage',{plaf:1});
+  /* bandeaux lumineux : sous le bureau, meuble du salon */
+  const bd=(id,[x,y,w,h],b,t)=>{const q=el('g',{class:'st',id:'s-'+id},s);el('ellipse',{cx:x+w/2,cy:b,rx:w*.46,ry:9,fill:'url(#halo)',opacity:.8},q);el('rect',{x:x+w*.16,y:b-1.500,width:w*.68,height:3,rx:1.5,fill:'#fff1c4'},q);};bd('l',ST.k,ST.k[1]+ST.k[3]-6);bd('d',ST.a,ST.a[1]+ST.a[3]-6);}
 function rendre(){
-  for(const k of ['a','b','c','e','f','g','i','j','k']){const on=vrai(V[k]),r=$('r-'+k);if(!r)continue;
-    r.classList.toggle('on',on);r.classList.toggle('off',!on);
-    $('t-'+k).classList.toggle('on',on);if(k==='c')$('t-c2').classList.toggle('on',on);}
-  const d=vrai(V.d);$('s-d').setAttribute('opacity',d?1:0);$('t-d').classList.toggle('on',d||vrai(V.a));
-  if(d&&!vrai(V.a)){$('r-a').classList.add('on');$('r-a').classList.remove('off');$('t-a').classList.add('on');}
-  const l=vrai(V.l);$('s-l').setAttribute('opacity',l?1:0);$('t-l').classList.toggle('on',l||vrai(V.k));
-  const h=vrai(V.h);$('x-h').classList.toggle('on',h);$('b-h').setAttribute('fill',h?'#ffd27a':'rgba(255,255,255,.25)');
+  for(const k of ['a','b','c','e','f','g','h','i','j','k'])$('p-'+k).classList.toggle('on',vrai(V[k]));
+  $('s-d').classList.toggle('on',vrai(V.d));$('s-l').classList.toggle('on',vrai(V.l));
   const age=T?(Date.now()-T)/1000:1e9;$('live').className=DEMO||age<60?'ok':T?'old':'';
 }
 /* ---------- MQTT (même réglage que la page en direct) ---------- */
@@ -126,12 +92,12 @@ $('dlg').addEventListener('close',()=>{if($('dlg').returnValue!=='ok')return;let
   cfg=Object.assign({pre:'maison/energie'},st||{},{host:$('c-host').value.trim(),user:$('c-user').value.trim(),pass:$('c-pass').value});try{localStorage.setItem(KEY,JSON.stringify(cfg));}catch(e){}connecter();});
 if(DEMO)Object.assign(V,{a:'True',b:'False',c:'True',d:'True',e:'False',f:'False',g:'False',h:'True',i:'True',j:'False',k:'True',l:'False'},
   Object.fromEntries([...'abcdefghijkl'].filter(k=>Q.has(k)).map(k=>[k,Q.get(k)])));
-rendre();connecter();setInterval(rendre,15000);
+dessiner();addEventListener('resize',()=>{dessiner();rendre();});rendre();connecter();setInterval(rendre,15000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&client&&!client.connected)try{client.reconnect();}catch(e){}});
 })();
 </script>
 <script>/* mise à jour automatique : recharge la page quand une nouvelle version est en ligne (voir energie/outils/maj_version.py) */
-(()=>{const MAJ_VERSION='202612310719';const chk=lent=>fetch(new URL('../version.txt',location.href).href+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
+(()=>{const MAJ_VERSION='202612310735';const chk=lent=>fetch(new URL('../version.txt',location.href).href+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
  if(!/^\d{12}$/.test(t)||t<=MAJ_VERSION)return;const u=new URL(location.href);if(u.searchParams.get('maj')===t){if(lent!==1)return;u.searchParams.set('k',Date.now());}u.searchParams.set('maj',t);location.replace(u.href);}).catch(()=>{});
  setTimeout(chk,200);setTimeout(chk,15000);setInterval(chk,3*60000,1);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk();});})();</script>
 </body>

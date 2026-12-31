@@ -1,17 +1,20 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Météo · Waremme</title>
 <style>
-:root{color-scheme:dark}*{box-sizing:border-box;margin:0}
-html,body{height:100%;background:#1b273d;color:#fff;font:14px/1.3 Inter,"Segoe UI",Roboto,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
-#a{height:100%;display:flex;flex-direction:column}
-#h{flex:1.25;min-height:0;display:flex;align-items:center;gap:4%;padding:0 5%}
-#h svg{height:min(86%,30vw);aspect-ratio:1;flex:none}
-#h .l{flex:1;min-width:0}#h .v{font-size:clamp(12px,3.6vw,20px);color:#b9c6da}#h .c{font-size:clamp(16px,5vw,30px);font-weight:600;line-height:1.15}
-#h .m{font-size:clamp(11px,3.2vw,18px);color:#b9c6da;margin-top:3px;white-space:nowrap}
-#h .t{font-size:clamp(28px,11vw,68px);font-weight:300;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
-#j{flex:1;min-height:0;display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid #33415c}
-#j div{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:0;border-left:1px solid #33415c}#j div:first-child{border-left:0}
-#j svg{height:min(46%,11vw);aspect-ratio:1}#j b{font-size:clamp(11px,3.4vw,19px);font-weight:600;white-space:nowrap}#j span{font-size:clamp(11px,3.3vw,18px);color:#b9c6da;white-space:nowrap;font-variant-numeric:tabular-nums}#j span i{font-style:normal;color:#fff}
+:root{color-scheme:dark;--u:min(1vw,1.9vh);--ink2:#aebbd2;--ink3:#8392ad}*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#0d1626;color:#fff;font:calc(var(--u)*3)/1.25 Inter,"Segoe UI",Roboto,system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow:hidden;user-select:none;-webkit-user-select:none}
+#a{height:100%;display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1.05fr);gap:calc(var(--u)*1.6);padding:calc(var(--u)*2.4);background:radial-gradient(130% 85% at 50% 0%,#20365f 0%,#152544 42%,#0d1626 88%)}
+#h{min-height:0;display:flex;align-items:center;gap:calc(var(--u)*3)}#h svg{height:100%;max-width:30vw;aspect-ratio:1;flex:none;overflow:visible}
+#h .t{font-size:calc(var(--u)*13);font-weight:300;letter-spacing:-.045em;line-height:1}#h .l{flex:1;min-width:0}
+#h .c{font-size:calc(var(--u)*4.600);font-weight:650;letter-spacing:-.01em;line-height:1.15}#h .m,#h .v{color:var(--ink2);white-space:nowrap}
+#j{min-height:0;display:grid;grid-template-columns:repeat(5,1fr);gap:calc(var(--u)*1.6)}
+#j div{min-height:0;min-width:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;justify-items:center;padding:calc(var(--u)*1.2) calc(var(--u)*1.4) calc(var(--u)*1.500);border-radius:calc(var(--u)*2.6);background:rgba(42,62,102,.55);border:1px solid rgba(120,152,215,.24)}
+#j div:first-child{background:rgba(70,104,170,.55);border-color:rgba(140,180,255,.4)}#j svg{height:100%;aspect-ratio:1}#j b{font-weight:500;color:var(--ink2);white-space:nowrap}#j div:first-child b{color:#fff}
+#j span{font-weight:650;font-size:calc(var(--u)*3.300);white-space:nowrap}#j span i{font-style:normal;color:var(--ink3);font-weight:500;margin-left:.25em}
+#j u{position:relative;width:100%;height:calc(var(--u)*.9);border-radius:9px;background:rgba(255,255,255,.1);margin-top:calc(var(--u)*.6);text-decoration:none}#j u s{position:absolute;top:0;bottom:0;border-radius:9px;background:linear-gradient(90deg,#5ab4ff,#3ddc84 55%,#ffb347)}
+/* appareil modeste : icône fixe ; sinon la pluie tombe et le nuage respire */
+.g{animation:gt 1.1s linear infinite}@keyframes gt{0%{transform:translateY(-3px);opacity:0}30%{opacity:1}100%{transform:translateY(6px);opacity:0}}#j .g{animation:none}
+@media (max-aspect-ratio:3/2){:root{--u:min(1vw,1.2vh)}}
 html.emb::after{content:"";position:fixed;left:0;top:0;right:2px;bottom:2px;border-right:2px solid #9a9a9a;border-bottom:2px solid #9a9a9a;pointer-events:none}
 </style><script>if(window.self!==window.top)document.documentElement.classList.add("emb")</script></head>
 <body><div id="a"><div id="h"></div><div id="j"></div></div>
@@ -26,14 +29,15 @@ function ic(c,jour){
   if(c<=1)o=as(32,32,13);else if(c===2)o=as(22,22,9.5)+nu(8,12,.95,'#e3ebf6');else if(g==='b')o=nu(4,2,1,'#c3cddb')+'<path d="M12 49h40M18 56h28" stroke="#c3cddb" stroke-width="3.4" stroke-linecap="round"/>';
   else if(c===3)o=nu(18,2,.72,'#8fa3bf')+nu(2,10,1,'#e3ebf6');
   else{const fort=c===65||c===82||c>=95,fin=c<=57;o=((c>=80&&c<=82)?as(46,16,7):'')+nu(2,0,1,g==='o'?'#a9b7cc':'#e3ebf6');
-    if(g==='p')o+=(fort?[14,25,36,47]:[18,30,42]).map((x,i)=>`<path d="M${x},${46+i%2*3}l-3,${fin?5:9}" stroke="#4aa8ff" stroke-width="${fin?2.6:3.6}" stroke-linecap="round"/>`).join('');
-    if(g==='n')o+=[17,30,43].map((x,i)=>`<circle cx="${x}" cy="${49+i%2*5}" r="2.7" fill="#fff"/>`).join('');
+    if(g==='p')o+=(fort?[14,25,36,47]:[18,30,42]).map((x,i)=>`<path d="M${x},${46+i%2*3}l-3,${fin?5:9}" stroke="#4aa8ff" stroke-width="${fin?2.6:3.6}" stroke-linecap="round" class="g" style="animation-delay:-${i*.37}s"/>`).join('');
+    if(g==='n')o+=[17,30,43].map((x,i)=>`<circle cx="${x}" cy="${49+i%2*5}" r="2.7" fill="#fff" class="g" style="animation-delay:-${i*.37}s"/>`).join('');
     if(g==='o')o+='<path d="M32 42l-8 11h7l-4 10" fill="none" stroke="#ffd257" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"/>';}
   return `<svg viewBox="0 0 64 64" aria-hidden="true">${o}</svg>`;}
 function dessine(p){const c=p.current,d=p.daily;
-  $('h').innerHTML=`${ic(c.weather_code,c.is_day===1)}<div class="l"><div class="v">Waremme</div><div class="c">${txt(c.weather_code)}</div><div class="m">ressenti ${nf(c.apparent_temperature)}° · vent ${nf(c.wind_speed_10m)} km/h</div></div><div class="t">${nf(c.temperature_2m)}°</div>`;
+  $('h').innerHTML=`${ic(c.weather_code,c.is_day===1)}<div class="t">${nf(c.temperature_2m)}°</div><div class="l"><div class="c">${txt(c.weather_code)}</div><div class="m">ressenti ${nf(c.apparent_temperature)}° · vent ${nf(c.wind_speed_10m)} km/h</div><div class="v">Waremme</div></div>`;
+  const mi=Math.min(...d.temperature_2m_min.slice(0,5)),ma=Math.max(...d.temperature_2m_max.slice(0,5)),R=Math.max(1,ma-mi);
   $('j').innerHTML=d.time.slice(0,5).map((t,i)=>{const n=new Date(t+'T12:00').toLocaleDateString('fr-BE',{weekday:'short'}).replace('.','');
-    return `<div><b>${i?n[0].toUpperCase()+n.slice(1):"Auj."}</b>${ic(d.weather_code[i],true)}<span><i>${nf(d.temperature_2m_max[i])}°</i> ${nf(d.temperature_2m_min[i])}°</span></div>`;}).join('');}
+    return `<div><b>${i?n[0].toUpperCase()+n.slice(1):"Auj."}</b>${ic(d.weather_code[i],true)}<span>${nf(d.temperature_2m_max[i])}°<i>${nf(d.temperature_2m_min[i])}°</i></span><u><s style="left:${((d.temperature_2m_min[i]-mi)/R*100).toFixed(0)}%;right:${((ma-d.temperature_2m_max[i])/R*100).toFixed(0)}%;background-size:100% 100%"></s></u></div>`;}).join('');}
 async function maj(){if(DEMO)return dessine({current:{temperature_2m:7.4,apparent_temperature:4.2,weather_code:61,is_day:0,wind_speed_10m:15},daily:{time:['2026-12-30','2026-12-31','2027-01-01','2027-01-02','2027-01-03'],weather_code:[61,82,2,1,3],temperature_2m_max:[9,8,5,4,3],temperature_2m_min:[8,4,1,-1,0]}});
   try{const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=50.69&longitude=5.25&current=temperature_2m,apparent_temperature,weather_code,is_day,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=Europe%2FBrussels&forecast_days=5');if(!r.ok)throw 0;const p=await r.json();try{localStorage.setItem('meteo-j',JSON.stringify({t:Date.now(),p}));}catch(e){}dessine(p);}
   catch(e){if(!$('h').innerHTML)$('h').innerHTML='<div class="l"><div class="v">Météo indisponible, nouvel essai dans quelques minutes…</div></div>';setTimeout(maj,120000);}}
@@ -41,7 +45,7 @@ if(!DEMO)try{const x=JSON.parse(localStorage.getItem('meteo-j')||'null');if(x&&D
 maj();setInterval(maj,15*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)maj();});
 </script>
 <script>/* mise à jour automatique : recharge la page quand une nouvelle version est en ligne (voir energie/outils/maj_version.py) */
-(()=>{const MAJ_VERSION='202612310719';const chk=lent=>fetch(new URL('../version.txt',location.href).href+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
+(()=>{const MAJ_VERSION='202612310735';const chk=lent=>fetch(new URL('../version.txt',location.href).href+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
  if(!/^\d{12}$/.test(t)||t<=MAJ_VERSION)return;const u=new URL(location.href);if(u.searchParams.get('maj')===t){if(lent!==1)return;u.searchParams.set('k',Date.now());}u.searchParams.set('maj',t);location.replace(u.href);}).catch(()=>{});
  setTimeout(chk,200);setTimeout(chk,15000);setInterval(chk,3*60000,1);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk();});})();</script>
 </body></html>
