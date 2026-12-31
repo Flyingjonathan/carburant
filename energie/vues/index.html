@@ -243,7 +243,7 @@ const dehors=()=>{const a=n('v_climat','e'),b=n('v_vmc','c')??n('v_clim','e');re
 /* électricité du jour : consommé et acheté viennent du même calcul bOS (topic bilan) */
 /* solaire utilisé = mesure minute par minute (bilan) ; consommation = compteur réel ; acheté = le reste. Ainsi les trois chiffres tombent toujours juste, même après un redémarrage du serveur. */
 const jourElec=()=>{const cs=n('bilan','conj'),i=n('bilan','impj'),m=n('etat','maisonj')??cs,pj=n('etat','pvj'),s=cs!=null&&i!=null&&m!=null?clamp(cs-i,0,Math.min(m,pj??m)):null;return{conso:m,achat:s!=null?m-s:null,soleil:s,auto:m>.05&&s!=null?clamp(s/m*100,0,100):null};};
-const partPluie=r=>r==null?null:r/(100+r)*100; /* bOS publie pluie ÷ eau de ville ; ici : pluie ÷ total */
+const partPluie=r=>r; /* depuis le 31/12/2026 bOS publie directement pluie ÷ eau totale (paquet EM6) */
 /* ------------------------------------------------------------------ les vues */
 const VUES={};
 /* ===== ÉLECTRICITÉ ===== */
@@ -696,7 +696,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){rendre();
 })();
 </script>
 <script>/* mise à jour automatique : recharge la page quand une nouvelle version est en ligne (voir energie/outils/maj_version.py) */
-(()=>{const MAJ_VERSION='202612310818';const chk=lent=>fetch(new URL('../version.txt',location.href).href+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
+(()=>{const MAJ_VERSION='202612310843';const chk=lent=>fetch(new URL('../version.txt',location.href).href+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
  if(!/^\d{12}$/.test(t)||t<=MAJ_VERSION)return;const u=new URL(location.href);if(u.searchParams.get('maj')===t){if(lent!==1)return;u.searchParams.set('k',Date.now());}u.searchParams.set('maj',t);location.replace(u.href);}).catch(()=>{});
  setTimeout(chk,200);setTimeout(chk,15000);setInterval(chk,3*60000,1);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk();});})();</script>
 </body>

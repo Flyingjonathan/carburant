@@ -59,7 +59,7 @@ dialog{border:0;border-radius:18px;padding:20px;width:min(92vw,400px);background
 /* bOS trace un liseré gris de 2 px en haut et à gauche des tuiles web : même trait à droite et en bas */
 html.emb::after{content:"";position:fixed;left:0;top:0;right:2px;bottom:2px;border-right:2px solid #9a9a9a;border-bottom:2px solid #9a9a9a;pointer-events:none;z-index:99}
 </style>
-<script src="../lib/solaire.js?v=1"></script>
+<script src="../lib/solaire.js?v=2"></script>
 <script>if(window.self!==window.top)document.documentElement.classList.add("emb")</script>
 </head>
 <body>
@@ -345,7 +345,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){rendre();
 })();
 </script>
 <script>/* mise à jour automatique (voir energie/outils/maj_version.py) */
-(()=>{const MAJ_VERSION='202612310818';const chk=lent=>fetch(new URL('../version.txt',location.href).href+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
+(()=>{const MAJ_VERSION='202612310843';const chk=lent=>fetch(new URL('../version.txt',location.href).href+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
  if(!/^\d{12}$/.test(t)||t<=MAJ_VERSION)return;const u=new URL(location.href);if(u.searchParams.get('maj')===t){if(lent!==1)return;u.searchParams.set('k',Date.now());}u.searchParams.set('maj',t);location.replace(u.href);}).catch(()=>{});
  setTimeout(chk,200);setTimeout(chk,15000);setInterval(chk,3*60000,1);})();</script>
 </body>

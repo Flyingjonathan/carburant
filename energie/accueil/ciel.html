@@ -66,7 +66,7 @@ body{background:linear-gradient(180deg,var(--c0,#1b2b4a),var(--c1,#22406b) 55%,v
 html.emb::after{content:"";position:fixed;left:0;top:0;right:2px;bottom:2px;border-right:2px solid #9a9a9a;border-bottom:2px solid #9a9a9a;pointer-events:none;z-index:2147483647}
 .lent .day,.vu .day{animation:none;opacity:1;transform:none}.lent .draw,.vu .draw{animation:none;stroke-dashoffset:0;stroke-dasharray:none}.lent .grow,.vu .grow{animation:none;transform:none}.lent .bar i,.vu .bar i{transition:none!important}.lent .pulse,.lent .rays,.lent .cl{animation:none}
 </style>
-<script src="../lib/solaire.js?v=1"></script>
+<script src="../lib/solaire.js?v=2"></script>
 <script>if(window.self!==window.top)document.documentElement.classList.add("emb")</script>
 <script>/* 24/12/2026 : appareil modeste (écran mural) = mêmes dessins, sans animations d'arrivée ni flou */
 if((/Android/.test(navigator.userAgent)&&(navigator.hardwareConcurrency||8)<=4)||/[#&]lent/.test(location.hash))document.documentElement.classList.add("lent");
@@ -240,7 +240,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)rendre();}
 })();
 </script>
 <script>/* mise à jour automatique : recharge la page quand une nouvelle version est en ligne (voir energie/outils/maj_version.py) */
-(()=>{const MAJ_VERSION='202612310818';const chk=lent=>fetch(new URL('../version.txt',location.href).href+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
+(()=>{const MAJ_VERSION='202612310843';const chk=lent=>fetch(new URL('../version.txt',location.href).href+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
  if(!/^\d{12}$/.test(t)||t<=MAJ_VERSION)return;const u=new URL(location.href);if(u.searchParams.get('maj')===t){if(lent!==1)return;u.searchParams.set('k',Date.now());}u.searchParams.set('maj',t);location.replace(u.href);}).catch(()=>{});
  setTimeout(chk,200);setTimeout(chk,15000);setInterval(chk,3*60000,1);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk();});})();</script>
 </body>
