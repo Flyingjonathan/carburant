@@ -21,4 +21,4 @@ jobs:
           git config user.name "calage-energie"
           git config user.email "calage-energie@users.noreply.github.com"
           git checkout -q --orphan meteo && git rm -rfq . && gzip -9 -c /tmp/meteo-2026.json > meteo-2026.json.gz
-          git add meteo-2026.json.gz && git commit -qm "Météo 2026" && git push -q -f origin meteo
+          cp /tmp/meteo-2026-hivers.json meteo-hivers.json && git add meteo-2026.json.gz meteo-hivers.json && git commit -qm "Météo 2026" && git push -q -f origin meteo

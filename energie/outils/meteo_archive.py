@@ -28,3 +28,8 @@ for m in ('best_match', 'icon_d2', 'icon_eu', 'meteofrance_arome_france_hd', 'me
     P = [f"{v}_previous_day{j}" for j in (1, 2) for v in ('shortwave_radiation', 'direct_normal_irradiance', 'diffuse_radiation', 'temperature_2m')]
     put('veille|' + m, get("https://previous-runs-api.open-meteo.com/v1/forecast?" + base + "&models=" + m + "&hourly=" + ','.join(P))); time.sleep(1)
 json.dump(S, open(sys.argv[1], 'w'), separators=(',', ':')); print(len(S), 'séries')
+
+# hivers depuis 2022 : température et soleil par jour, pour comparer les consommations de chauffage à météo égale
+if len(sys.argv) > 1:
+    d = get(f"https://archive-api.open-meteo.com/v1/archive?latitude={LAT}&longitude={LON}&start_date=2022-01-01&end_date={fin}&timezone=Europe%2FBrussels&daily=temperature_2m_mean,shortwave_radiation_sum,wind_speed_10m_mean")
+    if d and 'daily' in d: json.dump(d['daily'], open(sys.argv[1].replace('.json', '-hivers.json'), 'w'), separators=(',', ':')); print('hivers', len(d['daily']['time']))
