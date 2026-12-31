@@ -201,6 +201,7 @@ const ICON={
  elec:'<path d="M13 2 4 14h6l-1 8 9-12h-6z" fill="#fff"/>',eau:'<path d="M12 2C9 7 5 10.5 5 15a7 7 0 0 0 14 0c0-4.5-4-8-7-13z" fill="#fff"/>',
  gaz:'<path d="M12 2c1 5 6 7 6 13a6 6 0 0 1-12 0c0-3 2-5 3-8 1 2 1 4 2 5 0-4 1-7 1-10z" fill="#fff"/>',
  eco:'<circle cx="12" cy="12" r="8" fill="none" stroke="#fff" stroke-width="2"/><path d="M14.5 8.5a4 4 0 1 0 0 7M7.5 11h5M7.5 13.5h5" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/>',
+ domo:'<path d="M3 11 12 4l9 7v9H3z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M14.6 11.6a3.2 3.2 0 1 0 0 4.9M8.600 13.300h4.200M8.600 15h4.200" stroke="#fff" stroke-width="1.5" fill="none" stroke-linecap="round"/>',
  auto:'<circle cx="12" cy="12" r="4" fill="#fff"/><g stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></g>',
  chaud:'<rect x="5" y="3" width="14" height="18" rx="3" fill="none" stroke="#fff" stroke-width="2"/><path d="M12 9c.5 2 3 3 3 5.5a3 3 0 0 1-6 0c0-1.5 1-2.5 1.5-4 .5 1 .5 1.5 1 2 0-1.5.5-2.5.5-3.5z" fill="#fff"/>',
  clim:'<rect x="3" y="5" width="18" height="7" rx="2" fill="none" stroke="#fff" stroke-width="2"/><path d="M7 15c0 2 2 2 2 4M12 15c0 2 2 2 2 4M17 15c0 2-2 2-2 4" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/>',
@@ -338,6 +339,23 @@ VUES.eco={t:'Économies',acc:['#3ddc84','#1fae6a'],topics:['v_eco'],
   count(K.auj.v,a!=null||d!=null?(a||0)+(d||0):null,2,'€');sub('auj',`élec. <b>${nf(a,2)} €</b> · eau <b>${nf(d,2)} €</b>`);count(K.mois.v,b!=null||e!=null?(b||0)+(e||0):null,2,'€');sub('mois',`élec. <b>${nf(b,0)} €</b> · eau <b>${nf(e,0)} €</b>`);
   K.tarif.v.innerHTML=i!=null?nf(i,3)+'<small>€/kWh</small>':'–';sub('tarif',j!=null?`eau <b>${nf(j,2)} €/m³</b>`:'');$('st').textContent=tot!=null?`${nf((a||0)+(d||0),2)} € aujourd'hui grâce au soleil et à la pluie`:'en attente des mesures';
  }};
+/* ===== DOMOTIQUE (31/12/2026) : ce que rapportent les automatismes. Tout est calculé par bOS (Tasks\\Rentabilité\\Domotique) et reçu par v_domo ===== */
+VUES.domo={t:'Domotique',acc:['#38d6c4','#3ddc84'],topics:['v_domo'],
+ cartes(){card('hier','Hier',{});card('hiver','Sur un hiver entier',{});card('hor','Horaires et consignes',{});card('reg','Clim du matin et chaudière',{});card('vol','Chauffage passif (volets)',{});card('rien','Voiture solaire, VMC',{});},
+ build(svg){const q=matieres(svg);q.lin('dSans',[[0,'#ff9a4d'],[1,'#e2572b']],1);q.lin('dAvec',[[0,'#38d6c4'],[1,'#22a883']],1);
+  const pt=S('pattern',{id:'dGain',width:3,height:3,patternUnits:'userSpaceOnUse',patternTransform:'rotate(45)'},q.d);S('rect',{width:3,height:3,fill:'#3ddc84','fill-opacity':.16},pt);S('rect',{width:1.1,height:3,fill:'#3ddc84','fill-opacity':.6},pt);
+  const x=this.x=2,w=this.w=G.w-4,bas=TX.xl+TX.s*2.6,h=Math.max(TX.m*1.7,Math.min(TX.m*2.5,(G.h-bas-TX.s*5)/2.7)),libre=Math.max(0,G.h-bas-2*(h+TX.s*1.9)),e=libre/3;let y=TX.s*1.1+e*.55;
+  const barre=(nom,f)=>{txt(svg,x,y,nom,'s',{a:'start'});const by=y+TX.s*.7;S('rect',{x,y:by,width:w,height:h,rx:h*.28,fill:'rgba(255,255,255,.05)'},svg);const b=S('rect',{x,y:by,width:0,height:h,rx:h*.28,fill:f,style:'transition:width 1.4s cubic-bezier(.2,.8,.2,1)'},svg);S('rect',{x,y:by,width:w,height:h*.45,rx:h*.28,fill:'url(#mReflet)',opacity:.6},svg);const t=txt(svg,x+h*.4,by+h*.68,'–','m',{a:'start'});y=by+h+e+TX.s*1.2;return{b,t,by};};
+  this.A=barre('Sans les réglages domotiques','url(#dSans)');this.B=barre('Avec, au même froid','url(#dAvec)');
+  this.gp=S('rect',{x,y:this.B.by,width:0,height:h,rx:h*.28,fill:'url(#dGain)',stroke:'#3ddc84','stroke-width':.5,'stroke-dasharray':'2 1.6',style:'transition:all 1.4s cubic-bezier(.2,.8,.2,1)'},svg);this.tp=txt(svg,x+w,this.B.by-TX.s*.62,'','m',{a:'end',c:'#8df0b8'});
+  const cy=G.h-TX.s*1.7;this.t1=txt(svg,G.w/2,cy,'','xl');this.t2=txt(svg,G.w/2,cy+TX.s*1.4,'','s');},
+ render(){const v=k=>n('v_domo',k),a=v('a'),c=v('c'),d=v('d'),e=v('e'),f=v('f'),hi=v('h'),li=v('i'),k=v('k'),ho=v('l'),re=v('m'),vo=v('j'),pv=v('n'),eu=(x,z=2)=>x==null?'–':(x<0?'−':'+')+nf(Math.abs(x),z),cl=(q,x)=>{K[q].v.classList.toggle('dn',x>0);K[q].v.classList.toggle('up',x<0);};
+  if(c>0){const m=Math.max(c,d||0),wa=this.w*c/m,wb=this.w*(d||0)/m;this.A.b.setAttribute('width',wa.toFixed(2));this.B.b.setAttribute('width',wb.toFixed(2));this.gp.setAttribute('x',(this.x+wb).toFixed(2));this.gp.setAttribute('width',Math.max(0,wa-wb).toFixed(2));countSvg(this.A.t,c,0,' L');countSvg(this.B.t,d,0,' L');this.tp.textContent=f==null?'':(f>=0?'−':'+')+nf(Math.abs(f),0)+' % de propane';}
+  this.t1.textContent=a==null?'–':eu(a)+' €';this.t1.style.fill=a<0?'#ffb08f':'';this.t2.textContent=`depuis le ${g('v_domo','o')||'14/12'}, électricité de la clim déduite`;
+  const val=(q,x,z,u)=>{K[q].v.innerHTML=x==null?'–':eu(x,z)+`<small>${u}</small>`;cl(q,x);};
+  val('hier',hi,2,'€');sub('hier',li!=null?`<b>${eu(li,1)} L</b> de propane gagnés`.replace('+',''):'');val('hiver',k,0,'€');sub('hiver','estimation, novembre à mars');
+  val('hor',ho,2,'€');sub('hor','maison un peu moins chaude');val('reg',re,2,'€');sub('reg','électricité déduite');val('vol',vo,2,'€');sub('vol',`estimé, <b>${pv==null?'–':nf(pv,0)} €</b> par hiver`);K.rien.v.innerHTML='0<small>€</small>';sub('rien','confort et autonomie');
+  $('st').textContent=e==null?'en attente du calcul de bOS':`mesuré sur ${nf(e,0)} jours, marge d'erreur encore large`;}};
 /* ===== AUTONOMIE ===== */
 VUES.auto={t:'Autonomie',acc:['#ffc23d','#38d6c4'],topics:['etat','bilan','v_auto'],
  /* 31/12/2026 : « autoconsommation » de bOS = production ÷ consommation (peut dépasser 100 %) et pluie ÷ eau de ville. Ici : vraie part couverte. */
@@ -678,6 +696,7 @@ if(DEMO){Object.assign(V,{
   v_eau:{a:'214',b:'188',c:'205',d:'126',e:'110',f:'88',g:'78',h:'3480',i:'1950',j:'1530'},
   v_gaz:{a:'4.12',b:'5.36',c:'486',d:'6.1',e:'598',f:'97',g:'102',h:'99',i:'9.6',j:'5.4'},
   v_eco:{a:'1.84',b:'38.2',c:'612',d:'0.42',e:'6.9',f:'148',g:'-152',h:'300',i:'0.320',j:'4.75'},
+  v_domo:{a:'42.10',b:'60',c:'400',d:'340',e:'50',f:'15',g:'12',h:'0.95',i:'1.2',j:'3.2',k:'120',l:'30.10',m:'12.00',n:'10',o:'14/12'},
   v_auto:{a:'73',b:'48',c:'55',d:'142',e:'70',f:'78',g:'88',h:'1530',i:'14.2',j:'46'},
   v_chaud:{a:'52.4',b:'41.2',c:'55',d:'1.62',e:'38',f:'True',g:'False',h:'20.6',i:'21.5',j:'Chauffage'},
   v_clim:{a:'6',b:'21',c:'23',d:'20.4',e:'6.2',f:'2',g:'1',h:'0',i:'1'},
@@ -699,7 +718,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){rendre();
 })();
 </script>
 <script>/* mise à jour automatique : recharge la page quand une nouvelle version est en ligne (voir energie/outils/maj_version.py) */
-(()=>{const MAJ_VERSION='202612311258';const chk=lent=>fetch(new URL('../version.txt',location.href).href+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
+(()=>{const MAJ_VERSION='202612311328';const chk=lent=>fetch(new URL('../version.txt',location.href).href+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
  if(!/^\d{12}$/.test(t)||t<=MAJ_VERSION)return;const u=new URL(location.href);if(u.searchParams.get('maj')===t){if(lent!==1)return;u.searchParams.set('k',Date.now());}u.searchParams.set('maj',t);location.replace(u.href);}).catch(()=>{});
  setTimeout(chk,200);setTimeout(chk,15000);setInterval(chk,3*60000,1);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk();});})();</script>
 </body>
