@@ -104,6 +104,17 @@ body.c0{--u:min(1vw,1.05vh)}body.c0 #kpi{display:none}body.c0 #hero{min-height:0
 /* écran mural */
 .lent .glow,.lent .flk,.lent .wave,.lent .warm,.lent #live.ok{animation:none}.lent #hero,.lent .k{animation:none;opacity:1}
 .lent .flow,.lent .air,.lent .drop,.lent .rise,.lent .smk,.lent .blow,.lent .snowf,.lent .spin{animation-timing-function:steps(12)}
+/* vue Chaudière (31/12/2026) : calques HTML animés par translation / opacité uniquement (fluides même sur l'écran mural) */
+.sc{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none}
+.foy{position:absolute;left:37%;top:25.400%;width:26%;height:28%;border-radius:9%/8%;overflow:hidden;background:radial-gradient(90% 70% at 50% 100%,#1a1620,#0a101e 75%)}
+.foy .lueur{position:absolute;inset:0;background:radial-gradient(75% 85% at 50% 92%,rgba(255,132,40,.75),rgba(255,70,10,.28) 48%,transparent 78%);opacity:0;transition:opacity .9s;will-change:opacity}
+.foy.on .lueur{opacity:1;animation:lueur 1.7s ease-in-out infinite}@keyframes lueur{25%{opacity:.72}50%{opacity:.95}70%{opacity:.66}}
+.foy .fw{position:absolute;left:3%;right:3%;bottom:4%;height:88%;transform-origin:50% 100%;opacity:0;transition:transform 1.6s cubic-bezier(.3,1.2,.5,1),opacity .8s}.foy.on .fw{opacity:1}
+.foy .fl{position:absolute;inset:0;overflow:hidden}.foy .f1{left:-4%;right:-4%}
+.fstrip{display:block;height:100%;width:2400%;animation:fstrip 1.5s steps(24) infinite;animation-play-state:paused;will-change:transform}.f1 .fstrip{animation-duration:2.1s}.foy.on .fstrip{animation-play-state:running}
+@keyframes fstrip{to{transform:translateX(-100%)}}
+.foy .vitre{position:absolute;inset:0;width:100%;height:100%}
+.pompe{position:absolute;left:22.500%;top:61.500%;width:9%;height:9%;border-radius:50%;background:#18243b;border:1.500px solid #c3cddd}.pompe svg{display:block;width:100%;height:100%;animation:spin 1.400s linear infinite paused;will-change:transform}.pompe.on svg{animation-play-state:running}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important}}
 </style>
 <script>if(window.self!==window.top)document.documentElement.classList.add("emb")</script>
@@ -352,41 +363,76 @@ VUES.auto={t:'Autonomie',acc:['#ffc23d','#3ddc84'],topics:['etat','v_auto'],
   $('st').textContent=a!=null?`${nf(a,0)} % du solaire utilisé aujourd'hui`:'en attente des mesures';
  }};
 /* ===== CHAUDIÈRE ===== */
+/* 31/12/2026 : nouveau dessin. Les flammes sont calculées une seule fois (bande d'images), puis défilent par une simple translation :
+   le processeur graphique fait tout, l'écran mural les anime sans ralentir (d'où des classes à part, non coupées par .lent). */
+function flammes(cv,graine,o){const F=24,W=128,H=128;cv.width=F*W;cv.height=H;cv.className='fstrip';const x=cv.getContext('2d');let r=graine;const rnd=()=>(r=(r*16807)%2147483647)/2147483647;
+  const P=[];for(let i=0;i<o.n;i++){const u=(i+.5)/o.n*2-1+(rnd()-.5)*.12;P.push({u,o:rnd(),k:1+Math.floor(rnd()*2.4),s:rnd()*6.28,h:(.5+.5*rnd())*(1-.42*u*u),r:.75+.5*rnd()});}
+  P.sort(()=>rnd()-.5);const col=(t,a)=>{const st=o.c;let i=0;while(i<st.length-2&&t>st[i+1][0])i++;const [a0,c0]=st[i],[a1,c1]=st[i+1],k=clamp((t-a0)/(a1-a0),0,1);return`rgba(${c0.map((c,j)=>Math.round(lerp(c,c1[j],k))).join(',')},${a})`;};
+  for(let f=0;f<F;f++){x.save();x.beginPath();x.rect(f*W,0,W,H);x.clip();x.translate(f*W+W/2,H-7);x.globalCompositeOperation='lighter';const t=f/F;
+    for(const p of P){const l=(t*p.k+p.o)%1,y=-l*p.h*o.h,X=p.u*W*.38*(1-l*.38)+Math.sin(6.283*(l*1.1+t)+p.s)*W*.05*l,R=o.r*p.r*(1-l*.78)*(l<.1?.5+l*5:1),a=o.a*(l<.1?l*10:1)*Math.pow(1-l,.55);
+      x.save();x.translate(X,y);x.scale(1,1.75);const gr=x.createRadialGradient(0,0,0,0,0,R);gr.addColorStop(0,col(l,a));gr.addColorStop(.45,col(l,a*.55));gr.addColorStop(1,col(l,0));x.fillStyle=gr;x.fillRect(-R,-R,2*R,2*R);x.restore();}
+    if(o.b)for(let j=0;j<7;j++){const X=(j/6*2-1)*W*.38,R=9+1.5*Math.sin(6.283*(t*(1+j%2)+j*.31));x.save();x.translate(X,-1);x.scale(1,1.3);const gr=x.createRadialGradient(0,0,0,0,0,R);gr.addColorStop(0,'rgba(90,165,255,.75)');gr.addColorStop(1,'rgba(40,90,255,0)');x.fillStyle=gr;x.fillRect(-R,-R,2*R,2*R);x.restore();}
+    x.restore();}
+  return cv;}
 VUES.chaud={t:'Chaudière',acc:['#ff8a3d','#ff5a1f'],topics:['v_chaud'],
  build(svg){
-  const d=S('defs',{},svg),gp=S('linearGradient',{id:'bx',x1:0,y1:0,x2:0,y2:1},d);S('stop',{offset:0,'stop-color':'#2a3c5e'},gp);S('stop',{offset:1,'stop-color':'#18243b'},gp);
-  S('rect',{x:34,y:18,width:32,height:52,rx:4,fill:'url(#bx)',stroke:'rgba(255,255,255,.25)','stroke-width':.8},svg);
-  S('rect',{x:40,y:46,width:20,height:18,rx:2,fill:'#0d1626',stroke:'rgba(255,255,255,.15)','stroke-width':.6},svg);
-  this.fl=S('g',{transform:'translate(50,63)'},svg);const fg=S('g',{class:'flk'},this.fl);
-  S('path',{d:'M0,-15 C2,-9 7,-7 7,-2 A7,7 0 0 1 -7,-2 C-7,-5 -5,-7 -4,-10 C-3,-7 -2,-6 -1,-5 C-1,-9 0,-12 0,-15 Z',fill:'#ff8a3d'},fg);
-  S('path',{d:'M0,-7 C1,-4 3.5,-3 3.5,-.5 A3.5,3.5 0 0 1 -3.5,-.5 C-3.5,-2 -2,-3 -1.5,-5 C-1,-3.5 0,-3 0,-7 Z',fill:'#ffd36b'},fg);
-  this.disp=S('text',{x:50,y:32,'text-anchor':'middle',class:'val2'},svg);S('text',{x:50,y:38,'text-anchor':'middle',class:'lbl'},svg).textContent='modulation';
-  /* tuyaux */
-  const pipe=(x,col,dir)=>{S('path',{d:`M${x},18 V8 H${x<50?8:92}`,fill:'none',stroke:'rgba(255,255,255,.1)','stroke-width':3,'stroke-linejoin':'round'},svg);
-    return S('path',{d:dir>0?`M${x},18 V8 H${x<50?8:92}`:`M${x<50?8:92},8 H${x} V18`,class:'flow',stroke:col,'stroke-width':3,'stroke-linejoin':'round'},svg);};
-  /* départ à droite, retour à gauche (choix de Jonathan 19/12/2026) */
-  this.pD=pipe(58,'#ff5a5a',1);this.pR=pipe(42,'#5ab4ff',-1);
-  this.tD=S('text',{x:92,y:16,'text-anchor':'end',class:'val2'},svg);S('text',{x:92,y:20.5,'text-anchor':'end',class:'lbl'},svg).textContent='départ';
-  this.tR=S('text',{x:8,y:16,class:'val2'},svg);S('text',{x:8,y:20.5,class:'lbl'},svg).textContent='retour';
+  const d=S('defs',{},svg);const lin=(id,st,v=1)=>{const q=S('linearGradient',{id,x1:0,y1:0,x2:v?0:1,y2:v?1:0},d);st.forEach(([o,c])=>S('stop',{offset:o,'stop-color':c},q));};
+  lin('bCorps',[[0,'#fbfcfe'],[.55,'#dfe6f0'],[1,'#b4c0d3']]);lin('bBord',[[0,'rgba(255,255,255,.9)'],[1,'rgba(120,138,170,.55)']]);lin('bCuivre',[[0,'#8d9ab0'],[.5,'#dfe6f0'],[1,'#7b889e']],0);
+  const txt=(x,y,cl,t,an='middle')=>{const e=S('text',{x,y,'text-anchor':an,class:cl},svg);if(t!=null)e.textContent=t;return e;};
+  /* fumée et conduit */
+  this.fum=S('g',{},svg);for(let i=0;i<3;i++)S('circle',{cx:50+(i-1)*1.2,cy:3,r:2.1,fill:'rgba(214,226,246,.55)',class:'smk',style:`animation-delay:${i*1.13}s`},this.fum);
+  S('rect',{x:46,y:3,width:8,height:7,fill:'url(#bCuivre)'},svg);S('rect',{x:44.6,y:2.2,width:10.8,height:2.2,rx:1,fill:'#c3cddd'},svg);
+  /* tuyaux : départ à droite, retour à gauche (choix de Jonathan 19/12/2026) */
+  const tuyau=(dd,col)=>{S('path',{d:dd,fill:'none',stroke:'#0c1526','stroke-width':4.6,'stroke-linejoin':'round'},svg);const b=S('path',{d:dd,fill:'none',stroke:col,'stroke-width':3.4,'stroke-linejoin':'round',opacity:.38,style:'transition:opacity .8s'},svg);
+    const f=S('path',{d:dd,class:'flow',stroke:'#fff','stroke-width':1.3,'stroke-linejoin':'round'},svg);return{b,f};};
+  this.pD=tuyau('M58,58 V66 H88 V84 H75','#ff5a4d');this.pR=tuyau('M25,84 H12 V66 H42 V58','#4aa8ff');
+  /* radiateur */
+  this.cal=S('g',{},svg);for(let i=0;i<5;i++)S('path',{d:`M${32+i*9},72 q-1.6,-2 0,-4 q1.6,-2 0,-4`,class:'rise',fill:'none',stroke:'#ff9a5c','stroke-width':1.1,'stroke-linecap':'round',style:`animation-delay:${(i*.53)%2.6}s`},this.cal);
+  this.rad=S('g',{style:'transition:fill 1.5s'},svg);for(let i=0;i<9;i++)S('rect',{x:25.6+i*5.5,y:74,width:4.6,height:20,rx:2.1},this.rad);
+  for(let i=0;i<9;i++)S('rect',{x:26.5+i*5.5,y:75.6,width:.9,height:16.6,rx:.45,fill:'rgba(255,255,255,.28)'},svg);
+  S('rect',{x:24.6,y:76.4,width:50.8,height:1.5,rx:.7,fill:'rgba(255,255,255,.14)'},svg);S('rect',{x:24.6,y:90.2,width:50.8,height:1.5,rx:.7,fill:'rgba(0,0,0,.2)'},svg);
+  this.tRad=txt(50,86.2,'val2');this.tRad.style.cssText='paint-order:stroke;stroke:rgba(20,16,24,.45);stroke-width:1px;font-size:4.8px';
+  /* chaudière */
+  S('rect',{x:31.5,y:10.5,width:38,height:50,rx:5,fill:'rgba(4,10,24,.45)'},svg);S('rect',{x:31,y:9,width:38,height:50,rx:5,fill:'url(#bCorps)',stroke:'url(#bBord)','stroke-width':.6},svg);
+  S('rect',{x:35,y:12.4,width:30,height:9.4,rx:2.2,fill:'#101b30',stroke:'rgba(40,58,92,.7)','stroke-width':.5},svg);
+  this.led=S('circle',{cx:39,cy:17.1,r:1.15,fill:'#6b7a94'},svg);this.disp=txt(51.4,19,'val2');
+  S('rect',{x:36,y:24.4,width:28,height:30,rx:3.4,fill:'#8996ac'},svg);
+  /* pastilles départ / retour */
+  this.tD=txt(84,54,'val');txt(84,60,'lbl','départ');this.tR=txt(16,54,'val');txt(16,60,'lbl','retour');
   /* manomètre */
-  const pg=S('g',{transform:'translate(16,62)'},svg);S('circle',{r:10,fill:'#18243b',stroke:'rgba(255,255,255,.3)','stroke-width':.8},pg);
+  const pg=S('g',{transform:'translate(16,20)'},svg);S('circle',{r:11,fill:'#101b30',stroke:'#c3cddd','stroke-width':1.3},pg);
   const pol=(a,r)=>[r*Math.cos(a*Math.PI/180),r*Math.sin(a*Math.PI/180)];const ang=v=>135+clamp(v,0,3)/3*270;
-  const arc=(a,b,col)=>{const p=pol(ang(a),8),q=pol(ang(b),8);S('path',{d:`M${p[0]},${p[1]} A8,8 0 ${ang(b)-ang(a)>180?1:0} 1 ${q[0]},${q[1]}`,fill:'none',stroke:col,'stroke-width':1.6},pg);};
+  const arc=(a,b,col)=>{const p=pol(ang(a),8.3),q=pol(ang(b),8.3);S('path',{d:`M${p[0]},${p[1]} A8.3,8.3 0 ${ang(b)-ang(a)>180?1:0} 1 ${q[0]},${q[1]}`,fill:'none',stroke:col,'stroke-width':1.7},pg);};
   arc(0,1,'#ff6b6b');arc(1,2.2,'#3ddc84');arc(2.2,3,'#ffc04d');
-  const nd=S('line',{x1:0,y1:0,x2:6.5,y2:0,stroke:'#fff','stroke-width':1,'stroke-linecap':'round',style:'transition:transform 1.4s cubic-bezier(.3,1.3,.5,1)'},pg);S('circle',{r:1.3,fill:'#fff'},pg);
-  this.pr=v=>nd.style.transform=`rotate(${ang(v??0)}deg)`;this.tP=S('text',{x:16,y:80,'text-anchor':'middle',class:'val2'},svg);S('text',{x:16,y:84.5,'text-anchor':'middle',class:'lbl'},svg).textContent='pression';
+  for(let i=0;i<=6;i++){const a=pol(ang(i/2),6.9),b=pol(ang(i/2),i%2?6.3:5.7);S('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:'rgba(255,255,255,.5)','stroke-width':.5},pg);}
+  const nd=S('line',{x1:-1.8,y1:0,x2:6.6,y2:0,stroke:'#fff','stroke-width':1,'stroke-linecap':'round',style:'transition:transform 1.4s cubic-bezier(.3,1.3,.5,1)'},pg);S('circle',{r:1.5,fill:'#fff'},pg);
+  this.pr=v=>nd.style.transform=`rotate(${ang(v??0)}deg)`;this.tP=txt(16,38,'val2');txt(16,43,'lbl','pression');
   /* eau chaude */
-  const tp=S('g',{transform:'translate(84,62)'},svg);S('path',{d:'M-6,-6 H3 Q6,-6 6,-3 V2 H3 V-2 Q3,-3 2,-3 H-6 Z',fill:'#cfd8e8'},tp);
-  this.ecs=S('path',{d:'M4.5,4 q-1,2 0,3.5 q1,1.5 0,3',fill:'none',stroke:'#ff8a3d','stroke-width':1,class:'glow'},tp);
-  this.tE=S('text',{x:95,y:80,'text-anchor':'end',class:'lbl'},svg);
+  this.rob=S('g',{transform:'translate(83,20)',style:'transition:opacity .6s'},svg);
+  S('path',{d:'M-9,-4 H1 Q7.5,-4 7.5,2.5 V4.5 H3.3 V2.5 Q3.3,.2 1,.2 H-9 Z',fill:'url(#bCorps)'},this.rob);S('rect',{x:-10.4,y:-5.4,width:2.2,height:7,rx:.8,fill:'#8d9ab0'},this.rob);S('rect',{x:-3.4,y:-8,width:1.8,height:4,fill:'#8d9ab0'},this.rob);S('rect',{x:-6.2,y:-9.4,width:7.4,height:2,rx:1,fill:'#dfe6f0'},this.rob);
+  this.ecs=S('path',{d:'M5.4,6 V13',stroke:'#7cc4ff','stroke-width':2,class:'flow',style:'animation-duration:1s'},this.rob);
+  txt(84,38,'val2','Eau chaude').style.fontSize='4.6px';this.tE=txt(84,43,'lbl');
+  /* calques animés par le processeur graphique : carré de 100 × 100 superposé au dessin */
+  const sc=H('div','sc',$('hero'));const cal=()=>{const h=$('hero'),c=Math.min(h.clientWidth,h.clientHeight);sc.style.width=sc.style.height=c+'px';};cal();addEventListener('resize',()=>setTimeout(cal,60));setTimeout(cal,300);
+  const foy=H('div','foy',sc);H('div','lueur',foy);this.fw=H('div','fw',foy);
+  const a=H('div','fl f1',this.fw),b=H('div','fl f2',this.fw);
+  a.appendChild(flammes(document.createElement('canvas'),4711,{n:32,h:128,r:25,a:.42,c:[[0,[255,120,30]],[.5,[235,62,14]],[1,[120,16,6]]]}));
+  b.appendChild(flammes(document.createElement('canvas'),977,{n:28,h:112,r:17,a:.6,b:1,c:[[0,[255,214,120]],[.35,[255,160,44]],[.75,[255,92,20]],[1,[190,34,8]]]}));
+  const s2=S('svg',{viewBox:'0 0 26 28',class:'vitre'},foy);this.serp=S('path',{d:'M-1,3.2 H21.6 a2,2 0 0 1 0,4 H4.4',fill:'none','stroke-width':1.9,'stroke-linecap':'round',style:'transition:stroke 1.5s'},s2);
+  S('rect',{x:2,y:25.9,width:22,height:2.1,rx:.8,fill:'#5f6d86'},s2);for(let i=0;i<7;i++)S('circle',{cx:4.6+i*2.8,cy:26.7,r:.42,fill:'#1b2740'},s2);
+  S('path',{d:'M0,0 H11 L3,28 H0 Z',fill:'rgba(255,255,255,.055)'},s2);
+  this.foy=foy;const po=H('div','pompe',sc);this.po=po;po.innerHTML='<svg viewBox="0 0 24 24"><g fill="#dfe6f0"><path d="M12 11C11 6 14 3 17 5c-1 2-3 4-5 6z"/><path d="M13 12.500c5-1 8 2 6 5-2-1-4-3-6-5z"/><path d="M11.500 13c1 5-2 8-5 6 1-2 3-4 5-6z"/><path d="M11 11.500c-5 1-8-2-6-5 2 1 4 3 6 5z"/></g><circle cx="12" cy="12" r="2" fill="#4aa8ff"/></svg>';
   card('etat','État',{});card('piece','Pièce de vie',{meter:true});card('dt','Écart départ / retour',{});card('mod','Modulation',{meter:true});},
  render(){
   const a=n('v_chaud','a'),b=n('v_chaud','b'),c=n('v_chaud','c'),d=n('v_chaud','d'),e=n('v_chaud','e'),f=vrai(g('v_chaud','f')),ecs=vrai(g('v_chaud','g')),h=n('v_chaud','h'),i=n('v_chaud','i'),j=g('v_chaud','j');
-  this.fl.style.opacity=f?1:.12;this.fl.setAttribute('transform',`translate(50,63) scale(${f?(.7+.5*clamp((e||0)/100,0,1)).toFixed(2):.7})`);
+  const mo=clamp((e||0)/100,0,1);this.foy.classList.toggle('on',f);this.fw.style.transform=`scale(${(.9+.16*mo).toFixed(2)},${f?(.6+.4*Math.sqrt(mo)).toFixed(2):.05})`;
+  this.led.setAttribute('fill',f?'#ff9a3d':'#3ddc84');this.fum.style.opacity=f?1:0;
   countSvg(this.disp,f?e:0,0,' %');countSvg(this.tD,a,1,'°');countSvg(this.tR,b,1,'°');countSvg(this.tP,d,2,' bar');this.pr(d);
-  const circ=f||(a!=null&&b!=null&&a-b>2);speed(this.pD,circ?(a||40):0,70);speed(this.pR,circ?(a||40):0,70);
-  /* l'animation 'glow' anime l'opacité et passe par-dessus le style : on la retire quand il n'y a pas d'eau chaude, sinon le filet d'eau clignote quand même */
-  this.ecs.setAttribute('class',ecs?'glow':'');this.ecs.style.opacity=ecs?1:0;this.tE.textContent=ecs?'eau chaude en cours':'eau chaude : boiler';
+  const circ=!ecs&&(f||(a!=null&&b!=null&&a-b>2));speed(this.pD.f,circ?(a||40):0,70);speed(this.pR.f,circ?(a||40):0,70);[this.pD,this.pR].forEach(p=>{p.f.style.opacity=circ?.85:0;p.b.setAttribute('opacity',circ?.95:.4);});this.po.classList.toggle('on',circ);
+  /* couleur du radiateur et de l'échangeur selon la température de l'eau */
+  const eau=(t,bas,haut)=>{const k=clamp(((t??bas)-bas)/(haut-bas),0,1),q=[[52,70,108],[196,92,66],[255,98,48]],m=k*2,u=Math.min(1,Math.floor(m));return`rgb(${q[u].map((v,w)=>Math.round(lerp(v,q[u+1][w],m-u))).join(',')})`;};
+  const moy=a!=null&&b!=null?(a+b)/2:null;this.rad.style.fill=eau(moy,24,58);this.serp.style.stroke=eau(a,24,58);this.cal.style.opacity=circ&&moy>32?1:0;this.tRad.textContent=moy==null?'':(moy>32?'radiateurs '+nf(moy,0)+'°':'radiateurs froids');
+  this.ecs.style.opacity=ecs?1:0;this.rob.style.opacity=ecs?1:.5;this.tE.textContent=ecs?'en cours':'boiler';
   K.etat.v.classList.add('txt');K.etat.v.textContent=j?String(j).replace(/^\[\[|\]\]$/g,'').replace(/^S\.\d+\s*/,''):'–';sub('etat',f?'<b style="color:#ffb347">flamme allumée</b>':'flamme éteinte');
   count(K.piece.v,h,1,'°C');sub('piece',i!=null?`consigne <b>${nf(i,1)} °C</b>`:'');meter('piece',h!=null&&i?h/i*100:null,h!=null&&i&&h>=i?'linear-gradient(90deg,#1fae6a,#3ddc84)':'linear-gradient(90deg,#3f7fd8,#5ab4ff)');
   count(K.dt.v,a!=null&&b!=null?a-b:null,1,'°C');sub('dt',a!=null?`départ <b>${nf(a,1)}°</b> · retour <b>${nf(b,1)}°</b>`:'');
@@ -679,7 +725,7 @@ if(DEMO){Object.assign(V,{
   v_h_pv:{a:'7.2',b:'3.1',c:'9.8',d:'5.5',e:'1.2',f:'6.7',g:'8.1'},v_h_maison:{a:'15.3',b:'12.1',c:'14.8',d:'18.2',e:'13.3',f:'16.1',g:'12.9'},v_h_eau:{a:'188',b:'240',c:'176',d:'205',e:'260',f:'190',g:'150'},v_h_gaz:{a:'6.1',b:'5.4',c:'7.2',d:'6.6',e:'4.9',f:'5.8',g:'6.4'},v_h_voiture:{a:'0',b:'21',c:'11',d:'0',e:'32',f:'8',g:'0'},
   v_sante:{a:'True',b:'0',c:'1.62',d:'True',e:'12',f:'39.7',g:'3.6',h:'16/12/2026 16:40',i:'True',j:'31'},
   v_climat:{a:'20.6',b:'19.4',c:'18.7',d:'21.3',e:'5.4',f:'21.5',g:'Automatic',h:'Winter',i:'6',j:'True'}});
-  if(VUE==='ve')V.etat.ve='3680';T=Date.now();}
+  if(VUE==='ve')V.etat.ve='3680';(Q.get('d')||'').split(',').forEach(p=>{const [k,v]=p.split(':');if(v!=null&&V['v_'+VUE])V['v_'+VUE][k]=v;});T=Date.now();}
 /* taille de la tuile : plus elle est basse, moins on affiche de cartes (les commandes bOS sont en dessous) */
 function taille(){const r=innerHeight/Math.max(1,innerWidth);document.body.classList.toggle('c0',r<.95);document.body.classList.toggle('c2',r>=.95&&r<1.3);}
 addEventListener('resize',taille);taille();
@@ -688,7 +734,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){rendre();
 })();
 </script>
 <script>/* mise à jour automatique : recharge la page quand une nouvelle version est en ligne (voir energie/outils/maj_version.py) */
-(()=>{const MAJ_VERSION='202612302132';const chk=lent=>fetch(new URL('../version.txt',location.href).href+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
+(()=>{const MAJ_VERSION='202612310719';const chk=lent=>fetch(new URL('../version.txt',location.href).href+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
  if(!/^\d{12}$/.test(t)||t<=MAJ_VERSION)return;const u=new URL(location.href);if(u.searchParams.get('maj')===t){if(lent!==1)return;u.searchParams.set('k',Date.now());}u.searchParams.set('maj',t);location.replace(u.href);}).catch(()=>{});
  setTimeout(chk,200);setTimeout(chk,15000);setInterval(chk,3*60000,1);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk();});})();</script>
 </body>
