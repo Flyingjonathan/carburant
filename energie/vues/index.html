@@ -349,7 +349,7 @@ VUES.domo={t:'Domotique',acc:['#38d6c4','#3ddc84'],topics:['v_domo'],
   this.A=barre('Sans les réglages domotiques','url(#dSans)');this.B=barre('Avec, au même froid','url(#dAvec)');
   this.gp=S('rect',{x,y:this.B.by,width:0,height:h,rx:h*.28,fill:'url(#dGain)',stroke:'#3ddc84','stroke-width':.5,'stroke-dasharray':'2 1.6',style:'transition:all 1.4s cubic-bezier(.2,.8,.2,1)'},svg);this.tp=txt(svg,x+w,this.B.by-TX.s*.62,'','m',{a:'end',c:'#8df0b8'});
   const cy=G.h-TX.s*1.7;this.t1=txt(svg,G.w/2,cy,'','xl');this.t2=txt(svg,G.w/2,cy+TX.s*1.4,'','s');},
- render(){const v=k=>n('v_domo',k),a=v('a'),c=v('c'),d=v('d'),e=v('e'),f=v('f'),hi=v('h'),li=v('i'),k=v('k'),ho=v('l'),re=v('m'),vo=v('j'),pv=v('n'),eu=(x,z=2)=>x==null?'–':(x<0?'−':'+')+nf(Math.abs(x),z),cl=(q,x)=>{K[q].v.classList.toggle('dn',x>0);K[q].v.classList.toggle('up',x<0);};
+ render(){const v=k=>n('v_domo',k),a=v('a'),c=v('c'),d=v('d'),e=v('e'),f=v('f'),hi=v('h'),li=v('i'),k=v('k'),ho=v('l'),re=a==null||ho==null?null:a-ho,vo=v('j'),pv=vo==null||!e?null:vo/e*151,eu=(x,z=2)=>x==null?'–':(x<0?'−':'+')+nf(Math.abs(x),z),cl=(q,x)=>{K[q].v.classList.toggle('dn',x>0);K[q].v.classList.toggle('up',x<0);};
   if(c>0){const m=Math.max(c,d||0),wa=this.w*c/m,wb=this.w*(d||0)/m;this.A.b.setAttribute('width',wa.toFixed(2));this.B.b.setAttribute('width',wb.toFixed(2));this.gp.setAttribute('x',(this.x+wb).toFixed(2));this.gp.setAttribute('width',Math.max(0,wa-wb).toFixed(2));countSvg(this.A.t,c,0,' L');countSvg(this.B.t,d,0,' L');this.tp.textContent=f==null?'':(f>=0?'−':'+')+nf(Math.abs(f),0)+' % de propane';}
   this.t1.textContent=a==null?'–':eu(a)+' €';this.t1.style.fill=a<0?'#ffb08f':'';this.t2.textContent=`depuis le ${g('v_domo','o')||'14/12'}, électricité de la clim déduite`;
   const val=(q,x,z,u)=>{K[q].v.innerHTML=x==null?'–':eu(x,z)+`<small>${u}</small>`;cl(q,x);};
@@ -696,7 +696,7 @@ if(DEMO){Object.assign(V,{
   v_eau:{a:'214',b:'188',c:'205',d:'126',e:'110',f:'88',g:'78',h:'3480',i:'1950',j:'1530'},
   v_gaz:{a:'4.12',b:'5.36',c:'486',d:'6.1',e:'598',f:'97',g:'102',h:'99',i:'9.6',j:'5.4'},
   v_eco:{a:'1.84',b:'38.2',c:'612',d:'0.42',e:'6.9',f:'148',g:'-152',h:'300',i:'0.320',j:'4.75'},
-  v_domo:{a:'42.10',b:'60',c:'400',d:'340',e:'50',f:'15',g:'12',h:'0.95',i:'1.2',j:'3.2',k:'120',l:'30.10',m:'12.00',n:'10',o:'14/12'},
+  v_domo:{a:'42.10',b:'60',c:'400',d:'340',e:'50',f:'15',g:'12',h:'0.95',i:'1.2',j:'3.2',k:'120',l:'30.10',o:'14/12'},
   v_auto:{a:'73',b:'48',c:'55',d:'142',e:'70',f:'78',g:'88',h:'1530',i:'14.2',j:'46'},
   v_chaud:{a:'52.4',b:'41.2',c:'55',d:'1.62',e:'38',f:'True',g:'False',h:'20.6',i:'21.5',j:'Chauffage'},
   v_clim:{a:'6',b:'21',c:'23',d:'20.4',e:'6.2',f:'2',g:'1',h:'0',i:'1'},
@@ -718,7 +718,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){rendre();
 })();
 </script>
 <script>/* mise à jour automatique : recharge la page quand une nouvelle version est en ligne (voir energie/outils/maj_version.py) */
-(()=>{const MAJ_VERSION='202612311328';const chk=lent=>fetch(new URL('../version.txt',location.href).href+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
+(()=>{const MAJ_VERSION='202612311329';const chk=lent=>fetch(new URL('../version.txt',location.href).href+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
  if(!/^\d{12}$/.test(t)||t<=MAJ_VERSION)return;const u=new URL(location.href);if(u.searchParams.get('maj')===t){if(lent!==1)return;u.searchParams.set('k',Date.now());}u.searchParams.set('maj',t);location.replace(u.href);}).catch(()=>{});
  setTimeout(chk,200);setTimeout(chk,15000);setInterval(chk,3*60000,1);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk();});})();</script>
 </body>
