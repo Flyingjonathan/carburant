@@ -110,7 +110,7 @@ html:not(.lent) body.c0{--u:min(1vw,1.05vh)}body.c0 #kpi{display:none}body.c0 #h
 .lent .glow,.lent .flk,.lent .wave,.lent .warm,.lent #live.ok{animation:none}.lent #hero,.lent .k{animation:none;opacity:1}
 .lent .flow,.lent .air{animation-timing-function:steps(10)}.lent .rise,.lent .smk{animation-timing-function:steps(8);animation-duration:3s}.lent .drop,.lent .blow,.lent .snowf,.lent .spin{animation-timing-function:steps(12)}
 /* vue Chaudière (31/12/2026) : calques HTML animés par translation / opacité uniquement (fluides même sur l'écran mural) */
-.sc{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none}
+.mvt{will-change:transform;pointer-events:none}.sc{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none}
 .foy{position:absolute;left:37%;top:25.400%;width:26%;height:28%;border-radius:9%/8%;overflow:hidden;background:radial-gradient(90% 70% at 50% 100%,#1a1620,#0a101e 75%)}
 .foy .lueur{position:absolute;inset:0;background:radial-gradient(75% 85% at 50% 92%,rgba(255,132,40,.75),rgba(255,70,10,.28) 48%,transparent 78%);opacity:0;transition:opacity .9s;will-change:opacity}
 .foy.on .lueur{opacity:1;animation:lueur 1.7s ease-in-out infinite}@keyframes lueur{25%{opacity:.72}50%{opacity:.95}70%{opacity:.66}}
@@ -185,7 +185,7 @@ function hist7(id,tp,auj){const k=K[id];if(!k)return;const v=['g','f','e','d','c
 /* anneau animé */
 function ring(g,cx,cy,r,w,col){S('circle',{cx,cy,r,fill:'none',stroke:'rgba(255,255,255,.08)','stroke-width':w},g);
   const c=S('circle',{cx,cy,r,fill:'none',stroke:col,'stroke-width':w,'stroke-linecap':'round','stroke-dasharray':`0 ${2*Math.PI*r}`,transform:`rotate(-90 ${cx} ${cy})`,style:'transition:stroke-dasharray 1.4s cubic-bezier(.2,.8,.2,1)'},g);
-  return p=>{const L=2*Math.PI*r,v=clamp(p??0,0,100)/100*L;c.setAttribute('stroke-dasharray',`${v.toFixed(2)} ${L.toFixed(2)}`);};}
+  return p=>{const L=2*Math.PI*r,v=clamp(p??0,0,100)/100*L;c.setAttribute('stroke-dasharray',`${v.toFixed(2)} ${L.toFixed(2)}`);c.style.opacity=v<L*.004?0:1;};}
 /* vague animée dans un rectangle (citernes) */
 function waves(g,x,y,w,h,col1,col2){const p1=S('path',{fill:col1},g),p2=S('path',{fill:col2},g);let lv=0,tgt=0,ph=Math.random()*6;
   const wv=(ph,a,yy)=>{let d=`M${x-2},${yy}`;for(let i=0;i<=20;i++){const xx=x+w*i/20;d+=` L${xx.toFixed(2)},${(yy+Math.sin(i/20*Math.PI*3+ph)*a).toFixed(2)}`;}return d+` L${x+w+2},${y+h+2} L${x-2},${y+h+2} Z`;};
@@ -361,7 +361,7 @@ function flammes(cv,graine,o){const F=24,W=128,H=128;cv.width=F*W;cv.height=H;cv
       x.save();x.translate(X,y);x.scale(1,1.75);const gr=x.createRadialGradient(0,0,0,0,0,R);gr.addColorStop(0,col(l,a));gr.addColorStop(.45,col(l,a*.55));gr.addColorStop(1,col(l,0));x.fillStyle=gr;x.fillRect(-R,-R,2*R,2*R);x.restore();}
     if(o.b)for(let j=0;j<7;j++){const X=(j/6*2-1)*W*.38,R=9+1.5*Math.sin(6.283*(t*(1+j%2)+j*.31));x.save();x.translate(X,-1);x.scale(1,1.3);const gr=x.createRadialGradient(0,0,0,0,0,R);gr.addColorStop(0,'rgba(90,165,255,.75)');gr.addColorStop(1,'rgba(40,90,255,0)');x.fillStyle=gr;x.fillRect(-R,-R,2*R,2*R);x.restore();}
     x.restore();}
-  return cv;}
+  const im=new Image();im.alt='';im.className='fstrip';im.src=cv.toDataURL();cv.width=cv.height=1;return im;}
 VUES.chaud={t:'Chaudière',acc:['#ff8a3d','#ff5a1f'],topics:['v_chaud'],
  cartes(){card('etat','État',{});card('piece','Pièce de vie',{meter:true});card('dt','Écart départ / retour',{});card('mod','Modulation',{meter:true});},
  build(svg0){const svg=S('g',{transform:`translate(${(G.w-100)/2},${(G.h-100)/2})`},svg0);
@@ -374,7 +374,7 @@ VUES.chaud={t:'Chaudière',acc:['#ff8a3d','#ff5a1f'],topics:['v_chaud'],
   /* tuyaux : départ à droite, retour à gauche (choix de Jonathan 19/12/2026) */
   const tuyau=(dd,col)=>{S('path',{d:dd,fill:'none',stroke:'#0c1526','stroke-width':4.6,'stroke-linejoin':'round'},svg);const b=S('path',{d:dd,fill:'none',stroke:col,'stroke-width':3.4,'stroke-linejoin':'round',opacity:.38,style:'transition:opacity .8s'},svg);
     const f=S('path',{d:dd,class:'flow',stroke:'#fff','stroke-width':1.3,'stroke-linejoin':'round'},svg);return{b,f};};
-  this.pD=tuyau('M58,58 V66 H88 V84 H75','#ff5a4d');this.pR=tuyau('M25,84 H12 V66 H42 V58','#4aa8ff');
+  this.pD=tuyau('M58,60 V66 H88 V84 H75','#ff5a4d');this.pR=tuyau('M25,84 H12 V66 H42 V60','#4aa8ff');
   /* radiateur */
   this.cal=S('g',{},svg);for(let i=0;i<5;i++)S('path',{d:`M${32+i*9},72 q-1.6,-2 0,-4 q1.6,-2 0,-4`,class:'rise',fill:'none',stroke:'#ff9a5c','stroke-width':1.1,'stroke-linecap':'round',style:`animation-delay:${(i*.53)%2.6}s`},this.cal);
   this.rad=S('g',{style:'transition:fill 1.5s'},svg);for(let i=0;i<9;i++)S('rect',{x:25.6+i*5.5,y:74,width:4.6,height:20,rx:2.1},this.rad);
@@ -401,6 +401,8 @@ VUES.chaud={t:'Chaudière',acc:['#ff8a3d','#ff5a1f'],topics:['v_chaud'],
   S('path',{d:'M-9,-4 H1 Q7.5,-4 7.5,2.5 V4.5 H3.3 V2.5 Q3.3,.2 1,.2 H-9 Z',fill:'url(#bCorps)'},this.rob);S('rect',{x:-10.4,y:-5.4,width:2.2,height:7,rx:.8,fill:'#8d9ab0'},this.rob);S('rect',{x:-3.4,y:-8,width:1.8,height:4,fill:'#8d9ab0'},this.rob);S('rect',{x:-6.2,y:-9.4,width:7.4,height:2,rx:1,fill:'#dfe6f0'},this.rob);
   this.ecs=S('path',{d:'M5.4,6 V13',stroke:'#7cc4ff','stroke-width':2,class:'flow',style:'animation-duration:1s'},this.rob);
   this.tEv=tx(84,37.5,'m','');this.tE=tx(84,37.5+TX.s*1.25,'s','eau chaude');
+  /* ce qui défile est sur son propre calque : seul ce calque léger est redessiné */
+  const sv=S('svg',{viewBox:`0 0 ${G.w.toFixed(2)} ${G.h.toFixed(2)}`,class:'mvt'},$('hero')),gm=S('g',{transform:`translate(${(G.w-100)/2},${(G.h-100)/2})`},sv);[this.pD.f,this.pR.f,this.cal].forEach(q=>gm.appendChild(q));
   /* calques animés par le processeur graphique : carré de 100 × 100 superposé au dessin */
   const sc=H('div','sc',$('hero'));sc.style.width=sc.style.height=G.k*100+'px';
   const foy=H('div','foy',sc);H('div','lueur',foy);this.fw=H('div','fw',foy);
@@ -694,7 +696,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){rendre();
 })();
 </script>
 <script>/* mise à jour automatique : recharge la page quand une nouvelle version est en ligne (voir energie/outils/maj_version.py) */
-(()=>{const MAJ_VERSION='202612310735';const chk=lent=>fetch(new URL('../version.txt',location.href).href+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
+(()=>{const MAJ_VERSION='202612310737';const chk=lent=>fetch(new URL('../version.txt',location.href).href+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
  if(!/^\d{12}$/.test(t)||t<=MAJ_VERSION)return;const u=new URL(location.href);if(u.searchParams.get('maj')===t){if(lent!==1)return;u.searchParams.set('k',Date.now());}u.searchParams.set('maj',t);location.replace(u.href);}).catch(()=>{});
  setTimeout(chk,200);setTimeout(chk,15000);setInterval(chk,3*60000,1);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk();});})();</script>
 </body>
