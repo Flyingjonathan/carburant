@@ -1,5 +1,6 @@
 """Toutes les 30 minutes (GitHub Actions) :
- 1. prévision solaire Open-Meteo pour le toit (35°, 200°), gardée « de la veille » et « du jour même » pour chaque heure ;
+ 1. prévision solaire de la maison (5 modèles météo + solaire.py, calage.json), en kWh par heure, gardée « de la veille » (p1) et « du jour même » (p0) ;
+    l'ancienne irradiation 35°/200° (g0, g1, ga) reste relevée comme secours ;
  2. production PV du jour lue sur le serveur MQTT (message retenu maison/energie/etat, compteur pvj),
     répartie heure par heure.
 Uniquement de la production : aucune donnée de consommation n'est écrite ici.
@@ -7,6 +8,7 @@ Usage : python suivi.py <dossier de la branche donnees>"""
 import json, os, sys, ssl, time, urllib.request, datetime as dt
 from zoneinfo import ZoneInfo
 TZ = ZoneInfo('Europe/Brussels'); LAT, LON, TILT, AZ = 50.69, 5.25, 35, 20
+ICI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, ICI)
 OUT = os.path.join(sys.argv[1] if len(sys.argv) > 1 else 'd', 'energie'); os.makedirs(OUT, exist_ok=True)
 now_utc = dt.datetime.now(dt.timezone.utc); now_loc = now_utc.astimezone(TZ)
 def load(name, default):
@@ -18,7 +20,18 @@ def loc2utc(s): return dt.datetime.fromisoformat(s).replace(tzinfo=TZ).astimezon
 url = (f"https://api.open-meteo.com/v1/forecast?latitude={LAT}&longitude={LON}"
        f"&hourly=global_tilted_irradiance,temperature_2m,cloud_cover&tilt={TILT}&azimuth={AZ}"
        f"&timezone=Europe%2FBrussels&past_days=2&forecast_days=4")
-P = None
+P = None; GU = {}
+try:
+    import numpy as np, solaire as SO
+    TOIT = json.load(open(os.path.join(ICI, '..', 'donnees', 'calage.json')))['modele']['toit']
+    u = (f"https://api.open-meteo.com/v1/forecast?latitude={SO.LAT}&longitude={SO.LON}&timeformat=unixtime&timezone=UTC&past_days=2&forecast_days=4"
+         f"&models={','.join(SO.MODELES)}&hourly={','.join(SO.VARS)}")
+    with urllib.request.urlopen(u, timeout=90) as r: m = json.load(r)['hourly']
+    W = [np.nanmean(np.array([m[f'{v}_{k}'] for k in SO.MODELES if f'{v}_{k}' in m], float), 0) for v in SO.VARS]
+    for t, g in zip(m['time'], SO.utile(TOIT, np.array(m['time'], float), *W)):
+        if g == g: GU[dt.datetime.fromtimestamp(t - 3600, dt.timezone.utc).astimezone(TZ).strftime('%Y-%m-%dT%H:00')] = round(float(g), 1)
+    print('modèle maison :', len(GU), 'heures')
+except Exception as e: print('modèle maison absent :', type(e).__name__, e)
 for i in range(3):
     try:
         with urllib.request.urlopen(url, timeout=60) as r: P = json.load(r); break
@@ -30,12 +43,16 @@ if P:
     # clé = heure de DÉBUT (l'horodatage Open-Meteo marque la fin de l'heure moyennée)
     starts = [(dt.datetime.fromisoformat(t) - dt.timedelta(hours=1)).strftime('%Y-%m-%dT%H:00') for t in h['time']]
     save('prevision.json', {'genere': now_utc.strftime('%Y-%m-%dT%H:%MZ'), 'debut_heure': starts,
-                            'g': h['global_tilted_irradiance'], 't': h['temperature_2m'], 'nuages': h.get('cloud_cover')})
+                            'g': h['global_tilted_irradiance'], 't': h['temperature_2m'], 'nuages': h.get('cloud_cover'), 'gu': [GU.get(k) for k in starts] if GU else None})
     for k, g, t in zip(starts, h['global_tilted_irradiance'], h['temperature_2m']):
         if g is None: continue
         e = H.setdefault(k, {}); start = loc2utc(k)
         e['ga'] = round(g, 1)                     # dernière valeur connue (pour les heures passées : quasi mesurée)
+        if k in GU: e['pa'] = round(float(SO.puissance(TOIT, GU[k])), 3)
         if start > now_utc:                       # prévision faite avant le début de l'heure
+            if k in GU:
+                e['p0'] = e['pa']
+                if now_loc.date() < start.astimezone(TZ).date(): e['p1'] = e['pa']
             e['g0'] = round(g, 1); e['t0'] = round(t, 1) if t is not None else None
             if now_loc.date() < start.astimezone(TZ).date():   # faite un jour précédent
                 e['g1'] = round(g, 1); e['t1'] = e['t0']
@@ -69,7 +86,7 @@ lim = (now_utc - dt.timedelta(days=10)).strftime('%Y-%m-%dT%H:%MZ'); R[:] = [r f
 # répartition heure par heure : écart du compteur entre deux relevés du même jour, au prorata de l'ensoleillement prévu
 def weight(k):
     e = H.get(k, {})
-    for f in ('ga', 'g0', 'g1'):
+    for f in ('pa', 'ga', 'g0', 'g1'):
         if e.get(f) is not None: return e[f]
     return 0.0
 from collections import defaultdict

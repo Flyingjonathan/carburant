@@ -1,10 +1,15 @@
 name: Énergie - calage du modèle solaire
 
+# Le 1er de chaque mois : le modèle est réajusté sur toute la production mesurée, et gardé seulement s'il fait au moins aussi bien.
 on:
+  schedule:
+    - cron: "23 2 1 * *"
   workflow_dispatch:
   push:
+    branches: [main]
     paths:
       - energie/outils/calage.py
+      - energie/outils/solaire.py
       - energie/donnees/historique-2026.json
       - .github/workflows/energie-calage.yml
 
@@ -14,13 +19,17 @@ permissions:
 jobs:
   calage:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Caler le modèle sur la production 2026
-        run: python energie/outils/calage.py
+      - run: pip install -q numpy scipy
+      - name: Caler le modèle sur la production réelle
+        run: |
+          git fetch -q origin donnees && git show origin/donnees:energie/suivi.json > /tmp/suivi.json || true
+          python energie/outils/calage.py /tmp/suivi.json
       - name: Enregistrer
         run: |
           git config user.name "calage-energie"

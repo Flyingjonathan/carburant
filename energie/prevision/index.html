@@ -257,6 +257,7 @@ body.tuile .sw{background:var(--surf2);border:0}
 #n-batt{cursor:default}
 </style>
 </head>
+<script src="../lib/solaire.js?v=1"></script>
 <script>if(window.self!==window.top)document.documentElement.classList.add("emb")</script>
 <body class="pv">
 <div class="app">
@@ -546,12 +547,12 @@ async function charger(){
   const t=Date.now();
   const [c,h,s]=await Promise.allSettled([getJSON('../donnees/calage.json'),getJSON('../donnees/historique-2026.json'),getJSON(RAW+'suivi.json?'+t)]);
   if(c.status==='fulfilled')CAL=c.value;if(h.status==='fulfilled')HIST=h.value;if(s.status==='fulfilled')SUIVI=s.value;
-  try{const p=await getJSON(OM),x=p.hourly;PREV={src:'Open-Meteo',at:new Date(),h:x.time.map(v=>{const d=new Date(v);d.setHours(d.getHours()-1);return keyOf(d);}),g:x.global_tilted_irradiance,t:x.temperature_2m,c:x.cloud_cover};}
-  catch(e){try{const p=await getJSON(RAW+'prevision.json?'+t);PREV={src:'Open-Meteo (relevé GitHub)',at:new Date(p.genere),h:p.debut_heure,g:p.g,t:p.t,c:p.nuages};}catch(e2){PREV=null;}}
+  try{const p=await getJSON(OM),x=await Solaire.enrichir(p.hourly,CAL);PREV={src:'Open-Meteo',at:new Date(),h:x.time.map(v=>{const d=new Date(v);d.setHours(d.getHours()-1);return keyOf(d);}),g:x.global_tilted_irradiance,t:x.temperature_2m,c:x.cloud_cover};}
+  catch(e){try{const p=await getJSON(RAW+'prevision.json?'+t);PREV={src:'Open-Meteo (relevé GitHub)',at:new Date(p.genere),h:p.debut_heure,g:p.gu||p.g,t:p.t,c:p.nuages};}catch(e2){PREV=null;}}
   calculer();rendre();
 }
 
-/* ================= modèle (calé sur ta production 2026) ================= */
+/* ================= modèle (ajusté sur ta production réelle, voir lib/solaire.js) ================= */
 const INST={actuelle:'Installation actuelle',sma:'Panneaux neufs + SMA',2030:'Objectif 2030 (Deye)'};
 const INSTL=['actuelle','sma','2030'];
 function modele(g,t,mo,inst){
@@ -678,7 +679,7 @@ function menu(){
   row('panel','b-grid','Future installation',tA>0.1?`Panneaux neufs : ×${nf(tD/tA,1)} de soleil ces jours-ci`:'Panneaux neufs et Deye','futur');
   let bil='Production et consommation';if(PRIV.mois&&HIST){const s=i=>PRIV.mois.reduce((a,m)=>a+(m?m[i]:0),0);const b=s(0)-s(3);bil=`Compteur ${b>=0?'+':'−'}${nf(Math.abs(b))}\u00a0kWh au 17/12`;}
   row('chart','b-ink','Bilan 2026',bil,'bilan');
-  row('target','b-ink','Prévision fiable ?',CAL?`Écart moyen ${nf(CAL.ecart_journalier.median*100)} % sur une journée (2026)`:'Prévu comparé au réel','fiab');
+  row('target','b-ink','Prévision fiable ?',CAL?`Écart moyen ${nf((CAL.ecart_journalier.energie??CAL.ecart_journalier.median)*100)} % sur une journée (2026)`:'Prévu comparé au réel','fiab');
 }
 
 /* ================= HEURE PAR HEURE ================= */
@@ -814,16 +815,16 @@ function pFiab(){
     R.g.forEach((g,i)=>{const d=new Date(d0.getTime()+i*36e5),k=Math.round((d-y0)/36e5),r=HIST.pv[k];if(g==null||r==null)return;const day=dayOf(d),p=modele(g,R.t[i],d.getMonth(),'actuelle');
       add(day,'p',p);add(day,'r',r);D[day].hr[d.getHours()]={p,r};});}
   if(SUIVI){Object.entries(SUIVI.heures).forEach(([k,e])=>{const d=new Date(k),day=dayOf(d),h=d.getHours();if(D[day]&&D[day].hr[h]&&D[day].hr[h].r!=null&&e.r==null)return;
-      const g=e.g1??e.g0,t=e.g1!=null?e.t1:e.t0;if(g==null&&e.r==null)return;(D[day]=D[day]||{hr:{}});const x=D[day].hr[h]||(D[day].hr[h]={});
-      if(g!=null&&x.p==null){x.p=modele(g,t,d.getMonth(),'actuelle');add(day,'p',x.p);}if(e.r!=null&&x.r==null){x.r=e.r;add(day,'r',e.r);}});
+      const g=Solaire.releve(e,d.getMonth());if(g==null&&e.r==null)return;(D[day]=D[day]||{hr:{}});const x=D[day].hr[h]||(D[day].hr[h]={});
+      if(g!=null&&x.p==null){x.p=g;add(day,'p',x.p);}if(e.r!=null&&x.r==null){x.r=e.r;add(day,'r',e.r);}});
     Object.entries(SUIVI.jours||{}).forEach(([day,v])=>{(D[day]=D[day]||{hr:{}}).rj=v;});}
   const today=dayOf(new Date());if(LIVE.pvj!=null)(D[today]=D[today]||{hr:{}}).rj=LIVE.pvj;
   const rows=Object.keys(D).sort().reverse().filter(d=>d<=today).slice(0,21),tb=$('fjours');tb.innerHTML='';const errs=[];
   rows.forEach(day=>{const x=D[day],r=x.rj??x.r,ok=r!=null,p=x.p,ec=ok&&r>0.3&&p>0?(p-r)/r:null;if(ec!=null&&day<today)errs.push(Math.abs(ec));
     const d=new Date(day+'T12:00'),tr=document.createElement('tr');tr.innerHTML=`<td>${day===today?"Aujourd'hui":`${JC[d.getDay()]} ${d.getDate()}/${d.getMonth()+1}`}</td><td>${p!=null?nf(p,1):'–'}</td><td>${ok?nf(r,1):'–'}</td><td>${day===today?'en cours':ec==null?'–':(ec>0?'+':'')+nf(ec*100)+' %'}</td>`;tb.appendChild(tr);});
   errs.sort((a,b)=>a-b);const med=errs.length?errs[Math.floor(errs.length/2)]:null;
-  const an=CAL?CAL.ecart_journalier.median:null;
-  $('flead2').innerHTML=`Sur toute l'année 2026, la prévision d'une journée se trompe en moyenne de <b>${an==null?'–':nf(an*100)+' %'}</b>.${med!=null?` Ces dernières semaines : <b>${nf(med*100)} %</b>, car en hiver les toutes petites productions donnent vite de grands pourcentages.`:''}`;
+  const an=CAL?CAL.ecart_journalier.energie??CAL.ecart_journalier.median:null;
+  $('flead2').innerHTML=`Sur toute l'année 2026, la prévision faite la veille se trompe en moyenne de <b>${an==null?'–':nf(an*100)+' %'}</b>.${med!=null?` Ces dernières semaines : <b>${nf(med*100)} %</b>, car en hiver les toutes petites productions donnent vite de grands pourcentages.`:''}`;
   $('fkpi').innerHTML=`<div class="k"><span>Sur l'année 2026</span><b>${an==null?'–':nf(an*100)+' %'}</b><small>écart moyen sur une journée</small></div><div class="k"><span>Ces ${errs.length} derniers jours</span><b>${med==null?'–':nf(med*100)+' %'}</b><small>hiver : petites productions</small></div>`;
   const noR=!SUIVI||!(SUIVI.releves&&SUIVI.releves.length);$('fwarn').hidden=!noR;$('fwarn').textContent=noR?"La production après le 17/12 n'est pas encore relevée : il manque le mot de passe de page-lecture dans les secrets GitHub (EMQX_MOT_DE_PASSE).":'';
   const jd=rows.filter(d=>Object.values(D[d].hr).some(x=>x.r!=null)).slice(0,3).reverse(),pts=[];jd.forEach(day=>{for(let h=0;h<24;h++){const x=D[day].hr[h]||{};pts.push({day,h,p:x.p??null,r:x.r??null});}});

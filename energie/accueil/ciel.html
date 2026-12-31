@@ -66,6 +66,7 @@ body{background:linear-gradient(180deg,var(--c0,#1b2b4a),var(--c1,#22406b) 55%,v
 html.emb::after{content:"";position:fixed;left:0;top:0;right:2px;bottom:2px;border-right:2px solid #9a9a9a;border-bottom:2px solid #9a9a9a;pointer-events:none;z-index:2147483647}
 .lent .day,.vu .day{animation:none;opacity:1;transform:none}.lent .draw,.vu .draw{animation:none;stroke-dashoffset:0;stroke-dasharray:none}.lent .grow,.vu .grow{animation:none;transform:none}.lent .bar i,.vu .bar i{transition:none!important}.lent .pulse,.lent .rays,.lent .cl{animation:none}
 </style>
+<script src="../lib/solaire.js?v=1"></script>
 <script>if(window.self!==window.top)document.documentElement.classList.add("emb")</script>
 <script>/* 24/12/2026 : appareil modeste (écran mural) = mêmes dessins, sans animations d'arrivée ni flou */
 if((/Android/.test(navigator.userAgent)&&(navigator.hardwareConcurrency||8)<=4)||/[#&]lent/.test(location.hash))document.documentElement.classList.add("lent");
@@ -112,8 +113,7 @@ function fond(jour,cc){const r=document.documentElement.style;const c=cc??50;
   else{r.setProperty('--c0','#2f6fb3');r.setProperty('--c1','#5b95cf');r.setProperty('--c2','#24508a');}}
 /* ---------- modèle solaire (même calage que la page Prévision, installation actuelle) ---------- */
 let CAL=null;
-function modele(g,t,mo){if(!(g>0))return 0;const M=CAL?CAL.modele:{kc:3.75,gamma:-0.004,kt:0.03,facteur_mois:[.72,1.05,1.06,1.1,1.11,1.25,1.08,1.06,1.13,1.05,.8,.61]};
-  return Math.min(M.kc*g*(1+M.gamma*((t??10)+M.kt*g-25))/1000*(M.facteur_mois[mo]??1),4.6);}
+function modele(g){return Solaire.kw(g,CAL);}
 /* ---------- graphique du jour ---------- */
 let GA=null;
 function graphique(H,reel,sr,ss){
@@ -207,8 +207,8 @@ async function charger(){
   try{SUIVI=await fetch(RAW+'suivi.json?'+Date.now(),{cache:'no-cache'}).then(r=>r.ok?r.json():null);}catch(e){SUIVI=null;}
   try{const u='https://api.open-meteo.com/v1/forecast?latitude=50.69&longitude=5.25&current=temperature_2m,apparent_temperature,weather_code,cloud_cover,is_day,wind_speed_10m,relative_humidity_2m'+
       '&hourly=temperature_2m,global_tilted_irradiance&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max&tilt=35&azimuth=20&timezone=Europe%2FBrussels&forecast_days=5';
-    const r=await fetch(u);if(r.ok)DATA=await r.json();}catch(e){}
-  if(DATA)MEMO.garder('acc-ciel',{DATA,SUIVI,CAL});if(VU)document.documentElement.classList.add('vu');
+    const r=await fetch(u);if(r.ok){const x=await r.json();await Solaire.enrichir(x.hourly,CAL);DATA=x;}}catch(e){}
+  if(DATA)MEMO.garder('acc-ciel2',{DATA,SUIVI,CAL});if(VU)document.documentElement.classList.add('vu');
   rendre();VU=1;
 }
 let VU=0;
@@ -234,7 +234,7 @@ function rendre(){
 }
 addEventListener('resize',()=>rendre());
 if(window.ResizeObserver){let rw=0,rh=0;new ResizeObserver(e=>{const r=e[0].contentRect;if(GA&&(Math.abs(r.width-rw)>1||Math.abs(r.height-rh)>1)){rw=r.width;rh=r.height;graphique(...GA);}}).observe($('chart'));}
-{const m=MEMO.lire('acc-ciel',3*36e5);if(m&&m.DATA&&m.DATA.daily.time[0]===keyOf(new Date()).slice(0,10)){DATA=m.DATA;SUIVI=m.SUIVI;CAL=m.CAL;rendre();VU=1;}}
+{const m=MEMO.lire('acc-ciel2',3*36e5);if(m&&m.DATA&&m.DATA.daily.time[0]===keyOf(new Date()).slice(0,10)){DATA=m.DATA;SUIVI=m.SUIVI;CAL=m.CAL;rendre();VU=1;}}
 charger();setInterval(charger,20*60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)rendre();});
 })();

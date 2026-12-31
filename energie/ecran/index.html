@@ -59,6 +59,7 @@ dialog{border:0;border-radius:18px;padding:20px;width:min(92vw,400px);background
 /* bOS trace un liseré gris de 2 px en haut et à gauche des tuiles web : même trait à droite et en bas */
 html.emb::after{content:"";position:fixed;left:0;top:0;right:2px;bottom:2px;border-right:2px solid #9a9a9a;border-bottom:2px solid #9a9a9a;pointer-events:none;z-index:99}
 </style>
+<script src="../lib/solaire.js?v=1"></script>
 <script>if(window.self!==window.top)document.documentElement.classList.add("emb")</script>
 </head>
 <body>
@@ -113,7 +114,7 @@ function soleilPos(d){const J=d.valueOf()/864e5+2440587.5-2451545,M=(357.5291+0.
 
 /* ================= état (repris de la dernière visite si l'appli garde la mémoire) ================= */
 const V=(!DEMO&&LS('ecran-v'))||{};let T=0;const g=(t,k)=>V[t]?num(V[t][k]):null;
-let CAL=LS('ecran-cal'),PREV=null,SUIVI=null;{const m=LS('ecran-prev');if(m&&Date.now()-m.t<6*36e5)PREV=m;}
+let CAL=LS('ecran-cal'),PREV=null,SUIVI=null;{const m=LS('ecran-prev2');if(m&&Date.now()-m.t<6*36e5)PREV=m;}
 const ST=Object.assign({batt:'10',vsoc:50,vobj:80},LS('ecran-reg')||{}),garde=()=>LS('ecran-reg',ST);
 /* ================= 1. MAINTENANT ================= */
 let SC=null;
@@ -234,10 +235,10 @@ function semaine(){
   [[P[i],'#ffc23d',-1],[C[i],'#7cc4ff',1]].forEach(([v,f,s])=>{if(v==null)return;const h=Math.max(2,bot-Y(v)),X=x+(s<0?-bw-1:1);el('rect',{x:X,y:bot-h,width:bw,height:h,rx:3,fill:f},S);tx(X+bw/2,bot-h-u*.7,nf(v,v<10?1:0),{'text-anchor':'middle','font-size':u*1.75,fill:'#dbe4f3'});});
   tx(x,H-u*.7,a?'auj.':d.toLocaleDateString('fr-BE',{weekday:'short'}).replace('.',''),{'text-anchor':'middle','font-size':u*1.95,fill:a?'#fff':'#aebbd2'});}}
 /* ================= 2. SOLEIL (même modèle que la page Prévision, installation actuelle) ================= */
-const M0={kc:3.75,gamma:-0.004,kt:0.03,facteur_mois:[.72,1.05,1.06,1.1,1.11,1.25,1.08,1.06,1.13,1.05,.8,.61]},PROF0=[.42,.38,.36,.35,.35,.38,.5,.62,.6,.55,.55,.6,.6,.55,.52,.55,.65,.85,.95,.9,.8,.7,.6,.5];
-function modele(gi,t,mo){if(!(gi>0))return 0;const m=CAL?CAL.modele:M0;return Math.min(m.kc*gi*(1+m.gamma*((t??10)+m.kt*gi-25))/1000*(m.facteur_mois[mo]??1),4.6);}
+const PROF0=[.42,.38,.36,.35,.35,.38,.5,.62,.6,.55,.55,.6,.6,.55,.52,.55,.65,.85,.95,.9,.8,.7,.6,.5];
+function modele(g){return Solaire.kw(g,CAL);}
 const profil=(mo,h)=>{const p=V.bilan2026&&V.bilan2026['p'+(mo+1)];const x=p?num(p.split(',')[h]):null;return x??PROF0[h];};
-function clair(d){const s=soleilPos(d);if(s.h<=1)return 0;const hr=s.h*rad,dni=1353*Math.pow(.7,Math.pow(1/Math.sin(hr),.678)),dhi=.1*dni,ti=35*rad,ta=20*rad,ci=Math.sin(hr)*Math.cos(ti)+Math.cos(hr)*Math.sin(ti)*Math.cos(s.az*rad-ta);return Math.max(0,dni*ci)+dhi*(1+Math.cos(ti))/2;}
+function clair(d){return Solaire.clair(d,CAL);}
 let HS=[],D3=[],PL=null;
 function calcul(){HS=[];D3=[];if(!PREV)return false;const d0=new Date();d0.setHours(0,0,0,0);
  for(let i=0;i<72;i++){const d=new Date(d0);d.setHours(i);const k=`${jour(d)}T${pad(d.getHours())}:00`,j=PREV.h.indexOf(k);if(j<0)break;const mo=d.getMonth(),t=PREV.t[j],m=new Date(d);m.setMinutes(30);
@@ -282,8 +283,8 @@ function v2(){const ok=calcul();if(!ok){put('ph','La météo arrive…');return;
  const f=PL.q.find(o=>o.src==='sol')||PL.q[0],reg=`<div class="st">actuelle <button data-v="-10">−</button><em>${ST.vsoc} %</em><button data-v="10">+</button></div>`;
  h+=B('#3ddc84',IC.car,`Voiture, jusqu'à ${ST.vobj} %`,PL.need<.1?'Rien à charger':PL.sol>.5?`Branche-la ${nomJ(f.d)} vers ${f.h} h`:'Charge-la la nuit',PL.need<.1?'':PL.sol>.5?`${kwh(PL.sol)} au soleil sur ${kwh(PL.need)}`:`${kwh(PL.need)}, trop peu de surplus`,reg);
  h+=B('#7cc4ff',IC.home,'La maison sur 3 jours',`${nf(Math.min(100,T3/Math.max(.1,MA)*100))} % de ses besoins`,`${kwh(T3)} de soleil pour ${kwh(MA)}`);
- let fi='';if(SUIVI&&SUIVI.heures){const y=new Date();y.setDate(y.getDate()-1);const k=jour(y);let p=0,r=0,n=0;for(const q in SUIVI.heures)if(q.startsWith(k)){const e=SUIVI.heures[q];if(e.g1!=null||e.g0!=null){p+=modele(e.g1??e.g0,e.g1!=null?e.t1:e.t0,y.getMonth());n++;}if(e.r!=null)r+=e.r;}const rj=g('v_h_pv','a')??(SUIVI.jours||{})[k]??(r||null);if(n>5&&rj!=null)fi=B('#a996ff',IC.cible,'Hier, la prévision',`${nf(p,1)} prévus, ${nf(rj,1)} réels`,`en kWh · écart moyen ${nf((CAL?CAL.ecart_journalier.median:.15)*100)} %`);}
- h+=fi||B('#a996ff',IC.cible,'Fiabilité',`± ${nf((CAL?CAL.ecart_journalier.median:.15)*100)} % par jour`,'écart moyen mesuré en 2026');put('cards2',h);courbe();}
+ let fi='';if(SUIVI&&SUIVI.heures){const y=new Date();y.setDate(y.getDate()-1);const k=jour(y);let p=0,r=0,n=0;for(const q in SUIVI.heures)if(q.startsWith(k)){const e=SUIVI.heures[q],v=Solaire.releve(e,y.getMonth());if(v!=null){p+=v;n++;}if(e.r!=null)r+=e.r;}const rj=g('v_h_pv','a')??(SUIVI.jours||{})[k]??(r||null);if(n>5&&rj!=null)fi=B('#a996ff',IC.cible,'Hier, la prévision',`${nf(p,1)} prévus, ${nf(rj,1)} réels`,`en kWh · écart moyen ${nf((CAL?(CAL.ecart_journalier.energie??CAL.ecart_journalier.median):.11)*100)} %`);}
+ h+=fi||B('#a996ff',IC.cible,'Fiabilité',`± ${nf((CAL?(CAL.ecart_journalier.energie??CAL.ecart_journalier.median):.11)*100)} % par jour`,'écart moyen mesuré en 2026');put('cards2',h);courbe();}
 $('cards2').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ST.vsoc=clamp(ST.vsoc+ +b.dataset.v,0,ST.vobj);garde();v2();});
 let tc=0;{const f=e=>{if(!CX||(e.type==='pointermove'&&!e.buttons&&e.pointerType!=='mouse'))return;const b=$('cp').getBoundingClientRect(),x=clamp(e.clientX-b.left,0,b.width-1),o=HS[Math.floor(x/CX.cw)];if(!o)return;const c=$('cur'),l=$('curl');
  c.innerHTML=`<b>${cap(nomJ(o.d))}, ${o.h} h</b><br>Soleil prévu ${nf(o.pv,2)} kW${o.r!=null?`<br>Produit ${nf(o.r,2)} kWh`:''}<br>Maison ${nf(o.mai,2)} kW${o.car?`<br>Voiture ${nf(o.car,1)} kW ${o.src==='sol'?'au soleil':'du réseau'}`:''}${o.c!=null?`<br>Nuages ${nf(o.c)} %`:''}`;c.style.display=l.style.display='block';
@@ -328,7 +329,7 @@ function compteur(){const B=V.bilan2026;if(!B){put('cs','En attente du bilan env
 const rendre=()=>{const d=new Date();put('clk',d.getHours()+':'+pad(d.getMinutes()));$('live').className=DEMO||Date.now()-T<18e4?'ok':T?'old':'';try{[v1,v2,v3][VUE-1]();}catch(e){console.error(e);}};
 const js=u=>fetch(u).then(r=>r.ok?r.json():null).catch(()=>null);
 async function charger(){if(VUE===3)return;const [c,s,p]=await Promise.all([VUE===2?js('../donnees/calage.json'):null,VUE===2?js('https://raw.githubusercontent.com/Flyingjonathan/carburant/donnees/energie/suivi.json?'+Math.floor(Date.now()/3e5)):null,js('https://api.open-meteo.com/v1/forecast?latitude=50.69&longitude=5.25&current=cloud_cover&hourly=global_tilted_irradiance,temperature_2m,cloud_cover&tilt=35&azimuth=20&timezone=Europe%2FBrussels&past_days=1&forecast_days=4')]);
- if(c){CAL=c;LS('ecran-cal',c);}if(s)SUIVI=s;if(p&&p.hourly){const x=p.hourly;/* rayonnement Open-Meteo = moyenne de l'heure qui se termine : décalage d'une heure */PREV={t0:Date.now(),h:x.time.map(v=>{const d=new Date(v);d.setHours(d.getHours()-1);return`${jour(d)}T${pad(d.getHours())}:00`;}),g:x.global_tilted_irradiance,t:x.temperature_2m,c:x.cloud_cover,cc:p.current&&p.current.cloud_cover};LS('ecran-prev',Object.assign({},PREV,{t:PREV.t}));}rendre();}
+ if(c){CAL=c;LS('ecran-cal',c);}if(s)SUIVI=s;if(p&&p.hourly){const x=await Solaire.enrichir(p.hourly,CAL);/* rayonnement Open-Meteo = moyenne de l'heure qui se termine : décalage d'une heure */PREV={t0:Date.now(),h:x.time.map(v=>{const d=new Date(v);d.setHours(d.getHours()-1);return`${jour(d)}T${pad(d.getHours())}:00`;}),g:x.global_tilted_irradiance,t:x.temperature_2m,c:x.cloud_cover,cc:p.current&&p.current.cloud_cover};LS('ecran-prev2',Object.assign({},PREV,{t:PREV.t}));}rendre();}
 const KEY='energie-mqtt';let cl=null;const cfgL=()=>{const c=Object.assign({host:'',user:'',pass:'',pre:'maison/energie'},LS(KEY)||{});for(const [k,f] of [['h','host'],['u','user'],['p','pass']]){const v=Q.get(k);if(v)c[f]=v;}return c;};let cfg=cfgL(),rt=0,gt=0;
 const SUJ={1:['etat','bilan','v_elec','v_h_pv','v_h_maison'],2:['etat','bilan2026','v_h_pv'],3:['etat','batt_a','batt_b','bilan','bilan2026','v_elec','v_ve']}[VUE];
 function connecter(){if(DEMO)return;$('msg').style.display=cfg.host&&cfg.pass?'none':'block';if(!cfg.host||!cfg.pass)return;if(!window.mqtt){const s=document.createElement('script');s.src='../mqtt.min.js';s.onload=connecter;s.onerror=()=>setTimeout(connecter,15000);document.body.appendChild(s);return;}

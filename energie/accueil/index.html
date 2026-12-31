@@ -56,6 +56,7 @@ dialog button[value=ok]{background:#257de0}
 html.emb::after{content:"";position:fixed;left:0;top:0;right:2px;bottom:2px;border-right:2px solid #9a9a9a;border-bottom:2px solid #9a9a9a;pointer-events:none;z-index:2147483647}
 .lent .glass{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(12,22,42,.55)}
 </style>
+<script src="../lib/solaire.js?v=1"></script>
 <script>if(window.self!==window.top)document.documentElement.classList.add("emb")</script>
 <script>/* 24/12/2026 : appareil modeste (écran mural) = mêmes dessins, sans animations d'arrivée ni flou */
 if((/Android/.test(navigator.userAgent)&&(navigator.hardwareConcurrency||8)<=4)||/[#&]lent/.test(location.hash))document.documentElement.classList.add("lent");
@@ -480,13 +481,12 @@ $('dlg').addEventListener('close',()=>{if($('dlg').returnValue!=='ok')return;
   cfg=Object.assign({pre:'maison/energie'},st||{},{host:$('c-host').value.trim(),user:$('c-user').value.trim(),pass:$('c-pass').value});
   try{localStorage.setItem(KEY,JSON.stringify(cfg));}catch(e){}connecter();});
 /* modèle solaire calé sur la production 2026 (même calcul que la page Prévision, installation actuelle) */
-function modele(g,t,mo){if(!(g>0))return 0;const M=CAL?CAL.modele:{kc:3.75,gamma:-0.004,kt:0.03,facteur_mois:[.72,1.05,1.06,1.1,1.11,1.25,1.08,1.06,1.13,1.05,.8,.61]};
-  return Math.min(M.kc*g*(1+M.gamma*((t??10)+M.kt*g-25))/1000*(M.facteur_mois[mo]??1),4.6);}
+function modele(g){return Solaire.kw(g,CAL);}
 async function meteo(){
   if(DEMO)return;
   try{if(!CAL)CAL=await fetch('../donnees/calage.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null);
     const u='https://api.open-meteo.com/v1/forecast?latitude=50.69&longitude=5.25&current=temperature_2m,weather_code,cloud_cover,is_day,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min&hourly=global_tilted_irradiance,temperature_2m&tilt=35&azimuth=20&timezone=Europe%2FBrussels&forecast_days=2';
-    const r=await fetch(u);if(!r.ok)throw 0;const p=await r.json(),c=p.current;
+    const r=await fetch(u);if(!r.ok)throw 0;const p=await r.json(),c=p.current;await Solaire.enrichir(p.hourly,CAL);
     ST.wx={t:c.temperature_2m,code:c.weather_code,cloud:c.cloud_cover,jour:c.is_day===1,vent:c.wind_speed_10m};
     const jr=p.daily.time,tot={};p.hourly.time.forEach((h,i)=>{const j=h.slice(0,10);tot[j]=(tot[j]||0)+modele(p.hourly.global_tilted_irradiance[i],p.hourly.temperature_2m[i],+h.slice(5,7)-1);});
     ST.prevJ=tot[jr[0]]??null;ST.prevD=tot[jr[1]]??null;
