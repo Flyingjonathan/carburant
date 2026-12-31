@@ -15,10 +15,10 @@ args = [a for a in sys.argv[1:] if not a.startswith('--')]
 KWC, KWC_NEUF = 4.9, 10.185; ECH = KWC_NEUF / KWC * 1.05          # panneaux neufs : +5 % par rapport aux anciens (vieillissement)
 # ---------- production
 H = json.load(open(os.path.join(R, 'donnees', 'historique-2026.json'))); Y0 = dt.datetime(2026, 1, 1); prod = {}
-fin0 = dt.datetime.fromisoformat(H['fin_mesures'])
-for i, v in enumerate(H['pv']):
-    d = Y0 + dt.timedelta(hours=i)
-    if v is not None and d <= fin0: prod[d.strftime('%Y-%m-%dT%H:00')] = v
+fin0 = dt.datetime.fromisoformat(H['fin_mesures']); T0 = Y0.replace(tzinfo=TZ).astimezone(UTC); heure = lambda i: (T0 + dt.timedelta(hours=i)).astimezone(TZ)
+for i, v in enumerate(H['pv']):                                   # rang = heures ÉCOULÉES depuis le 1er janvier : l'heure d'été décale l'heure affichée
+    d = heure(i)
+    if v is not None and d.replace(tzinfo=None) <= fin0: prod[d.strftime('%Y-%m-%dT%H:00')] = v
 for a, b in H.get('exclus', []):                                  # journées reconstituées après une coupure du serveur
     for k in [k for k in prod if a <= k[:10] <= b]: del prod[k]
 if args and os.path.exists(args[0]):
@@ -78,7 +78,7 @@ def parmois(x, a1='2026'):
     o = np.zeros(12); s = np.array([d[:4] == a1 for d in jour]) & ~np.isnan(x); np.add.at(o, mois[s] - 1, x[s]); return [round(float(v), 1) for v in o]
 hm = [0.0] * 12
 for i, v in enumerate(H['pv']):
-    if v is not None: hm[(Y0 + dt.timedelta(hours=i)).month - 1] += v
+    if v is not None: hm[heure(i).month - 1] += v
 k0 = np.where(jour == max('2026-01-01', (dt.date.fromisoformat(j1) - dt.timedelta(days=30)).isoformat()))[0][0]
 gv = S.utile(P, fin, *np.where(np.isnan(WV), WJ, WV), S=SOL)
 out = {'genere': dt.datetime.now(UTC).strftime('%Y-%m-%dT%H:%MZ'), 'source': 'Open-Meteo : moyenne de ' + ', '.join(S.MODELES),
