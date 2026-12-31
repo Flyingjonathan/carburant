@@ -375,8 +375,8 @@ function alertes(frais){
     if(def)add('bad',`<b>Chaudière en défaut</b> F.${nf(def,0)}`);else if([40,46,76].includes(et))add('warn',`<b>Chaudière</b> : état S.${et} à vérifier`);
     if(pr!=null&&(pr<1.2||pr>2.5))add(pr<1||pr>2.8?'bad':'warn',`<b>Chauffage</b> : pression ${nf(pr,2)}\u00a0bar, ${pr<2?'trop basse':'trop haute'}`);
     const f0=dure('fil',fil!=null&&fil<=0,10);
-    if(f0)add('bad','<b>Filtres VMC</b> à changer maintenant');else if(fil>0&&fil<15)add('warn',`<b>Filtres VMC</b> à changer dans ${nf(fil,0)}\u00a0jour${fil>=2?'s':''}`);
-    else if(dure('vmc',B('d')&&fil>=15,10))add('warn','<b>VMC</b> : erreur signalée');
+    /* filtres VMC : plus annoncés ici (demande du 31/12/2026), seulement sur la page Santé */
+    if(!f0&&dure('vmc',B('d')&&fil>=15,10))add('warn','<b>VMC</b> : erreur signalée');
     if(cit!=null&&cit<25)add(cit<15?'bad':'warn',`<b>Citerne de gaz</b> à ${nf(cit,0)}\u00a0%`);
     if(pil!=null&&pil<3.3)add('warn','<b>Pile de la sonde citerne</b> à changer');
     if(dure('knx',F('i'),3))add('bad','<b>KNX</b> ne répond plus');if(dure('ebus',F('a'),3))add('warn','<b>Liaison chaudière</b> coupée');}
@@ -500,7 +500,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){rendre();
 })();
 </script>
 <script>/* mise à jour automatique : recharge la page quand une nouvelle version est en ligne (voir energie/outils/maj_version.py) */
-(()=>{const MAJ_VERSION='202612311412';const chk=lent=>fetch(new URL('../version.txt',location.href).href+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
+(()=>{const MAJ_VERSION='202612311418';const chk=lent=>fetch(new URL('../version.txt',location.href).href+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
  if(!/^\d{12}$/.test(t)||t<=MAJ_VERSION)return;const u=new URL(location.href);if(u.searchParams.get('maj')===t){if(lent!==1)return;u.searchParams.set('k',Date.now());}u.searchParams.set('maj',t);location.replace(u.href);}).catch(()=>{});
  setTimeout(chk,200);setTimeout(chk,15000);setInterval(chk,3*60000,1);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk();});})();</script>
 </body>
