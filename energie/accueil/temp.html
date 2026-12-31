@@ -84,7 +84,8 @@ function rendre(){
   LI=regles();if(SEL&&!LI.some(o=>o.id===SEL))SEL=null;
   const h=LI.find(o=>o.id===SEL)||LI[0],an=LI.filter(o=>o.an).reduce((s,o)=>s+o.an,0),ur=LI.filter(o=>o.niv===2).length;
   ecrit($('h'),`<b>${ur?'À faire maintenant':'Économies possibles'}</b><span>${an?`≈ <em>${eur(an)} €</em> par an`:''}</span>`);
-  if(!h){$('m').className='ok';ecrit($('m'),ic('ok')+'<div><h1>Tout est bien réglé</h1><p>Aucune économie à faire pour le moment.</p></div>');ecrit($('r'),'');}
+  if(!h&&n('v_opti.b')==null){$('m').className='';ecrit($('m'),ic('sa')+'<div><h1>Analyse de la maison…</h1><p>Il manque encore les mesures de la nuit.</p></div>');ecrit($('r'),'');} /* jamais « tout est bien réglé » sans les mesures */
+  else if(!h){$('m').className='ok';ecrit($('m'),ic('ok')+'<div><h1>Tout est bien réglé</h1><p>Aucune économie à faire pour le moment.</p></div>');ecrit($('r'),'');}
   else{const g=gain(h);$('m').className=h.niv===2?'n2':'';ecrit($('m'),ic(h.i)+`<div><h1>${h.t}</h1><p>${h.p}</p></div>`+(g?`<div class="g"><b>${g[0]}</b><span>${g[1]}</span></div>`:'<div></div>'));
     ecrit($('r'),LI.filter(o=>o!==h).slice(0,2).map(o=>{const x=gain(o);return`<div data-id="${o.id}" class="${o.niv===2?'n2':''}">${ic(o.i)}<t>${o.t}</t><b>${x?x[0]+(o.j||o.h?' '+x[1].replace('par ','/ '):''):''}</b></div>`;}).join(''));}
   {const m=$('m'),x=[...$('r').children];while(x.length&&m.scrollHeight>m.clientHeight+3)x.pop().remove(),$('r')._h=null;} /* texte plus haut que la carte : une ligne de moins */
@@ -118,7 +119,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)rendre();}
 })();
 </script>
 <script>/* mise à jour automatique : recharge la page quand une nouvelle version est en ligne (voir energie/outils/maj_version.py) */
-(()=>{const MAJ_VERSION='202612311349';const chk=lent=>fetch(new URL('../version.txt',location.href).href+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
+(()=>{const MAJ_VERSION='202612311354';const chk=lent=>fetch(new URL('../version.txt',location.href).href+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
  if(!/^\d{12}$/.test(t)||t<=MAJ_VERSION)return;const u=new URL(location.href);if(u.searchParams.get('maj')===t){if(lent!==1)return;u.searchParams.set('k',Date.now());}u.searchParams.set('maj',t);location.replace(u.href);}).catch(()=>{});
  setTimeout(chk,200);setTimeout(chk,15000);setInterval(chk,3*60000,1);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk();});})();</script>
 </body>
