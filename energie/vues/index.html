@@ -241,7 +241,8 @@ const nuit=()=>{const h=new Date().getHours();return h<8||h>=18;};
 /* « dehors » : la sonde KNX est en plein sud et la prise d'air de la VMC se réchauffe un peu ; l'erreur est toujours vers le haut -> la plus basse des deux */
 const dehors=()=>{const a=n('v_climat','e'),b=n('v_vmc','c')??n('v_clim','e');return a==null?b:b==null?a:Math.min(a,b);};
 /* électricité du jour : consommé et acheté viennent du même calcul bOS (topic bilan) */
-const jourElec=()=>{const c=n('bilan','conj')??n('etat','maisonj'),i=n('bilan','impj');return{conso:c,achat:i,soleil:c!=null&&i!=null?Math.max(0,c-i):null,auto:c>.05&&i!=null?clamp((c-i)/c*100,0,100):null};};
+/* solaire utilisé = mesure minute par minute (bilan) ; consommation = compteur réel ; acheté = le reste. Ainsi les trois chiffres tombent toujours juste, même après un redémarrage du serveur. */
+const jourElec=()=>{const cs=n('bilan','conj'),i=n('bilan','impj'),m=n('etat','maisonj')??cs,pj=n('etat','pvj'),s=cs!=null&&i!=null&&m!=null?clamp(cs-i,0,Math.min(m,pj??m)):null;return{conso:m,achat:s!=null?m-s:null,soleil:s,auto:m>.05&&s!=null?clamp(s/m*100,0,100):null};};
 const partPluie=r=>r==null?null:r/(100+r)*100; /* bOS publie pluie ÷ eau de ville ; ici : pluie ÷ total */
 /* ------------------------------------------------------------------ les vues */
 const VUES={};
@@ -307,18 +308,17 @@ VUES.gaz={t:'Gaz propane',acc:['#ff8a3d','#ff5a1f'],topics:['v_gaz','confort','c
   S('rect',{x:cx-5,y:y-3.4,width:10,height:5,rx:1.4,fill:'url(#mMetal)'},svg);S('rect',{x,y,width:wc,height:hc,rx:r,fill:'url(#mVerre)'},svg);
   this.wv=waves(S('g',{'clip-path':'url(#tC)'},svg),x,y,wc,hc,'rgba(56,214,196,.45)','rgba(40,180,166,.92)');S('rect',{x:x+r*.5,y:y+2,width:wc-r,height:hc*.26,rx:hc*.13,fill:'url(#mReflet)'},svg);S('rect',{x,y,width:wc,height:hc,rx:r,fill:'none',stroke:'#c3cddd','stroke-width':1.1},svg);
   this.tk=txt(svg,cx,y+hc*.56,'','xl');this.tk.classList.add('rel');this.tl=txt(svg,cx,y+hc*.56+TX.s*1.5,'');this.tl.classList.add('rel');
-  /* efficacité : 60 à 140 %, 100 % = modèle */
+  /* efficacité d'HIER (demande de Jonathan, 31/12/2026) : 60 à 140 %, 100 % = attendu. Repères : 7 et 30 jours. */
   const cy=G.h-TX.s*3.1,R=Math.min(G.w*.4,cy-z-6),A0=180,A1=360,ang=v=>A0+(clamp(v,60,140)-60)/80*(A1-A0),W=R*.17;this.ang=ang;
   [[60,83,PAL.bad],[83,91,PAL.warn],[91,105,'#6d8cc7'],[105,140,PAL.ev]].forEach(([a,b,c])=>S('path',{d:arcD(cx,cy,R,ang(a)+.7,ang(b)-.7),fill:'none',stroke:c,'stroke-width':W,opacity:.9},svg));
   const p=pol(cx,cy,R+W*.75,ang(100)),q=pol(cx,cy,R-W*.75,ang(100));S('line',{x1:p[0],y1:p[1],x2:q[0],y2:q[1],stroke:'#fff','stroke-width':.8},svg);
-  this.mk=[['7 j',.55],['hier',.32]].map(([t,o])=>{const g=S('g',{style:`transition:transform 1.6s;transform-origin:${cx}px ${cy}px`,opacity:o+.3},svg);S('circle',{cx:cx+R-W*1.15,cy,r:1.3,fill:'#fff'},g);return g;});
   this.nd=S('g',{style:`transition:transform 1.6s cubic-bezier(.3,1.3,.5,1);transform-origin:${cx}px ${cy}px`},svg);S('path',{d:`M${cx+R*.5},${cy-1.6} L${cx+R-W*.2},${cy} L${cx+R*.5},${cy+1.6} Z`,fill:'#fff'},this.nd);
-  this.tE=txt(svg,cx,cy-TX.l*.12,'','l');this.tV=txt(svg,cx,cy+TX.s*1.1,'','s');this.tV2=txt(svg,cx,cy+TX.s*2.45,'efficacité sur 30 jours','s');this.tV2.classList.add('pre');},
+  this.tT=txt(svg,cx,cy-TX.l*1.12,R*1.45>TX.s*15?'Efficacité hier (attendu 100 %)':'Efficacité hier','s');this.tE=txt(svg,cx,cy-TX.l*.12,'','l');this.tV=txt(svg,cx,cy+TX.s*1.1,'','s');this.tV2=txt(svg,cx,cy+TX.s*2.45,'','s');this.tV2.classList.add('pre');},
  render(){
   const a=n('v_gaz','a'),b=n('v_gaz','b'),c=n('v_gaz','c'),d=n('v_gaz','d'),e=n('v_gaz','e'),f=n('v_gaz','f'),gg=n('v_gaz','g'),h=n('v_gaz','h'),i=n('v_gaz','i'),j=n('v_gaz','j'),tk=n('confort','f'),L=n('confort','g'),au=n('confort','h'),li=n('confort','i'),burn=vrai(g('confort2','n'));
-  this.wv(tk);countSvg(this.tk,tk,0,' %');this.tl.textContent=L!=null?`${nf(L,0)} litres`:'';const rot=(el,v)=>{el.style.transform=`rotate(${v?this.ang(v):180}deg)`;el.style.opacity=v?'':0;};rot(this.nd,h);rot(this.mk[0],gg);rot(this.mk[1],f);countSvg(this.tE,h,0,' %');
-  const vd=!h?['mesure en cours','']:h>=105?['plus efficace que prévu',PAL.ev]:h<=83?['nettement moins efficace',PAL.bad]:h<=91?['moins efficace que prévu',PAL.warn]:['conforme au modèle','#a9c1f0'];this.tV.textContent=vd[0];this.tV.style.fill=vd[1];
-  count(K.cout.v,a,2,'€');sub('cout',li!=null?`<b>${nf(li,1)} L</b> brûlés`:'');hist7('cout','v_h_gaz',li);count(K.hier.v,b,2,'€');sub('hier',d!=null?`<b>${nf(d,1)} L</b> · efficacité <b>${f?nf(f,0)+' %':'–'}</b>`:'');
+  this.wv(tk);countSvg(this.tk,tk,0,' %');this.tl.textContent=L!=null?`${nf(L,0)} litres`:'';const rot=(el,v)=>{el.style.transform=`rotate(${v?this.ang(v):180}deg)`;el.style.opacity=v?'':0;};const ef=f>0?f:null;rot(this.nd,ef);if(ef==null)this.tE.textContent='–';else countSvg(this.tE,ef,0,' %');this.tV2.textContent=[gg?`7 jours ${nf(gg,0)} %`:'',h?`30 jours ${nf(h,0)} %`:''].filter(Boolean).join('  ·  ');
+  const vd=!ef?['journée non comparable','']:ef>=105?['plus efficace que prévu',PAL.ev]:ef<=83?['nettement moins efficace',PAL.bad]:ef<=91?['moins efficace que prévu',PAL.warn]:['conforme à l’attendu','#a9c1f0'];this.tV.textContent=vd[0];this.tV.style.fill=vd[1];this.tE.style.fill=vd[1]==='#a9c1f0'?'':vd[1];
+  count(K.cout.v,a,2,'€');sub('cout',li!=null?`<b>${nf(li,1)} L</b> brûlés`:'');hist7('cout','v_h_gaz',li);count(K.hier.v,b,2,'€');sub('hier',d!=null?`<b>${nf(d,1)} L</b> brûlés`:'');
   count(K.sais.v,c,0,'€');sub('sais',e!=null?`<b>${nf(e,0)} litres</b> consommés`:'');count(K.dj.v,i,1,'DJ');sub('dj',j!=null?`dehors <b>${nf(j,1)} °C</b> en moyenne`:'');count(K.tank.v,au,0,'jours');sub('tank',L!=null&&au?`environ <b>${nf(L/au,1)} L</b> par jour`:'');
   $('st').textContent=burn?'Brûleur en marche':'Brûleur au repos';
  }};
