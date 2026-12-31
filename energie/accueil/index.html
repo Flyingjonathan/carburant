@@ -411,9 +411,9 @@ function rendre(){
   let sub='',ps=null;
   /* même calcul que « Énergie maintenant » : consommé moins acheté (compteurs du même calcul, chaque minute), rapporté à la consommation du jour */
   const co=ST.con??ST.mj;if(ST.con>=.1&&ST.imp!=null)ps=Math.round(Math.max(0,Math.min(1,(ST.con-ST.imp)/ST.con))*100);
-  if(ST.pvj!=null){sub=`<span class="auj">Aujourd'hui </span><b>${nf(ST.pvj,1)}\u00a0kWh</b> produits`;if(co!=null)sub+=` · <b>${nf(co,1)}${ps==null?'\u00a0kWh':''}</b> consommés`;}
+  if(ST.pvj!=null){sub=`<span class="auj">Aujourd'hui </span><b>${nf(ST.pvj,1)}\u00a0kWh</b> produits`;if(co!=null)sub+=` · <b>${nf(co,1)}\u00a0kWh</b> consommés`;}
   if(!sub)sub=pv>0.05?`Le soleil donne <b>${kw(pv)}</b>`:'Les panneaux dorment';
-  if(ps!=null)sub=`<div class="lg"><span class="tx">${sub}</span><span class="ps" aria-label="${ps} % de solaire aujourd'hui"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg><b>${ps}\u00a0%</b> d'autonomie</span></div><div class="jg"><i style="width:${ps}%"></i></div>`;
+  if(ps!=null)sub=`<div class="lg"><span class="tx">${sub}</span><span class="ps" aria-label="${ps} % de solaire aujourd'hui"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg><b>${ps}\u00a0%</b> solaire</span></div><div class="jg"><i style="width:${ps}%"></i></div>`;
   /* alternance : chaque alerte, puis les chiffres du jour */
   const A=alertes(frais),k=A.length?TOUR%(A.length+1):0,al=k<A.length?A[k]:null;let cls='';
   if(al){cls=al[0];sub=`<div class="al"><span class="pt">${al[0]==='info'?'i':'!'}</span><span class="tx">${al[1]}</span></div>`;}
@@ -502,7 +502,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){rendre();
 })();
 </script>
 <script>/* mise à jour automatique : recharge la page quand une nouvelle version est en ligne (voir energie/outils/maj_version.py) */
-(()=>{const MAJ_VERSION='202612310737';const chk=lent=>fetch(new URL('../version.txt',location.href).href+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
+(()=>{const MAJ_VERSION='202612310739';const chk=lent=>fetch(new URL('../version.txt',location.href).href+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
  if(!/^\d{12}$/.test(t)||t<=MAJ_VERSION)return;const u=new URL(location.href);if(u.searchParams.get('maj')===t){if(lent!==1)return;u.searchParams.set('k',Date.now());}u.searchParams.set('maj',t);location.replace(u.href);}).catch(()=>{});
  setTimeout(chk,200);setTimeout(chk,15000);setInterval(chk,3*60000,1);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk();});})();</script>
 </body>
