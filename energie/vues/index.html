@@ -347,7 +347,7 @@ VUES.auto={t:'Autonomie',acc:['#ffc23d','#38d6c4'],topics:['etat','bilan','v_aut
   const a=n('v_auto','a'),b=n('v_auto','b'),c=n('v_auto','c'),d=n('v_auto','d'),e=partPluie(n('v_auto','e')),f=partPluie(n('v_auto','f')),gg=n('v_auto','g'),h=n('v_auto','h'),i=n('v_auto','i'),j=partPluie(n('v_auto','j')),J=jourElec(),pv=n('etat','pv'),ho=n('etat','maison');
   this.r1(J.auto);this.r2(e);countSvg(this.t1,J.auto,0,' %');this.sE.num(J.soleil,1,' kWh');this.sE.sub(J.conso!=null?`sur ${nf(J.conso,1)} consommés`:'');this.sW.num(e,0,' %');this.sW.sub(gg!=null?`${nf(gg,0)} L aujourd'hui`:'');
   bars('pv',[['auj.',a,PAL.sun],['mois',b,'rgba(255,194,61,.55)'],['moyenne',c,'rgba(255,194,61,.35)']],'%');K.pv.v.innerHTML=a!=null?nf(a,0)+'<small>%</small>':'–';bars('eau',[['auj.',e,PAL.rain],['mois',f,'rgba(56,214,196,.6)'],['total',j,'rgba(56,214,196,.38)']],'%');K.eau.v.innerHTML=e!=null?nf(e,0)+'<small>%</small>':'–';
-  count(K.prod.v,d,0,'kWh');sub('prod',i!=null?`<b>${nf(i,1)} kWh</b> par jour en moyenne`:'');count(K.pomp.v,h,0,'L');sub('pomp','ce mois-ci');
+  count(K.prod.v,d,0,'kWh');{const j=new Date(),f=j.getDate()-1+(j.getHours()*60+j.getMinutes())/1440;/* bOS arrondit sa moyenne à l'entier : calcul direct */sub('prod',d!=null&&f>.9?`<b>${nf(d/f,1)} kWh</b> par jour en moyenne`:'');}count(K.pomp.v,h,0,'L');sub('pomp','ce mois-ci');
   const now=pv!=null&&ho>0?clamp(pv/ho*100,0,100):null;$('st').textContent=now==null?'en attente des mesures':pv<30?'Pas de soleil en ce moment':`En ce moment, le soleil couvre ${nf(now,0)} % de la maison`;
  }};
 /* ===== CHAUDIÈRE ===== */
@@ -696,7 +696,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){rendre();
 })();
 </script>
 <script>/* mise à jour automatique : recharge la page quand une nouvelle version est en ligne (voir energie/outils/maj_version.py) */
-(()=>{const MAJ_VERSION='202612310843';const chk=lent=>fetch(new URL('../version.txt',location.href).href+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
+(()=>{const MAJ_VERSION='202612310848';const chk=lent=>fetch(new URL('../version.txt',location.href).href+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
  if(!/^\d{12}$/.test(t)||t<=MAJ_VERSION)return;const u=new URL(location.href);if(u.searchParams.get('maj')===t){if(lent!==1)return;u.searchParams.set('k',Date.now());}u.searchParams.set('maj',t);location.replace(u.href);}).catch(()=>{});
  setTimeout(chk,200);setTimeout(chk,15000);setInterval(chk,3*60000,1);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk();});})();</script>
 </body>
