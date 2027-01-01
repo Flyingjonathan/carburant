@@ -32,7 +32,11 @@ input[type=date]{font:inherit;color:#fff;background:#21385f;border:1px solid var
 .hh{font-size:calc(var(--u)*3);font-weight:650;min-width:3.1em;text-align:center;font-variant-numeric:tabular-nums}
 #er{color:#ffb4a0;min-height:1.3em}#to{position:fixed;left:50%;top:calc(var(--u)*2);transform:translateX(-50%);background:#16345c;border:1px solid #8fc4ff;border-radius:calc(var(--u)*1.4);padding:.5em .6em .5em 1.1em;display:flex;align-items:center;gap:1em;z-index:6;max-width:94vw}
 @media(orientation:portrait){:root{--u:2vw}#app{display:flex;flex-direction:column;overflow:auto}.c{overflow:visible;flex:none}#de{margin-top:1em}}
-@media(orientation:portrait) and (max-width:600px){:root{--u:2.45vw}}
+@media(orientation:portrait) and (max-width:600px){:root{--u:2.45vw}#app{padding:10px 10px 76px;gap:10px}.c{padding:14px 14px 12px;border-radius:16px}h1{font-size:27px;margin:0 0 .45em}
+ #au,#au.serre{font-size:19px;gap:.55em}#au .h.j{font-size:.82em}.e{grid-template-columns:3.5em minmax(0,1fr)!important;gap:.5em!important}#de{font-size:17px;padding-top:12px}.li{font-size:16.5px;grid-template-columns:5.1em minmax(0,1fr);gap:.7em;padding:.55em 0}.li .e{grid-template-columns:3.6em minmax(0,1fr)!important}#bas{font-size:14px;gap:.4em 1em}
+ #pl{position:fixed;left:12px;right:12px;bottom:12px;margin:0;min-height:52px;font-size:18px;background:#3274c4;border-color:#8fc4ff;box-shadow:0 4px 18px #000a;z-index:3}
+ #fo{padding:0 12px 16px;gap:14px;font-size:16.5px}#fo>.r{flex-direction:column;align-items:stretch;gap:7px}#fo>.r:first-child{position:sticky;top:0;flex-direction:row;flex-wrap:nowrap;align-items:center;background:#101d37;padding:10px 0;z-index:2;font-size:17px}#fo>.r:first-child .r{flex-wrap:nowrap;gap:8px}
+ .r>.t{width:auto;font-size:15px}.r>.t:empty{display:none}.r>.z{flex:none;gap:7px}.r>.z button{padding:0 .2em;min-width:0}#fo>.r:nth-child(n+3)>.z{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));font-size:15px}#fo>.r:nth-child(5)>.z>button:first-child{font-size:13px}#fo>.r:nth-child(3)>.z{grid-template-columns:repeat(3,minmax(0,1fr))}#fo>.r:nth-child(6)>.z,#fo>.r:nth-child(7)>.z{grid-template-columns:repeat(5,minmax(0,1fr))}#fo>.r:nth-child(6)>.z>button:first-child,input[type=date]{grid-column:1/-1}.hh{font-size:23px;min-width:0}input[type=text],input[type=url]{font-size:18px}input[type=date]{font-size:16.5px;width:100%}#to{width:94vw;justify-content:space-between}}
 html.emb::after{content:"";position:fixed;left:0;top:0;right:2px;bottom:2px;border-right:2px solid #9a9a9a;border-bottom:2px solid #9a9a9a;pointer-events:none;z-index:2147483647}
 </style>
 <script>if(window.self!==window.top)document.documentElement.classList.add("emb")</script>
@@ -103,7 +107,7 @@ rendre();if(S||DEMO){lire();setInterval(lire,5*6e4);setInterval(rendre,6e4);docu
 })();
 </script>
 <script>/* mise à jour automatique : recharge la page quand une nouvelle version est en ligne (voir energie/outils/maj_version.py) */
-(()=>{const MAJ_VERSION='202701012024';const chk=lent=>fetch(new URL('../version.txt',location.href).href+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
+(()=>{const MAJ_VERSION='202701012026';const chk=lent=>fetch(new URL('../version.txt',location.href).href+'?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();
  if(!/^\d{12}$/.test(t)||t<=MAJ_VERSION)return;const u=new URL(location.href);if(u.searchParams.get('maj')===t){if(lent!==1)return;u.searchParams.set('k',Date.now());}u.searchParams.set('maj',t);location.replace(u.href);}).catch(()=>{});
  setTimeout(chk,200);setTimeout(chk,15000);setInterval(chk,3*60000,1);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk();});})();</script>
 </body>
